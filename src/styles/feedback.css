@@ -1,15 +1,4 @@
-/* The link at the end of every page, and the form it leads to */
-.foot {
-  /* On a short page this moves it down to the end of the window. */
-  position: sticky;
-  top: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 3.5rem;
-  color: var(--dim);
-  font-size: 0.875rem;
-}
+/* The feedback form */
 .feedback {
   display: grid;
   justify-items: start;

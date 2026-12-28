@@ -146,11 +146,12 @@ kbd {
   }
 }
 .top a,
-.top::after {
+.top::after,
+.foot {
   transition: opacity 200ms var(--ease-out);
 }
 /* Dims at once on a key press and only fades when it comes back. */
-.typing:has(.drill) :is(.top a, .modes, .side),
+.typing:has(.drill) :is(.top a, .modes, .side, .foot),
 .typing:has(.drill) .top::after {
   opacity: 0.25;
   transition: none;
@@ -241,7 +242,8 @@ kbd {
   justify-self: end;
   margin-right: -0.75rem;
 }
-.top a.gear {
+/* An icon without a word. */
+.top a.bare {
   min-width: 2.75rem;
 }
 .icon {

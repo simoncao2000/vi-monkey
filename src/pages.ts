@@ -156,7 +156,7 @@ export const pages = new Map<string, Page>([
     {
       title: "Feedback",
       description: "Found a mistake, or is something missing? Write it here.",
-      section: "",
+      section: "/feedback/",
       personal: true,
       show: feedback,
     },

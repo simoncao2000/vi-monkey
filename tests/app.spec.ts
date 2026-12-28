@@ -701,7 +701,7 @@ test("feedback is sent, and stays in the form when that fails", async ({ page })
     return route.fulfill({ status });
   });
   await page.goto("/lesson/words/");
-  await page.getByRole("link", { name: "feedback" }).click();
+  await page.locator(".top").getByRole("link", { name: "feedback" }).click();
   await expect(page).toHaveURL(/\/feedback\/$/);
   const message = page.getByLabel("message");
   const send = page.getByRole("button", { name: "send" });
