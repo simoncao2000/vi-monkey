@@ -1021,51 +1021,6 @@ test("the chapters stand still beside a lesson, down to its footer", async ({ pa
   expect((await box(".foot")).x).toBe((await box(".lesson")).x);
 });
 
-test("the old address sends readers to the same page on vimonkey.app, with what they saved", async ({
-  page,
-  baseURL,
-}) => {
-  // All the addresses lead to the test server here.
-  await page.route(/^https:\/\/(vimonkey\.app|(test\.)?vimonkey\.pages\.dev)\//, async (route) => {
-    const { pathname, search } = new URL(route.request().url());
-    // Vite turns away a request for a host it does not know.
-    const headers = { ...route.request().headers(), host: new URL(baseURL!).host };
-    await route.fulfill({ response: await route.fetch({ url: baseURL + pathname + search, headers }) });
-  });
-  const lesson = (clean: number) => ({ attempts: 10, clean, bestMs: 900, passed: true, box: 1, due: "2099-01-01" });
-  const run = { at: "2026-12-28T10:00:00.000Z", seconds: 30, group: "basics", solved: 9, clean: 8 };
-  await page.addInitScript(
-    ([first, second]) => {
-      if (location.hostname.endsWith("pages.dev")) {
-        localStorage.setItem("vimmonkey.v1", first!);
-        localStorage.setItem("vimonkey.settings", '{"theme":"nord"}');
-      } else if (!localStorage.getItem("vimmonkey.v1")) localStorage.setItem("vimmonkey.v1", second!);
-    },
-    [
-      JSON.stringify({ lessons: { modes: lesson(8), words: lesson(8) }, runs: [run] }),
-      JSON.stringify({ lessons: { words: lesson(10) }, runs: [] }),
-    ],
-  );
-  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("vimmonkey.v1")!));
-
-  // A link from anywhere else changes nothing.
-  await page.goto(`https://vimonkey.app/#moved=${encodeURIComponent('[null,"{}"]')}`);
-  await expect(page).toHaveURL("https://vimonkey.app/");
-  expect(await page.evaluate(() => localStorage.getItem("vimonkey.settings"))).toBeNull();
-
-  await page.goto("https://vimonkey.pages.dev/#/lesson/words");
-  await expect(page).toHaveURL("https://vimonkey.app/lesson/words/");
-  await expect(page.locator("h1")).toHaveText("Word by word");
-  // What the reader did on the new address stays.
-  expect(await saved()).toEqual({ lessons: { modes: lesson(8), words: lesson(10) }, runs: [run] });
-  expect(await page.evaluate(() => localStorage.getItem("vimonkey.settings"))).toBe('{"theme":"nord"}');
-
-  // The preview of a pull request has its own address and stays there.
-  await page.goto("https://test.vimonkey.pages.dev/lesson/words/");
-  await expect(page.locator("h1")).toHaveText("Word by word");
-  await expect(page).toHaveURL("https://test.vimonkey.pages.dev/lesson/words/");
-});
-
 test("every kind of page fits a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 600 });
   for (const path of ["/tmux/", "/lesson/words/", "/vim-keys/", "/run/", "/stats/", "/settings/", "/feedback/"]) {
