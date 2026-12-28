@@ -1,0 +1,94 @@
+import { el } from "./dom.ts";
+import { courses, lessons } from "./lessons/index.ts";
+import type { Lesson } from "./lessons/types.ts";
+import { progressOf } from "./progress.ts";
+import { getData } from "./store.ts";
+import { nextLesson } from "./views/chapters.ts";
+import { overview } from "./views/course.ts";
+import { keys, tmuxKeys, vimKeys } from "./views/keys.ts";
+import { lesson } from "./views/lesson.ts";
+import { review } from "./views/review.ts";
+import { run } from "./views/run.ts";
+import { stats } from "./views/stats.ts";
+
+type Show = (root: HTMLElement, signal: AbortSignal) => void;
+export type Page = {
+  /** For the browser tab and search results, so it says more than the heading does. */
+  title: string;
+  description: string;
+  /** The address of the menu link to mark. */
+  section: string;
+  /** Shows only the reader's own progress, so search engines should skip it. */
+  personal?: true;
+  show: Show;
+};
+
+const course = (name: keyof typeof courses): Show => (root, signal) =>
+  courses[name].some((l) => progressOf(getData(), l.id).passed) ? lesson(root, signal, nextLesson(courses[name])) : overview(root, name);
+
+const lessonPage = (l: Lesson): [string, Page] => {
+  const subject = { vim: "Vim", lazyvim: "LazyVim", tmux: "tmux" }[l.course ?? "vim"];
+  const intro = l.intro.replaceAll("`", "");
+  const more = ` Learn it in free ${subject} drills.`;
+  return [`/lesson/${l.id}/`, {
+    title: `${subject}${l.keys === "mixed" ? "" : ` ${l.keys}`}: ${l.title}`,
+    // Search results cut off after about 160 characters.
+    description: intro.length + more.length > 160 ? intro : intro + more,
+    section: l.course ? `/${l.course}/` : "/",
+    show: (root, signal) => lesson(root, signal, l.id),
+  }];
+};
+
+/** Every page, by its address. The app shows them, and the build writes each one to a file. */
+export const pages = new Map<string, Page>([
+  ["/", {
+    title: "Vim practice: free interactive lessons and drills", section: "/", show: course("vim"),
+    description: `Learn Vim for free with ${courses.vim.length} interactive lessons. Practise motions, text objects, visual mode and macros in short drills that count your keystrokes.`,
+  }],
+  ["/lazyvim/", {
+    title: "LazyVim keymaps: free interactive lessons", section: "/lazyvim/", show: course("lazyvim"),
+    description: `Learn LazyVim's default keymaps with ${courses.lazyvim.length} free lessons. Press the keys for files, search, buffers, windows, code and git, and see what each one opens.`,
+  }],
+  ["/tmux/", {
+    title: "tmux key bindings: free interactive lessons", section: "/tmux/", show: course("tmux"),
+    description: `Learn tmux key bindings with ${courses.tmux.length} free lessons. Split and move between panes, manage windows and sessions, and copy text without the mouse.`,
+  }],
+  ["/vim-keys/", {
+    title: "Vim cheat sheet: motions, operators, text objects", section: "/", show: vimKeys,
+    description: "A printable Vim cheat sheet: motions, operators, text objects, visual mode, registers, marks and macros. Each key links to a free lesson that drills it.",
+  }],
+  ["/lazyvim-keys/", {
+    title: "LazyVim keymaps cheat sheet: every default key", section: "/lazyvim/", show: keys,
+    description: "LazyVim's default keymaps on one printable page: files, search, buffers, windows, code, git, toggles and the file tree, with links to free lessons.",
+  }],
+  ["/tmux-keys/", {
+    title: "tmux cheat sheet: every key binding", section: "/tmux/", show: tmuxKeys,
+    description: "Every tmux key binding on one printable page: panes, windows, sessions and copy mode, with a tmux.conf to download and links to free lessons.",
+  }],
+  ["/run/", {
+    title: "Vim speed test: timed 30 and 60 second runs", section: "/run/", show: run,
+    description: "Test your Vim speed. Solve as many small edits as you can in 30 or 60 seconds, then see your drills per minute, your accuracy and the shortest solutions.",
+  }],
+  ["/review/", { title: "Review", description: "Drills from the lessons that are due today.", section: "/review/", personal: true, show: review }],
+  ["/stats/", { title: "Stats", description: "Your lessons and timed runs.", section: "/stats/", personal: true, show: stats }],
+  ...lessons.map(lessonPage),
+]);
+
+export const missing: Page = {
+  title: "Page not found", description: "There is no page here.", section: "", personal: true,
+  show: (root) => root.append(el("h1", {}, "There is no page here"), el("p", {}, "The link may be old."), el("a", { class: "button", href: "/" }, "see all lessons")),
+};
+
+/** Shows the page for an address, with or without the slash at its end. */
+export function show(path: string, signal: AbortSignal) {
+  const main = document.querySelector<HTMLElement>("#main")!;
+  const page = pages.get(path.replace(/\/*$/, "/")) ?? missing;
+  main.replaceChildren();
+  page.show(main, signal);
+  for (const link of document.querySelectorAll(".top nav a")) {
+    if (link.getAttribute("href") === page.section) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  document.title = `${page.title} | Vimonkey`;
+  return page;
+}

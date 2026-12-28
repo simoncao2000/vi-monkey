@@ -1,0 +1,19 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.bundle.js
+.DS_Store
+
+# AI tools, and the notes they work from
+.claude/
+.impeccable/
+graphify-out/
+CLAUDE.md
+AGENTS.md
+/DESIGN.md
+/MISSION.md
+/PLAN.md
+/PRODUCT.md
+/RESOURCES.md
+/learning-records/

@@ -1,0 +1,30 @@
+import "@fontsource-variable/roboto-mono";
+import "./style.css";
+import { pages, show } from "./pages.ts";
+
+let page = new AbortController();
+
+function open() {
+  // Links saved before each page had its own address, such as /#/lesson/words.
+  if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash.slice(1).replace(/^\/keys$/, "/lazyvim-keys").replace(/\/*$/, "/"));
+  page.abort();
+  page = new AbortController();
+  window.scrollTo(0, 0);
+  show(location.pathname, page.signal);
+}
+
+document.querySelector(".skip")!.addEventListener("click", (e) => {
+  e.preventDefault();
+  document.querySelector<HTMLElement>("#main")!.focus();
+});
+document.addEventListener("click", (e) => {
+  const link = (e.target as Element).closest("a");
+  // Everything but a plain click on one of our own pages is for the browser.
+  if (!link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.origin !== location.origin || !pages.has(link.pathname)) return;
+  e.preventDefault();
+  // The open page's own link shows it again, so a lesson's row leads out of its drills.
+  if (link.pathname !== location.pathname) history.pushState(null, "", link.pathname);
+  open();
+});
+addEventListener("popstate", open);
+open();
