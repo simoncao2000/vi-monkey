@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Vi-monkey: Vim, LazyVim and tmux practice",
-  "short_name": "Vi-monkey",
+  "name": "Vimonkey",
+  "short_name": "Vimonkey",
   "description": "Learn Vim, LazyVim and tmux by pressing the keys. Works without a network.",
   "lang": "en",
   "start_url": "/",
