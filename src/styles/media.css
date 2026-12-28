@@ -165,7 +165,7 @@
     transition: none;
   }
   .toggle[aria-expanded="true"] + .chapters,
-  .brand :is(svg, span, .wink),
+  .brand :is(svg, span, .eye),
   .brand::after {
     animation: none;
   }
