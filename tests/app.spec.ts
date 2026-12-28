@@ -112,7 +112,7 @@ const logoMoves = (page: Page) =>
     return logo.getAnimations({ subtree: true }).map((a) => [(a as CSSAnimation).animationName, a.playState]);
   });
 
-test("the monkey winks, then the logo types its name once and stands still", async ({ page }) => {
+test("the monkey winks, then the logo types its name once and only blinks", async ({ page }) => {
   await page.goto("/");
   const cut = () => page.locator(".brand span").evaluate((name) => getComputedStyle(name).clipPath);
   expect(await logoMoves(page)).toContainEqual(["wink", "running"]);
@@ -134,11 +134,15 @@ test("the monkey winks, then the logo types its name once and stands still", asy
   });
   expect(letters).toBeCloseTo((100 * 5) / 9, 1);
   expect(cursor).toBeCloseTo(-5 / 9, 1);
-  await expect.poll(() => logoMoves(page)).toEqual([]);
+  const blinks = [
+    ["blink", "running"],
+    ["blink", "running"],
+  ];
+  await expect.poll(() => logoMoves(page)).toEqual(blinks);
   expect(await cut()).toBe("none");
   // Another page of the app is no new load.
   await page.getByRole("link", { name: "tmux", exact: true }).first().click();
-  expect(await logoMoves(page)).toEqual([]);
+  expect(await logoMoves(page)).toEqual(blinks);
 });
 
 test("the logo stands still for those who asked for less motion", async ({ page }) => {

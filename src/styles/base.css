@@ -167,7 +167,8 @@ kbd {
 .brand svg {
   color: var(--accent);
 }
-/* When the page loads, the monkey winks and moves to the left. Then its name is typed, and the cursor stays. */
+/* When the page loads, the monkey winks and moves to the left. Then its name is typed, and the cursor stays.
+   After that it only blinks, every 5 seconds. */
 .brand {
   --name: calc(9 * (1ch - 0.03em));
   --type: 720ms steps(9) 2050ms backwards;
@@ -175,10 +176,15 @@ kbd {
 .brand svg {
   animation: from-middle 600ms cubic-bezier(0.45, 0, 0.25, 1) 1250ms backwards;
 }
-.brand .wink {
+.brand .eye {
   transform-box: fill-box;
   transform-origin: center;
-  animation: wink 900ms ease-in-out 350ms;
+  animation: blink 5s ease-in-out 1250ms infinite;
+}
+.brand .wink {
+  animation:
+    wink 900ms ease-in-out 350ms,
+    blink 5s ease-in-out 1250ms infinite;
 }
 .brand span {
   animation: type var(--type);
@@ -199,6 +205,16 @@ kbd {
   30%,
   70% {
     scale: 1.7 0.28;
+  }
+}
+@keyframes blink {
+  95%,
+  100% {
+    scale: 1;
+  }
+  97%,
+  98% {
+    scale: 1.3 0.15;
   }
 }
 @keyframes from-middle {
