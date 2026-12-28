@@ -689,7 +689,7 @@ export const power: Lesson[] = [
     "Replace on a line",
     ":s",
     "change",
-    'You can replace text without moving to it. Type `:s/old/new/` and press `enter`. Vim finds the first "old" on the current line and replaces it with "new".\n\nTo replace every match on the line, and not only the first one, add a `g` at the end: `:s/old/new/g`.',
+    "You can replace text without moving to it. Type `:s/old/new/` and press `enter`. Vim finds the first `old` on the current line and replaces it with `new`.\n\nTo replace every match on the line, and not only the first one, add a `g` at the end: `:s/old/new/g`.",
     [
       [": s / a / b / enter", "replace the first a on this line with b"],
       [": s / a / b / g enter", "replace every a on this line with b"],
@@ -702,7 +702,7 @@ export const power: Lesson[] = [
     "Replace in the file",
     ":%s",
     "change",
-    '`:s` only works on the current line. To replace text in the whole file, add a `%` before the s.\n\nFor example, `:%s/old/new/g` replaces every "old" in the file with "new". The cursor can be anywhere in the file.',
+    "`:s` only works on the current line. To replace text in the whole file, add a `%` before the `s`.\n\nFor example, `:%s/old/new/g` replaces every `old` in the file with `new`. The cursor can be anywhere in the file.",
     [[": % s / a / b / g enter", "replace every a in the file with b"]],
     [replaceFile],
   ),
@@ -769,7 +769,7 @@ export const power: Lesson[] = [
     "Tags",
     "cit dat",
     "motion",
-    "HTML and JSX use tags, such as <p> and </p>. Vim has a text object for them. `it` is the text between the two tags, and `at` is the text and the tags.\n\nFor example, `cit` replaces the text between the tags, and `dat` deletes the tags too. The cursor can be anywhere between the tags.",
+    "HTML and JSX use tags, such as `<p>` and `</p>`. Vim has a text object for them. `it` is the text between the two tags, and `at` is the text and the tags.\n\nFor example, `cit` replaces the text between the tags, and `dat` deletes the tags too. The cursor can be anywhere between the tags.",
     [
       ["c i t", "replace the text between the tags"],
       ["d i t", "delete the text between the tags"],

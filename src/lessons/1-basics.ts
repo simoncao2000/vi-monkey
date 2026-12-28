@@ -85,7 +85,7 @@ export const basics: Lesson[] = [
     keys: "w e b",
     source: MOTION,
     intro:
-      'Moving one letter at a time is slow. Press `w` to jump to the next word instead. `b` goes back one word, and `e` goes to the end of a word.\n\nIn Vim, a number like 320, a name like user_name and an empty line each count as a word too. So does punctuation, such as " or ). Punctuation with no space between, such as => or "), is one word. For example, user.name is three words: user, the dot, and name.',
+      'Moving one letter at a time is slow. Press `w` to jump to the next word instead. `b` goes back one word, and `e` goes to the end of a word.\n\nIn Vim, a number like `320`, a name like `user_name` and an empty line each count as a word too. So does punctuation, such as `"` or `)`. Punctuation with no space between, such as `=>` or `")`, is one word. For example, `user.name` is three words: `user`, `.` and `name`.',
     table: [
       ["w", "move to the start of the next word"],
       ["e", "move to the end of the word"],
@@ -281,7 +281,7 @@ export const basics: Lesson[] = [
     keys: "W E B",
     source: MOTION,
     intro:
-      "`w` stops at every dot and bracket, so you need many presses to cross a line of code. `W` only stops after a space, so it moves much faster.\n\nFor example, items.map((x) has no spaces in it. `W` jumps over all of it with one press, but `w` needs six. `E` and `B` skip punctuation in the same way.",
+      "`w` stops at every dot and bracket, so you need many presses to cross a line of code. `W` only stops after a space, so it moves much faster.\n\nFor example, `items.map((x)` has no spaces in it. `W` jumps over all of it with one press, but `w` needs six. `E` and `B` skip punctuation in the same way.",
     table: [
       ["W", "move to the first character after a space"],
       ["E", "move to the last character before a space"],
