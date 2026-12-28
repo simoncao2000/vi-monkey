@@ -953,6 +953,18 @@ test("the tmux course drills its keys, with either prefix, and shows examples", 
   await expect(page.locator(".status")).toContainText("2/10");
 });
 
+test("the chapters stand still beside a lesson, down to its footer", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/lesson/words/");
+  const box = async (part: string) => (await page.locator(part).boundingBox())!;
+  const before = await box(".side");
+  expect(before.y + before.height).toBe(900);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator(".foot")).toBeInViewport({ ratio: 1 });
+  expect(await box(".side")).toEqual(before);
+  expect((await box(".foot")).x).toBe((await box(".lesson")).x);
+});
+
 test("every kind of page fits a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 600 });
   for (const path of ["/tmux/", "/lesson/words/", "/vim-keys/", "/run/", "/stats/", "/settings/", "/feedback/"]) {

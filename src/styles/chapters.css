@@ -172,13 +172,23 @@
   }
   .lesson {
     grid-column: 2;
+    padding-bottom: 3.5rem;
   }
-  /* The list scrolls on its own. 8.7rem is the header, the page's padding and the footer. */
+  /* The footer is below the lesson only, in the room kept above. Below the list it would move while the list stands still. */
+  body:has(.with-chapters) .foot {
+    --beside: max(0px, (100% - 96rem) / 2);
+    max-width: none;
+    margin: -3.5rem var(--beside) 0 calc(var(--beside) + 27rem);
+  }
+  body:has(.with-chapters.closed) .foot {
+    margin-left: calc(var(--beside) + 4rem);
+  }
+  /* The list scrolls on its own, down to the end of the window. 5rem is the header and the page's padding. */
   .side {
     grid-area: 1 / 1;
     position: sticky;
     top: 5rem;
-    height: calc(100dvh - 8.7rem);
+    height: calc(100dvh - 5rem);
     display: flex;
     flex-direction: column;
     align-items: start;
@@ -188,6 +198,7 @@
     width: 25.85rem;
     flex: 1;
     min-height: 0;
+    padding-bottom: 1rem;
     overflow-y: auto;
     transition:
       opacity 220ms var(--ease-out) 100ms,

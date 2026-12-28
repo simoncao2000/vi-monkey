@@ -1,2 +1,5 @@
 # Google checks that this site is ours with this file. Cloudflare would send it on to an address without ".html".
 /google8615fc3230404629.html /google8615fc3230404629 200
+# The Vim course is the home page. LazyVim and tmux have addresses of their own, so people try this one too.
+/vim / 301
+/vim/ / 301
