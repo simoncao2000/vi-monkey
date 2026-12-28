@@ -56,6 +56,8 @@ Pick from 92, such as tokyonight, catppuccin, kanagawa, everforest, rose pine, g
 
 You can mark favourites, follow your computer's light and dark mode, get another theme after every lesson, or make your own.
 
+There are twelve open source fonts too, such as JetBrains Mono, Fira Code, Cascadia Code and OpenDyslexic.
+
 ![The LazyVim file tree in six themes: tokyonight, catppuccin, gruvbox, rose pine, everforest and catppuccin's light one](docs/themes.png)
 
 ## Quick start

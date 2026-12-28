@@ -171,9 +171,13 @@ export const missing: Page = {
   personal: true,
   show: (root) =>
     root.append(
-      el("h1", {}, "There is no page here"),
-      el("p", {}, "The link may be old."),
-      el("a", { class: "button", href: "/" }, "see all lessons"),
+      el(
+        "section",
+        { class: "summary" },
+        el("h1", {}, "There is no page here"),
+        el("p", {}, "The link may be old."),
+        el("div", { class: "actions" }, el("a", { class: "button", href: "/" }, "see all lessons")),
+      ),
     ),
 };
 

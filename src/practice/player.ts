@@ -70,7 +70,7 @@ export function createPlayer(options: Options) {
   );
   const resetButton = el("button", {
     type: "button",
-    class: "reset button second small",
+    class: "reset quiet",
     title: "reset this drill",
     "aria-label": "reset this drill",
     onclick: () => reset(),

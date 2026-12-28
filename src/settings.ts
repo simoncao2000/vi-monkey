@@ -1,4 +1,5 @@
 import { isLight } from "./colour.ts";
+import { familyOf, FONTS, type Font } from "./fonts.ts";
 import { ESCAPES, KEYMAPS } from "./keys.ts";
 import { COLOURS, cssOf, themes, type Theme } from "./themes.ts";
 
@@ -17,6 +18,7 @@ export type Settings = {
   random: (typeof RANDOM)[number];
   /** The theme that `random` picked last. Any other choice of theme ends it. */
   drawn: string | null;
+  font: Font;
   /** Whether the chapters list is open beside a lesson. */
   chapters: boolean;
   /** What leaves Insert mode in the Vim drills. */
@@ -25,10 +27,10 @@ export type Settings = {
   keymaps: string[];
 };
 /** The settings that leave the theme as it is. */
-const NOT_THEME: (keyof Settings)[] = ["favourites", "chapters", "esc", "keymaps"];
+const NOT_THEME: (keyof Settings)[] = ["favourites", "font", "chapters", "esc", "keymaps"];
 
 const KEY = "vimonkey.settings";
-/** The CSS for a light and a dark computer. index.html reads it before the first paint. */
+/** The CSS of the theme and the font, for a light and a dark computer. index.html reads it before the first paint. */
 const PAINT = "vimonkey.paint";
 const DEFAULTS: Settings = {
   theme: themes[0]!.name,
@@ -40,6 +42,7 @@ const DEFAULTS: Settings = {
   dark: themes[0]!.name,
   random: "off",
   drawn: null,
+  font: FONTS[0],
   chapters: true,
   esc: "esc",
   keymaps: [],
@@ -62,6 +65,7 @@ function load(): Settings {
       // A theme can leave the list in a later version.
       favourites: favourites.filter((name) => byName.has(name)),
       drawn: byName.has(saved.drawn ?? "") ? saved.drawn : null,
+      font: FONTS.find((font) => font === saved.font) ?? DEFAULTS.font,
       esc: ESCAPES.find((keys) => keys === saved.esc) ?? DEFAULTS.esc,
       keymaps: KEYMAPS.map(({ keys }) => keys).filter((keys) => keymaps.includes(keys)),
     };
@@ -76,7 +80,7 @@ export function setSettings(change: Partial<Settings>) {
   const sameTheme = NOT_THEME.some((key) => key in change);
   settings = { ...settings, ...(!sameTheme && { drawn: null }), ...change };
   localStorage.setItem(KEY, JSON.stringify(settings));
-  if (!sameTheme) showTheme();
+  if (!sameTheme || "font" in change) showTheme();
 }
 
 /** Whether the computer is set to dark. */
@@ -98,12 +102,14 @@ const icon = (theme: Theme) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" style="${cssOf(theme)};color:var(--accent)"><rect width="32" height="32" rx="7" fill="var(--bg)"/><g transform="translate(2.4 2.4) scale(.85)">${document.querySelector(".brand svg")?.innerHTML}</g></svg>`,
   )}`;
 
+const paint = (theme: Theme) => `${cssOf(theme)};--font:${familyOf(settings.font)}`;
+
 export function showTheme() {
   const theme = shownTheme();
-  document.documentElement.style.cssText = cssOf(theme);
+  document.documentElement.style.cssText = paint(theme);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.colours[0]!);
   document.querySelector('link[rel="icon"]')?.setAttribute("href", icon(theme));
-  localStorage.setItem(PAINT, JSON.stringify(pair().map(cssOf)));
+  localStorage.setItem(PAINT, JSON.stringify(pair().map(paint)));
 }
 
 /** Shows the saved theme, and keeps up when the computer turns light or dark. */

@@ -26,6 +26,13 @@ document.querySelector(".skip")!.addEventListener("click", (e) => {
   e.preventDefault();
   document.querySelector<HTMLElement>("#main")!.focus();
 });
+// Safari does not focus a clicked button, and then the next key would go to the drills. The button's own click comes
+// after this one, so it can still move the focus on.
+document.addEventListener(
+  "click",
+  (e) => (e.target as Element).closest("button")?.focus({ preventScroll: true }),
+  true,
+);
 document.addEventListener("click", (e) => {
   const link = (e.target as Element).closest("a");
   // Everything but a plain click on one of our own pages is for the browser.
