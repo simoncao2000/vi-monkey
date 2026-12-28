@@ -97,7 +97,7 @@ test("the site can be installed, and works without a network after one visit", a
     await page.goto("/lesson/lazyvim-files/");
     expect(await page.locator("h1").textContent()).toBe("Open files");
     await page.locator(".door").click();
-    expect(await page.locator(".status").textContent()).toContain("1/10");
+    expect(await page.locator(".status").textContent()).toContain("1/4");
     await page.goto("/nope/");
     expect(await page.locator("h1").textContent()).toBe("There is no page here");
   } finally {

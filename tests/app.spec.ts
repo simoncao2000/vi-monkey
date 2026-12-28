@@ -28,7 +28,7 @@ const openLesson = async (page: Page, id: string) => {
   await page.goto(`/lesson/${id}/`);
   await expect(page.locator(".door")).toBeVisible();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".status")).toContainText("1/10");
+  await expect(page.locator(".status")).toContainText(/^1\//);
 };
 const seed = (page: Page, lessons: object, runs: object[] = []) =>
   page.addInitScript((d) => {
@@ -50,7 +50,7 @@ test("solving at par is clean and brings the next drill", async ({ page }) => {
   await openLesson(page, "change-words");
   await press(page, await answer(page));
   await expect(page.locator(".message")).toHaveText("Clean");
-  await expect(page.locator(".status")).toContainText("2/10");
+  await expect(page.locator(".status")).toContainText(/^2\//);
   await expect(page.locator(".count")).toContainText(/^0 \//);
 });
 
@@ -75,7 +75,7 @@ test("showing the keys or starting over means the drill is not clean", async ({ 
   await expect(page.locator(".slots .hint").first()).toHaveText("c");
   await press(page, keys);
   await expect(page.locator(".message")).toHaveText("Solved with the keys shown");
-  await expect(page.locator(".status")).toContainText("2/10");
+  await expect(page.locator(".status")).toContainText(/^2\//);
   keys = await answer(page);
   await press(page, "x");
   await page.keyboard.press("Control+Enter");
@@ -100,9 +100,9 @@ test("the reset icon starts the drill again, also right after it is solved", asy
   await expect(page.locator(".count")).toContainText(/^0 \//);
   // Longer than a solved drill stays, so the old one can no longer bring the next.
   await page.waitForTimeout(2300);
-  await expect(page.locator(".status")).toContainText("1/10");
+  await expect(page.locator(".status")).toContainText(/^1\//);
   await press(page, keys.join(""));
-  await expect(page.locator(".status")).toContainText("2/10");
+  await expect(page.locator(".status")).toContainText(/^2\//);
 });
 
 /** What still moves in the logo. */
@@ -823,7 +823,7 @@ test("a Vim keymap from the settings works in the drills and counts as the key i
   await press(page, keys.replace("<Esc>", "jk"));
   await expect(page.locator(".message")).toHaveText("Clean");
   await expect(page.locator(".count")).toHaveText(`${par} / ${par} keys`);
-  await expect(page.locator(".status")).toContainText("2/10");
+  await expect(page.locator(".status")).toContainText(/^2\//);
 });
 
 test("settings that make no sense are left alone", async ({ page }) => {
@@ -858,7 +858,7 @@ test("showing the file tree opens LazyVim's real one, and any key moves on", asy
   await expect(screen).toContainText("package.json");
   await page.waitForTimeout(350);
   await page.keyboard.press("j");
-  await expect(page.locator(".status")).toContainText("2/10");
+  await expect(page.locator(".status")).toContainText(/^2\//);
   await expect(page.locator(".count")).toContainText(/^0 \//);
   await expect(screen).toBeVisible();
 });
@@ -880,7 +880,7 @@ test("a LazyVim command says what a wrong key is for, then takes the right one",
   const { goal, keys } = await drillOn(page);
   await press(page, " l");
   await expect(page.locator(".message")).toHaveText("That key is for: Lazy");
-  await expect(page.locator(".status")).toContainText("1/10");
+  await expect(page.locator(".status")).toContainText(/^1\//);
   await press(page, keys);
   // The first space still counts, so for space space one more is enough.
   await expect(page.locator(".message")).toContainText(`Solved, ${keys === "  " ? 1 : 2} over par: `);
@@ -906,13 +906,18 @@ test("a wrong key shows its menu but does not move a LazyVim command on, and esc
 
 test("any key for the same LazyVim command counts", async ({ page }) => {
   await openLesson(page, "lazyvim-buffers");
-  for (let i = 1; i <= 10; i++) {
+  const names = new Set<string>();
+  for (let i = 1; i <= 5; i++) {
     const drill = await drillOn(page);
+    names.add(drill.prompt);
     await press(page, drill.best ?? drill.keys);
     await expect(page.locator(".message")).toContainText("Clean");
-    if (i < 10) await expect(page.locator(".status")).toContainText(`${i + 1}/10`);
+    if (i < 5) await expect(page.locator(".status")).toContainText(`${i + 1}/5`);
   }
-  await expect(page.getByText("No shorter solution is known.")).toHaveCount(10);
+  // Five commands, so five drills, and each one is another.
+  expect(names.size).toBe(5);
+  await expect(page.getByText("No shorter solution is known.")).toHaveCount(5);
+  await expect(page.locator("h2", { hasText: "Switch files: passed" })).toBeVisible();
 });
 
 test("Vim keys that start like a LazyVim key still work", async ({ page }) => {
@@ -1001,7 +1006,7 @@ test("the tmux course drills its keys, with either prefix, and shows examples", 
   await expect(page.locator(".screen")).toContainText("[shop]");
   await press(page, (await answer(page)).replace("<C-b>", "<C-a>"));
   await expect(page.locator(".message")).toContainText("Clean: ");
-  await expect(page.locator(".status")).toContainText("2/10");
+  await expect(page.locator(".status")).toContainText(/^2\//);
 });
 
 test("the chapters stand still beside a lesson, down to its footer", async ({ page }) => {
@@ -1032,7 +1037,7 @@ test("a shell command can be typed again after a mistake", async ({ page }) => {
     expect(await answer(page)).toBe("tmux ls<CR>");
   }).toPass();
   await press(page, "tmux lx<CR>");
-  await expect(page.locator(".status")).toContainText("1/10");
+  await expect(page.locator(".status")).toContainText(/^1\//);
   await press(page, "tmux ls<CR>");
   await expect(page.locator(".message")).toContainText("Solved, 8 over par: List your sessions");
 });

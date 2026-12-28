@@ -33,7 +33,7 @@ Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives yo
 | **LazyVim** |      46 | The default keys for files, search, buffers, windows, code, git, toggles and the file tree |
 | **tmux**    |      13 | Panes, windows, sessions and copy mode                                                     |
 
-- **Read, watch, press.** Each lesson explains a few keys, plays an example of each, and has 10 drills right below.
+- **Read, watch, press.** Each lesson explains a few keys, plays an example of each, and has up to 10 drills right below.
 - **Real screens.** The LazyVim and tmux drills show what the real programs do after every key, such as the menu that `space` opens. A wrong key shows what it opens too.
 - **Any correct route counts.** Vim drills check the result, not the exact keys. Every drill has a par, like a hole in golf.
 - **The shortest solution, afterwards.** You see your own keys next to the shortest ones known.

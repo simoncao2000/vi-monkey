@@ -24,41 +24,41 @@ const symbols = (doc: string) => {
 
 /**
  * A command drill. LazyVim's own keymap decides what the keys do. The learner sees the recording made by
- * scripts/terminal/record.ts, where `name` is under the cursor. The code only tells the drills apart.
+ * scripts/terminal/record.ts, where `name` is under the cursor. The prompt is the one name for what the keys do, in every lesson.
  */
 export const commandOn =
   (name: string) =>
-  (keys: string, ...prompts: string[]): Family =>
+  (keys: string, prompt: string): Family =>
     on((rng, doc) => ({
-      prompt: pick(rng, prompts).replace("NAME", name),
+      prompt: prompt.replace("NAME", name),
       cursor: pick(rng, symbols(doc)).start,
       keys,
     }));
 export const command = commandOn("total");
 
 const openFiles = [
-  command("  ", "Find a file in this project by name", "Open a file when you know part of its name"),
-  command(" fr", "Open a file you used recently", "Go back to a recent file"),
-  command(" ,", "Pick from the files that are already open", "List the open buffers"),
-  command(" e", "Show the file tree", "Open the explorer"),
+  command("  ", "Find a file by its name"),
+  command(" fr", "Open a file you used recently"),
+  command(" ,", "List the open files"),
+  command(" e", "Open the file tree"),
 ];
 const search = [
-  command(" /", "Search for text in every file", "Find some text anywhere in the project"),
-  command(" sw", 'Search the project for "NAME"', 'Find every "NAME" in the project'),
-  command(" sb", "Search the lines of this file", "Pick a line from this file"),
-  command(" sr", "Search and replace in many files", "Replace text across the project"),
-  command(" sR", "Open your last search again", "Resume the last search"),
+  command(" /", "Search all files for text"),
+  command(" sw", 'Search all files for "NAME"'),
+  command(" sb", "Search the lines of this file"),
+  command(" sr", "Search and replace in all files"),
+  command(" sR", "Open your last search again"),
 ];
 const buffers = [
-  command("H", "Go to the file tab on the left", "Go to the previous buffer"),
-  command("L", "Go to the file tab on the right", "Go to the next buffer"),
-  command(" bb", "Switch back to the file you just left", "Swap between the last two files"),
-  command(" bd", "Close this file and keep the window", "Close this buffer"),
-  command(" bo", "Close every file except this one", "Close all other buffers"),
+  command("H", "Go to the file tab on the left"),
+  command("L", "Go to the file tab on the right"),
+  command(" bb", "Go back to the file you were in before"),
+  command(" bd", "Close this file and keep the window"),
+  command(" bo", "Close all the other files"),
 ];
 const windows = [
-  command(" -", "Split the window, with the new one below"),
-  command(" |", "Split the window, with the new one on the right"),
+  command(" -", "Open a window below"),
+  command(" |", "Open a window on the right"),
   command("<C-h>", "Go to the window on the left"),
   command("<C-j>", "Go to the window below"),
   command("<C-k>", "Go to the window above"),
@@ -67,40 +67,40 @@ const windows = [
 ];
 const daily = [
   command("<C-s>", "Save this file"),
-  command(" fn", "Start a new, empty file"),
-  command(" ft", "Open a terminal", "Open a terminal in the project folder"),
-  command(" qs", "Bring back your last session here", "Reopen the files from last time"),
-  command(" qq", "Quit Neovim", "Close everything and quit"),
+  command(" fn", "Create a new file"),
+  command(" ft", "Open a terminal"),
+  command(" qs", "Open the files from last time"),
+  command(" qq", "Quit Neovim"),
 ];
 const jumps = [
-  command("gd", 'Go to where "NAME" is defined', 'Jump to the definition of "NAME"'),
-  command("gr", 'List every use of "NAME"', 'Find the references to "NAME"'),
-  command("K", 'Show the docs for "NAME"', 'See the type of "NAME" in a popup'),
+  command("gd", 'Go to the definition of "NAME"'),
+  command("gr", 'List all the uses of "NAME"'),
+  command("K", 'Show the documentation for "NAME"'),
   command("gI", 'Go to the implementation of "NAME"'),
   commandOn("cart")("gy", 'Go to the type definition of "NAME"'),
-  command(" ss", "Pick a function or class in this file", "List the symbols in this file"),
+  command(" ss", "Search the functions and other names in this file"),
 ];
 const problems = [
-  command("]d", "Go to the next problem", "Jump forward to the next diagnostic"),
-  command("[d", "Go to the previous problem", "Jump back to the last diagnostic"),
+  command("]d", "Go to the next problem"),
+  command("[d", "Go to the previous problem"),
   command("]e", "Go to the next error and skip the warnings"),
-  command(" cd", "Show the full message for the problem on this line", "Read this line's diagnostic"),
-  command(" xx", "List all problems in the project", "Open the list of diagnostics"),
+  command(" cd", "Show the full message for the problem on this line"),
+  command(" xx", "List all the problems in the project"),
 ];
 const change = [
-  command(" cr", 'Rename "NAME" everywhere', 'Give "NAME" a new name in every file'),
-  command(" ca", "See the fixes offered here", "Open the code actions"),
+  command(" cr", 'Rename "NAME" everywhere'),
+  command(" ca", "Show the code actions"),
   command(" cf", "Format this file"),
-  command(" co", "Clean up the imports", "Sort the imports and drop unused ones"),
+  command(" co", "Organize the imports"),
 ];
 const changes = [
-  command("]h", "Go to the next changed part of this file", "Jump to the next hunk"),
-  command("[h", "Go to the previous changed part of this file", "Jump to the previous hunk"),
-  command(" ghp", "See what this change replaced", "Preview this hunk"),
-  command(" ghs", "Stage only this change", "Stage this hunk"),
-  command(" ghr", "Throw this change away", "Reset this hunk"),
-  command(" gs", "List the files with changes", "Open the git status"),
-  command(" gb", "See who last changed this line", "Show the blame for this line"),
+  command("]h", "Go to the next hunk"),
+  command("[h", "Go to the previous hunk"),
+  command(" ghp", "Show what changed in this hunk"),
+  command(" ghs", "Stage this hunk"),
+  command(" ghr", "Undo the changes in this hunk"),
+  command(" gs", "List the changed files"),
+  command(" gb", "Show who changed this line"),
 ];
 const flashes = [
   on((rng, doc) => {
@@ -396,8 +396,25 @@ export const lazyvim: Lesson[] = [
       ["g", "go to code, or comment code"],
       ["s", "jump to text on the screen"],
     ],
-    [openFiles, flashes, buffers, jumps, search, moves, windows, change, daily, comments, problems, changes].flatMap(
-      (group) => group,
-    ),
+    [
+      (rng) =>
+        pick(
+          rng,
+          pick(rng, [
+            openFiles,
+            flashes,
+            buffers,
+            jumps,
+            search,
+            moves,
+            windows,
+            change,
+            daily,
+            comments,
+            problems,
+            changes,
+          ]),
+        )(rng),
+    ],
   ),
 ];

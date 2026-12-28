@@ -1,7 +1,8 @@
 import type { Drill } from "../lessons/types.ts";
 
 export const DRILLS_PER_LESSON = 10;
-export const CLEAN_TO_PASS = 8;
+/** How many of a lesson's drills must be clean: 80%, rounded up. */
+export const cleanToPass = (played: number) => Math.ceil(played * 0.8);
 const DAYS = [0, 1, 3, 7, 14] as const;
 
 export type LessonProgress = {
@@ -49,7 +50,7 @@ const moveTo = (data: Data, id: string, box: number, now: Date): Data => ({
 
 export function finishLesson(data: Data, lessonId: string, results: Result[], now: Date) {
   const next = addResults(data, results);
-  const passed = results.filter((r) => r.clean).length >= CLEAN_TO_PASS;
+  const passed = results.filter((r) => r.clean).length >= cleanToPass(results.length);
   // Passing again does not push back a review that is already scheduled.
   if (!passed || progressOf(next, lessonId).passed) return { data: next, passed };
   return { data: moveTo(next, lessonId, 1, now), passed };
@@ -79,7 +80,12 @@ export const shuffle = <T>(list: readonly T[], random = Math.random): T[] => {
   return out;
 };
 
-/** Up to 20 drills, taking the due lessons in turn so the same one never comes twice in a row. */
+/** A command does the same wherever the cursor is and whichever lesson it is in, so one drill for it is enough. */
+export const once = (list: Drill[]): Drill[] => [
+  ...new Map(list.map((d) => [d.goal.kind === "command" ? `${d.keys} ${d.goal.name}` : d, d])).values(),
+];
+
+/** Up to 20 drills and at most four from a lesson, taking the due lessons in turn. */
 export function reviewDrills(lessonIds: string[], drills: Drill[], random = Math.random): Drill[] {
   const piles = shuffle(lessonIds, random)
     .slice(0, 20)
@@ -89,8 +95,7 @@ export function reviewDrills(lessonIds: string[], drills: Drill[], random = Math
         random,
       ),
     );
-  const size = Math.min(20, piles.length * 4);
-  return Array.from({ length: size }, (_, i) => piles[i % piles.length]![Math.floor(i / piles.length)]!);
+  return once([0, 1, 2, 3].flatMap((turn) => piles.flatMap((pile) => pile[turn] ?? []))).slice(0, 20);
 }
 
 // Keeps the app's first name, because a new key would lose the progress saved under this one.

@@ -83,6 +83,27 @@ test("missed drills never set a best time", () => {
   expect(progressOf(addResults(none, results("words", 0, 3)), "words").bestMs).toBeNull();
 });
 
+test("a lesson with fewer drills takes the same share, rounded up", () => {
+  expect(finishLesson(none, "words", results("words", 3, 1), now).passed).toBe(false);
+  expect(finishLesson(none, "words", results("words", 4, 0), now).passed).toBe(true);
+  expect(finishLesson(none, "words", results("words", 5, 2), now).passed).toBe(false);
+  expect(finishLesson(none, "words", results("words", 6, 1), now).passed).toBe(true);
+});
+
+test("a review asks for a command once, also when two lessons share it", () => {
+  const command = (lessonId: string, n: number): Drill => ({
+    ...drill(lessonId, n),
+    keys: ` ${n}`,
+    goal: { kind: "command", name: `Command ${n}` },
+  });
+  const all = ["a", "b"].flatMap((id) => [0, 1, 2].map((n) => command(id, n)));
+  expect(
+    reviewDrills(["a", "b"], all)
+      .map((d) => d.keys)
+      .toSorted(),
+  ).toEqual([" 0", " 1", " 2"]);
+});
+
 test("a review mixes lessons and never repeats one back to back", () => {
   const all = ["a", "b", "c"].flatMap((id) => Array.from({ length: 20 }, (_, i) => drill(id, i)));
   const picked = reviewDrills(["a", "b", "c"], all);

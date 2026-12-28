@@ -1,6 +1,5 @@
 import { el } from "../dom.ts";
 import { courses } from "../lessons/index.ts";
-import { DRILLS_PER_LESSON } from "../practice/progress.ts";
 import { withChapters } from "./chapters.ts";
 
 const ABOUT: Record<keyof typeof courses, [title: string, covers: string]> = {
@@ -35,7 +34,7 @@ export function overview(root: HTMLElement, name: keyof typeof courses) {
       el(
         "p",
         {},
-        `${courses[name].length} short lessons on ${covers}. Read what a key does, watch an example, then press it yourself in ${DRILLS_PER_LESSON} drills that count your keystrokes.`,
+        `${courses[name].length} short lessons on ${covers}. Read what a key does, watch an example, then press it yourself in drills that count your keystrokes.`,
       ),
       el("div", { class: "actions" }, start),
       el(
