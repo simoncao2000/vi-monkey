@@ -33,7 +33,7 @@ const course =
 
 const lessonPage = (l: Lesson): [string, Page] => {
   const subject = { vim: "Vim", lazyvim: "LazyVim", tmux: "tmux" }[l.course ?? "vim"];
-  const intro = l.intro.replaceAll("`", "");
+  const intro = l.intro.replaceAll("`", "").replaceAll("\n\n", " ");
   const more = ` Learn it in free ${subject} drills.`;
   return [
     `/lesson/${l.id}/`,

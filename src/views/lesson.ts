@@ -26,12 +26,12 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
       "article",
       { class: "intro" },
       el("h1", {}, title),
-      el("p", {}, ...withKeys(intro)),
+      ...intro.split("\n\n").map((part) => el("p", {}, ...withKeys(part))),
       table.root,
       el(
         "p",
         { class: "note" },
-        `${DRILLS_PER_LESSON} drills. ${CLEAN_TO_PASS} clean ones pass the lesson. Par is the number of keys in the lesson's own solution. Clean means at or under par on the first try, without showing the keys.${relative && !panel ? " Line numbers count from the cursor in this lesson." : ""} `,
+        `Solve ${CLEAN_TO_PASS} of the ${DRILLS_PER_LESSON} drills cleanly to pass. That means on the first try, without showing the keys, and with no more keys than par, which is the number of keys in our own solution.${relative && !panel ? " The line numbers show how far each line is from the cursor." : ""} `,
         el(
           "a",
           { href: source, target: "_blank", rel: "noopener" },
