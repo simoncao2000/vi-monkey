@@ -16,16 +16,13 @@
 .foot a {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
   min-height: 2.5rem;
-}
-.foot .icon {
-  width: 1rem;
-  height: 1rem;
 }
 @media (hover: hover) and (pointer: fine) {
   .foot a:hover {
     color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
   }
 }
 @media (max-width: 48rem) {
