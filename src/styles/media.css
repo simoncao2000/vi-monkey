@@ -10,7 +10,7 @@
   }
 }
 /* The links on the right have no room for their words, and the courses stay in the centre. */
-@media (min-width: 48.01rem) and (max-width: 66rem) {
+@media (min-width: 48.01rem) and (max-width: 71rem) {
   .top nav:last-child a {
     min-width: 2.75rem;
     padding: 0;
@@ -37,7 +37,7 @@
     grid-area: 1 / 1 / 2 / 7;
     justify-self: center;
   }
-  .top a:not(.brand, .gear) {
+  .top a:not(.brand, .bare) {
     position: relative;
     flex-direction: column;
     gap: 0.25rem;
@@ -55,11 +55,16 @@
     height: 1.25rem;
     background: color-mix(in srgb, var(--line) 55%, transparent);
   }
-  .top a.gear {
+  /* On both sides of the logo. */
+  .top a.bare {
     grid-area: 1 / 6;
     justify-self: end;
     min-height: 3.4rem;
-    margin-right: -0.75rem;
+    margin: 0 -0.75rem;
+  }
+  .top a.bare[href="/feedback/"] {
+    grid-area: 1 / 1;
+    justify-self: start;
   }
 }
 /* A phone on its side has no room to spare. */
