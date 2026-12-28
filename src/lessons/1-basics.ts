@@ -85,7 +85,7 @@ export const basics: Lesson[] = [
     keys: "w e b",
     source: MOTION,
     intro:
-      "Moving one letter at a time is slow. Press `w` to jump to the next word instead. `b` goes back one word, and `e` goes to the end of a word.\n\nIn Vim, punctuation counts as a word too. For example, user.name is three words: user, the dot, and name.",
+      "Moving one letter at a time is slow. Press `w` to jump to the next word instead. `b` goes back one word, and `e` goes to the end of a word.\n\nIn Vim, these also count as one word: a number like 320, a name like user_name, punctuation like => and an empty line. For example, user.name is three words: user, the dot, and name.",
     table: [
       ["w", "move to the start of the next word"],
       ["e", "move to the end of the word"],
