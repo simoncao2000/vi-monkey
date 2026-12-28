@@ -301,7 +301,7 @@ export const tmux: Lesson[] = [
     "help",
     "Help and settings",
     "ctrl+b ?",
-    "You don't have to remember every key. Press `ctrl+b` `?` to see a list of all the keys and what they do. To look up one key, press `ctrl+b` `/` and then that key.\n\nThe settings of tmux are in the file ~/.tmux.conf. When you change this file, press `ctrl+b` `r` to load the new settings.",
+    "You don't have to remember every key. Press `ctrl+b` `?` to see a list of all the keys and what they do. To look up one key, press `ctrl+b` `/` and then that key.\n\nThe settings of tmux are in the file `~/.tmux.conf`. When you change this file, press `ctrl+b` `r` to load the new settings.",
     [
       ["ctrl+b ?", "list all the keys"],
       ["ctrl+b /", "show what one key does"],

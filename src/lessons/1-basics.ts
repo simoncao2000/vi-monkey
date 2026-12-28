@@ -281,7 +281,7 @@ export const basics: Lesson[] = [
     keys: "W E B",
     source: MOTION,
     intro:
-      "`w` stops at every dot and bracket, so you need many presses to cross a line of code. `W` only stops after a space, so it moves much faster.\n\nFor example, items.map((x) has no spaces in it. `W` jumps over all of it with one press, but `w` needs six. `E` and `B` skip punctuation in the same way.",
+      "`w` stops at every dot and bracket, so you need many presses to cross a line of code. `W` only stops after a space, so it moves much faster.\n\nFor example, `items.map((x)` has no spaces in it. `W` jumps over all of it with one press, but `w` needs six. `E` and `B` skip punctuation in the same way.",
     table: [
       ["W", "move to the first character after a space"],
       ["E", "move to the last character before a space"],

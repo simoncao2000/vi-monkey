@@ -111,7 +111,7 @@ export const objects: Lesson[] = [
     keys: "ci( ci[ ci{",
     source: USR4,
     intro:
-      "To replace the text inside brackets, use `c` instead of `d`. `ci(` deletes everything between the brackets and puts you in insert mode.\n\nFor example, to change save(order) to save(user), put the cursor on order, press `ci(` and type user.",
+      "To replace the text inside brackets, use `c` instead of `d`. `ci(` deletes everything between the brackets and puts you in insert mode.\n\nFor example, to change `save(order)` to `save(user)`, put the cursor on `order`, press `ci(` and type `user`.",
     table: [
       ["c i (", "replace the text inside ( )"],
       ["c i [", "replace the text inside [ ]"],
