@@ -6,6 +6,29 @@
     <meta name="theme-color" content="#2b2d31" />
     <title>Vi-monkey</title>
     <script>
+      // The site moved from vimonkey.pages.dev to vimonkey.app. The old address sends its readers to the same page there,
+      // with their progress and settings, because a browser keeps those apart for each address.
+      try {
+        const keys = ["vimmonkey.v1", "vimonkey.settings"];
+        const { hostname, pathname, search, hash } = location;
+        const moved = /^#moved=([^#]*)(.*)$/.exec(hash);
+        if (hostname === "vimonkey.pages.dev" && navigator.onLine) {
+          const saved = encodeURIComponent(JSON.stringify(keys.map((key) => localStorage.getItem(key))));
+          location.replace(`https://vimonkey.app${pathname}${search}#moved=${saved}${hash}`);
+        } else if (moved) {
+          history.replaceState(null, "", pathname + search + moved[2]);
+          // Anyone can make such a link, so only the old address may fill in what is missing here.
+          if (document.referrer === "https://vimonkey.pages.dev/") {
+            const [progress, settings] = JSON.parse(decodeURIComponent(moved[1]));
+            if (settings && !localStorage.getItem(keys[1])) localStorage.setItem(keys[1], settings);
+            const old = JSON.parse(progress);
+            const now = JSON.parse(localStorage.getItem(keys[0])) ?? { lessons: {}, runs: [] };
+            const lessons = { ...old?.lessons, ...now.lessons };
+            const runs = now.runs.length ? now.runs : old?.runs;
+            if (old) localStorage.setItem(keys[0], JSON.stringify({ lessons, runs }));
+          }
+        }
+      } catch {}
       // The reader's theme and font, before anything shows. src/settings.ts saves it.
       try {
         document.documentElement.style.cssText = JSON.parse(localStorage.getItem("vimonkey.paint"))[
