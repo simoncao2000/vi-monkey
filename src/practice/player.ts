@@ -80,7 +80,7 @@ export function createPlayer(options: Options) {
   const hintButton = el(
     "button",
     { type: "button", class: "quiet", onclick: () => showHint() },
-    "show keys",
+    "hints",
     el("kbd", {}, "ctrl+/"),
   );
   const stage = el("div", { class: "stage" }, box, recording, resume);
