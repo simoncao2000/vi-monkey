@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import drillsJson from "../src/drills.json" with { type: "json" };
+import drillsJson from "../src/data/drills.json" with { type: "json" };
 import { press } from "../scripts/play.ts";
-import keymap from "../src/lazyvim.json" with { type: "json" };
-import tmux from "../src/tmux.json" with { type: "json" };
+import keymap from "../src/data/lazyvim.json" with { type: "json" };
+import tmux from "../src/data/tmux.json" with { type: "json" };
 import type { Drill } from "../src/lessons/types.ts";
 
 const drills = drillsJson as Drill[];
@@ -26,13 +26,18 @@ const shownKeys = async (page: Page) => {
 };
 const openLesson = async (page: Page, id: string) => {
   await page.goto(`/lesson/${id}/`);
+  await expect(page.locator(".door")).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.locator(".status")).toContainText("1/10");
 };
 const seed = (page: Page, lessons: object, runs: object[] = []) =>
-  page.addInitScript((d) => { if (!localStorage.getItem("vimmonkey.v1")) localStorage.setItem("vimmonkey.v1", d); }, JSON.stringify({ lessons, runs }));
+  page.addInitScript((d) => {
+    if (!localStorage.getItem("vimmonkey.v1")) localStorage.setItem("vimmonkey.v1", d);
+  }, JSON.stringify({ lessons, runs }));
 test.beforeEach(({ page }) => {
-  page.on("pageerror", (error) => { throw error; });
+  page.on("pageerror", (error) => {
+    throw error;
+  });
 });
 const passed = (due: string) => ({ attempts: 10, clean: 9, bestMs: 1500, passed: true, box: 1, due });
 
@@ -110,20 +115,24 @@ test("after leaving the editor any key brings it back without counting", async (
   await expect(page.locator(".count")).toContainText(/^0 \//);
 });
 
-test("passing a lesson is saved and leads to the next one", async ({ page }) => {
+test("passing a lesson is saved and leads to the next one, in another theme if asked", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("vimonkey.settings", '{"random":"light"}'));
   await openLesson(page, "change-words");
   for (let i = 1; i <= 10; i++) {
     await expect(page.locator(".status")).toContainText(`${i}/10`);
     await press(page, await answer(page));
   }
-  await expect(page.locator("h1")).toHaveText("Change words: passed");
+  await expect(page.locator(".summary > h2")).toHaveText("Change words: passed");
+  await expect(page.locator("h1")).toHaveText("Change words");
   await expect(page.getByRole("link", { name: /^passed Change words/ })).toBeVisible();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
   await expect(page.locator("a.button")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("h1")).toHaveText("Whole lines");
   await page.goto("/");
   await page.reload();
   await expect(page.getByRole("link", { name: /^passed Change words/ })).toBeVisible();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
 });
 
 test("a timed run counts down from the first key, reports results and restarts", async ({ page }) => {
@@ -224,7 +233,8 @@ test("the result appears within 50 ms of the last key", async ({ page }) => {
     const seen = window as unknown as { last: number; took: number };
     document.addEventListener("keydown", () => (seen.last = performance.now()), true);
     new MutationObserver(() => {
-      if (document.querySelector(".message")!.textContent) requestAnimationFrame(() => (seen.took ??= performance.now() - seen.last));
+      if (document.querySelector(".message")!.textContent)
+        requestAnimationFrame(() => (seen.took ??= performance.now() - seen.last));
     }).observe(document.querySelector(".message")!, { childList: true });
   });
   await press(page, keys);
@@ -238,7 +248,9 @@ test("the result appears within 50 ms of the last key", async ({ page }) => {
 test("selected code keeps its own colour", async ({ page }) => {
   await openLesson(page, "visual-lines");
   await press(page, "V");
-  const selected = await page.locator(".cm-activeLine").evaluate((line) => getComputedStyle(line, "::selection").color === getComputedStyle(line).color);
+  const selected = await page
+    .locator(".cm-activeLine")
+    .evaluate((line) => getComputedStyle(line, "::selection").color === getComputedStyle(line).color);
   expect(selected).toBe(true);
 });
 
@@ -275,27 +287,48 @@ test("the clock note goes away once the clock runs", async ({ page }) => {
 
 test("stats fit a phone without sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await seed(page, { modes: { attempts: 20, clean: 19, bestMs: 1400, passed: true, box: 1, due: "2027-01-05" } }, [{ at: "2026-12-26T09:00:00Z", seconds: 60, group: "operators", solved: 14, clean: 9 }]);
+  await seed(page, { modes: { attempts: 20, clean: 19, bestMs: 1400, passed: true, box: 1, due: "2027-01-05" } }, [
+    { at: "2026-12-26T09:00:00Z", seconds: 60, group: "operators", solved: 14, clean: 9 },
+  ]);
   await page.goto("/stats/");
-  for (const box of await page.locator(".scroll").all()) expect(await box.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  for (const box of await page.locator(".scroll").all())
+    expect(await box.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   await expect(page.getByText("Jan 5")).toBeInViewport();
 });
 
 test("a marked block of lines has no gap at blank lines", async ({ page }) => {
   await page.goto("/tests/harness/index.html");
   await page.waitForFunction(() => "load" in window);
-  await page.evaluate(() => (window as any).load({ doc: "a\n\nb\nc", cursor: 0, keys: "Vjj", par: 3, goal: { kind: "select", mode: "line", from: 0, to: 3 } }));
+  await page.evaluate(() =>
+    (window as any).load({
+      doc: "a\n\nb\nc",
+      cursor: 0,
+      keys: "Vjj",
+      par: 3,
+      goal: { kind: "select", mode: "line", from: 0, to: 3 },
+    }),
+  );
   await expect(page.locator(".mark-line")).toHaveCount(3);
 });
 
 test("a marked selection also marks the blank line inside it", async ({ page }) => {
   await page.goto("/tests/harness/index.html");
   await page.waitForFunction(() => "load" in window);
-  await page.evaluate(() => (window as any).load({ doc: "ab\n\ncd", cursor: 0, keys: "vjj", par: 3, goal: { kind: "select", mode: "visual", from: 0, to: 4 } }));
+  await page.evaluate(() =>
+    (window as any).load({
+      doc: "ab\n\ncd",
+      cursor: 0,
+      keys: "vjj",
+      par: 3,
+      goal: { kind: "select", mode: "visual", from: 0, to: 4 },
+    }),
+  );
   await expect(page.locator(".cm-line").nth(1).locator(".mark-empty")).toHaveCount(1);
 });
 
-test("a new course opens on what it is about, a started one at its next lesson, beside its own chapters and progress", async ({ page }) => {
+test("a new course opens on what it is about, a started one at its next lesson, beside its own chapters and progress", async ({
+  page,
+}) => {
   await seed(page, { "lazyvim-files": passed("2099-01-01") });
   await page.goto("/");
   const list = page.getByRole("navigation", { name: "Chapters" });
@@ -338,9 +371,51 @@ test("an example plays its keys by itself, one at a time, until the drills start
   await expect(page.locator(".example:visible")).toHaveCount(1);
   await expect(page.getByRole("button", { name: /^hide example/ })).toHaveCount(1);
   await page.getByRole("button", { name: "start the drills" }).click();
-  await expect(page.locator(".example")).toHaveCount(0);
+  await expect(page.locator(".example:visible")).toHaveCount(0);
   await page.waitForTimeout(1200);
   await expect(page.locator(".count")).toContainText(/^0 \//);
+});
+
+test("an example during the drills starts the drill again when you come back to it", async ({ page }) => {
+  await openLesson(page, "change-words");
+  const keys = await answer(page);
+  await press(page, keys[0]!);
+  await expect(page.locator(".count")).toContainText(/^1 \//);
+  await page
+    .getByRole("button", { name: /^show example/ })
+    .first()
+    .click();
+  await expect(page.locator(".example:visible .slots .hit").first()).toBeVisible();
+  await page.locator(".drill .stage").click();
+  await expect(page.locator(".example:visible")).toHaveCount(0);
+  await expect(page.locator(".count")).toContainText(/^0 \//);
+  await press(page, keys);
+  await expect(page.locator(".message")).toHaveText("Clean");
+});
+
+test("the drill waits below the lesson's text and leaves the keys to the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 500 });
+  await page.goto("/lesson/words/");
+  const door = page.locator(".door");
+  await expect(door).toBeVisible();
+  const top = async (selector: string) => (await page.locator(selector).boundingBox())!.y;
+  expect(await top(".prompt")).toBeGreaterThan(await top(".intro .note"));
+  await page.keyboard.press("w");
+  await page.keyboard.press("Control+Enter");
+  await expect(door).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await page.keyboard.press("Enter");
+  await expect(door).toBeHidden();
+  await expect(page.locator(".drill .cm-content")).toBeFocused();
+  await expect(page.locator(".prompt")).toBeInViewport();
+  // Away from the drill and out of its sight, they are for the page again.
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement).blur();
+    window.scrollTo(0, 0);
+  });
+  await page.keyboard.press("w");
+  await expect(page.locator(".drill .cm-content")).not.toBeFocused();
 });
 
 test("an example with a search leaves the focus alone", async ({ page }) => {
@@ -358,16 +433,115 @@ test("the open lesson's own row leads out of its drills", async ({ page }) => {
   await openLesson(page, "change-words");
   await page.locator(".chapters [aria-current]").click();
   await expect(page.locator("h1")).toHaveText("Change words");
-  await expect(page.getByRole("button", { name: "start the drills" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "start the drills" })).toBeVisible();
+  await expect(page.locator("main")).toBeFocused();
 });
 
-test("the list makes room for the code on a narrow window", async ({ page }) => {
+test("the chapters list closes, and stays closed", async ({ page }) => {
+  await page.goto("/lesson/change-words/");
+  const toggle = page.getByRole("button", { name: "chapters" });
+  const list = page.locator(".chapters");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const width = async () => (await page.locator(".drill").boundingBox())!.width;
+  const before = await width();
+  await toggle.click();
+  await expect(list).toBeHidden();
+  expect(await width()).toBeGreaterThan(before + 200);
+  await page.getByRole("link", { name: /^next:/ }).click();
+  await expect(page.locator("h1")).toHaveText("Whole lines");
+  await page.reload();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(list).toBeHidden();
+  await toggle.click();
+  await expect(page.locator(".chapters [aria-current]")).toBeFocused();
+  // The start page is the list, so there it always shows.
+  await toggle.click();
+  await page.goto("/");
+  await expect(list).toBeVisible();
+});
+
+test("on a narrow window the list opens above the lesson, and closes when you pick one", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 800 });
   await page.goto("/lesson/change-words/");
-  await expect(page.locator(".chapters")).toBeVisible();
+  const list = page.locator(".chapters");
+  await expect(page.locator(".door")).toBeVisible();
+  await expect(list).toBeHidden();
+  await page.getByRole("button", { name: "chapters" }).click();
+  await expect(list).toBeVisible();
+  await page.locator(".chapters a", { hasText: "Whole lines" }).click();
+  await expect(page.locator("h1")).toHaveText("Whole lines");
+  await expect(list).toBeHidden();
+});
+
+const colour = (page: Page, name: string) =>
+  page.evaluate((v) => getComputedStyle(document.documentElement).getPropertyValue(v), `--${name}`);
+
+test("a picked theme is there before the app runs, on every page", async ({ page }) => {
+  await page.goto("/settings/");
+  await page.getByRole("button", { name: "everforest light", exact: true }).click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  const bg = await colour(page, "bg");
+  expect(bg).not.toBe("#2b2d31");
+  await page.route("**/src/main.ts", (route) => route.abort());
+  await page.goto("/lesson/words/");
+  expect(await colour(page, "bg")).toBe(bg);
+});
+
+test("a favourite theme moves to the top and can be the random one", async ({ page }) => {
+  await page.goto("/settings/");
+  const favourites = page.getByRole("list", { name: "Favourite themes" });
+  await expect(favourites).toBeHidden();
+  const star = page.getByRole("button", { name: "favourite: rose pine", exact: true });
+  await star.focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".prompt")).toBeVisible();
-  await expect(page.locator(".chapters")).toBeHidden();
+  await expect(favourites.getByRole("button", { name: "rose pine", exact: true })).toBeVisible();
+  await expect(star).toBeFocused();
+  await page.reload();
+  await expect(star).toHaveAttribute("aria-pressed", "true");
+  await star.click();
+  await expect(favourites).toBeHidden();
+});
+
+test("the theme can follow the computer", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/settings/");
+  await page.getByRole("group", { name: "auto switch theme" }).getByRole("button", { name: "on" }).click();
+  await page.getByLabel(/^light/).selectOption("rose pine dawn");
+  await page.getByLabel(/^dark/).selectOption("everforest");
+  await expect(page.getByRole("button", { name: "everforest", exact: true, pressed: true })).toBeVisible();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.getByRole("button", { name: "rose pine dawn", exact: true, pressed: true })).toBeVisible();
+  // Picking one by hand ends that.
+  await page.getByRole("button", { name: "nord", exact: true }).click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await expect(page.getByLabel(/^light/)).toBeHidden();
+});
+
+test("a theme of your own starts from another one and is saved", async ({ page }) => {
+  await page.goto("/settings/");
+  await page.getByRole("button", { name: "nord", exact: true }).click();
+  const nord = await colour(page, "bg");
+  await page.getByRole("button", { name: "custom" }).click();
+  expect(await colour(page, "bg")).toBe(nord);
+  await page.getByLabel("start from").selectOption("dracula");
+  const text = await colour(page, "text");
+  await page.getByLabel("accent").fill("#12ab34");
+  await page.goto("/lesson/words/");
+  await page.reload();
+  expect(await colour(page, "accent")).toBe("#12ab34");
+  expect(await colour(page, "text")).toBe(text);
+});
+
+test("settings that make no sense are left alone", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "vimonkey.settings",
+      '{"theme":"gone","custom":true,"colours":["red;--x:url(//a)"],"favourites":3}',
+    ),
+  );
+  await page.goto("/settings/");
+  await expect(page.locator("h1")).toHaveText("Settings");
+  expect(await colour(page, "bg")).toBe("#2b2d31");
 });
 
 test("showing the file tree opens LazyVim's real one, and any key moves on", async ({ page }) => {
@@ -409,8 +583,23 @@ test("a LazyVim command says what a wrong key is for, then takes the right one",
   await expect(page.locator(".message")).toHaveText("That key is for: Lazy");
   await expect(page.locator(".status")).toContainText("1/10");
   await press(page, keys);
-  await expect(page.locator(".message")).toContainText("Solved, 2 over par: ");
+  // The first space still counts, so for space space one more is enough.
+  await expect(page.locator(".message")).toContainText(`Solved, ${keys === "  " ? 1 : 2} over par: `);
   expect(goal.kind).toBe("command");
+});
+
+test("a wrong key does not move a LazyVim command on, and esc begins it again", async ({ page }) => {
+  await openLesson(page, "lazyvim-tabs");
+  const { keys, par } = await drillOn(page);
+  const typed = page.locator(".slots .hit, .slots .over");
+  await press(page, " x");
+  await expect(page.locator(".message")).toHaveText("Not that key. Go on from here, or press esc to begin again.");
+  await expect(typed).toHaveText(["space"]);
+  await press(page, "<Esc>");
+  await expect(typed).toHaveCount(0);
+  await press(page, keys);
+  await expect(page.locator(".message")).toContainText("Solved, 3 over par: ");
+  expect(par).toBe(3);
 });
 
 test("any key for the same LazyVim command counts", async ({ page }) => {
@@ -483,8 +672,15 @@ test("every LazyVim key is on the reference page once, with a link to its lesson
   await expect(page.locator("h1")).toHaveText("Every LazyVim key");
   await expect(page.getByText("191 of its 191 commands have a drill")).toBeVisible();
   const { keys, panels } = keymap;
-  const listed = await page.locator(".reference section").evaluateAll((all) => all.map((s) => [s.querySelector("h2")!.textContent!, s.querySelectorAll("dt").length] as const));
-  const groups = listed.slice(0, listed.findIndex(([title]) => title === "Flash jumps"));
+  const listed = await page
+    .locator(".reference section")
+    .evaluateAll((all) =>
+      all.map((s) => [s.querySelector("h2")!.textContent, s.querySelectorAll("dt").length] as const),
+    );
+  const groups = listed.slice(
+    0,
+    listed.findIndex(([title]) => title === "Flash jumps"),
+  );
   expect(groups.reduce((sum, [, n]) => sum + n, 0)).toBe(Object.keys(keys).length);
   expect(Object.fromEntries(listed)["Inside the file tree"]).toBe(Object.keys(panels.tree).length);
   await page.getByRole("link", { name: "Lazygit (Root Dir)" }).click();
@@ -537,11 +733,18 @@ test("the tmux page lists every key once and offers the settings", async ({ page
   await page.goto("/tmux-keys/");
   await expect(page.locator("h1")).toHaveText("Every tmux key");
   await expect(page.locator(".top nav [aria-current]")).toHaveText("tmux");
-  const listed = await page.locator(".reference section").evaluateAll((all) => all.map((s) => [s.querySelector("h2")!.textContent!, s.querySelectorAll("dt").length] as const));
+  const listed = await page
+    .locator(".reference section")
+    .evaluateAll((all) =>
+      all.map((s) => [s.querySelector("h2")!.textContent, s.querySelectorAll("dt").length] as const),
+    );
   const copyMode = listed.findIndex(([title]) => title === "In copy mode");
   expect(listed.slice(0, copyMode).reduce((sum, [, n]) => sum + n, 0)).toBe(Object.keys(tmux.tmux).length);
   expect(listed[copyMode]![1]).toBe(Object.keys(tmux.copy).length);
-  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "the settings from this course" }).click()]);
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "the settings from this course" }).click(),
+  ]);
   expect(readFileSync(await file.path(), "utf8")).toContain("set -g prefix2 C-a");
 });
 
@@ -550,7 +753,8 @@ test("a run ends with your keys next to the shortest ones, most wasted first", a
   await page.goto("/run/");
   await page.getByRole("button", { name: "lazyvim", exact: true }).click();
   const prompts: string[] = [];
-  for (const extra of ["", "jk"]) {
+  // More extra keys than any lesson's own answer wastes.
+  for (const extra of ["", "jkjkjk"]) {
     await expect(page.locator(".prompt")).not.toBeEmpty();
     prompts.push((await page.locator(".prompt").textContent())!);
     const keys = await shownKeys(page);
@@ -570,7 +774,13 @@ test("a run ends with your keys next to the shortest ones, most wasted first", a
 test("the + register works without touching the real clipboard", async ({ page }) => {
   await page.addInitScript(() => {
     (window as any).touched = 0;
-    for (const name of ["readText", "writeText"]) Object.defineProperty(navigator.clipboard, name, { value: async () => { (window as any).touched++; return ""; } });
+    for (const name of ["readText", "writeText"])
+      Object.defineProperty(navigator.clipboard, name, {
+        value: async () => {
+          (window as any).touched++;
+          return "";
+        },
+      });
   });
   await openLesson(page, "clipboard");
   for (let i = 1; i <= 10; i++) {
@@ -583,12 +793,11 @@ test("the + register works without touching the real clipboard", async ({ page }
 });
 
 test("a file command says what a wrong one is for, and ZZ counts as :wq", async ({ page }) => {
-  await openLesson(page, "save-quit");
-  while ((await page.locator(".prompt").textContent()) !== "Save the file and close it") {
-    const before = await page.locator(".status").textContent();
-    await press(page, await answer(page));
-    await expect(page.locator(".status")).not.toHaveText(before!);
-  }
+  await expect(async () => {
+    await page.goto("/");
+    await openLesson(page, "save-quit");
+    expect(await page.locator(".prompt").textContent()).toBe("Save the file and close it");
+  }).toPass();
   await press(page, ":w<CR>");
   await expect(page.locator(".message")).toHaveText("That key is for: Save");
   await press(page, "ZZ");

@@ -15,31 +15,63 @@ const deleteWord = (keys: string[]) =>
 
 export const operators: Lesson[] = [
   {
-    id: "operator-motion", section, title: "Operator plus motion", keys: "d + motion", source: USR4,
-    intro: "This is the idea that makes Vim click. `d` means delete, and the motion after it says how far. Every motion you already know now works as a delete command.",
-    table: [["d w", "delete to the next word"], ["d $", "delete to the end of the line"], ["d f )", "delete through the next )"], ["d t )", "delete up to the next )"]],
+    id: "operator-motion",
+    section,
+    title: "Operator plus motion",
+    keys: "d + motion",
+    source: USR4,
+    intro:
+      "This is the idea that makes Vim click. `d` means delete, and the motion after it says how far. Every motion you already know now works as a delete command.",
+    table: [
+      ["d w", "delete to the next word"],
+      ["d $", "delete to the end of the line"],
+      ["d f )", "delete through the next )"],
+      ["d t )", "delete up to the next )"],
+    ],
     families: [
       deleteWord(["dw", "de"]),
-      ...["d$", "df", "dt"].map((key) => on((rng, doc) => {
-        const line = pick(rng, fullLines(doc).filter((l) => l.text.length > 16));
-        const from = int(rng, line.indent + 1, line.text.length - 6);
-        if (key === "d$") return { prompt: MARKED, cursor: line.start + from, keys: key };
-        const char = pick(rng, [")", ")", "(", ",", ".", '"', ";"]);
-        if (line.text.indexOf(char, from + 1) - from < 4) return null;
-        return { prompt: MARKED, cursor: line.start + from, keys: key + char };
-      })),
+      ...["d$", "df", "dt"].map((key) =>
+        on((rng, doc) => {
+          const line = pick(
+            rng,
+            fullLines(doc).filter((l) => l.text.length > 16),
+          );
+          const from = int(rng, line.indent + 1, line.text.length - 6);
+          if (key === "d$") return { prompt: MARKED, cursor: line.start + from, keys: key };
+          const char = pick(rng, [")", ")", "(", ",", ".", '"', ";"]);
+          if (line.text.indexOf(char, from + 1) - from < 4) return null;
+          return { prompt: MARKED, cursor: line.start + from, keys: key + char };
+        }),
+      ),
     ],
   },
   {
-    id: "delete-words", section, title: "Delete words", keys: "dw de db", source: USR4,
-    intro: "`dw` removes the word and the space after it. `de` stops at the end of the word and keeps the space. `db` deletes backwards.",
-    table: [["d w", "word and the space after it"], ["d e", "to the end of the word"], ["d b", "back to the start of the word before"]],
+    id: "delete-words",
+    section,
+    title: "Delete words",
+    keys: "dw de db",
+    source: USR4,
+    intro:
+      "`dw` removes the word and the space after it. `de` stops at the end of the word and keeps the space. `db` deletes backwards.",
+    table: [
+      ["d w", "word and the space after it"],
+      ["d e", "to the end of the word"],
+      ["d b", "back to the start of the word before"],
+    ],
     families: [deleteWord(["dw"]), deleteWord(["de"]), deleteWord(["db"])],
   },
   {
-    id: "change-words", section, title: "Change words", keys: "cw", source: USR4,
-    intro: "`c` works like `d` but leaves you in insert mode. `cw` keeps the space after the word, so you can type the new word right away.",
-    table: [["c w", "change to the end of the word"], ["esc", "finish the change"]],
+    id: "change-words",
+    section,
+    title: "Change words",
+    keys: "cw",
+    source: USR4,
+    intro:
+      "`c` works like `d` but leaves you in insert mode. `cw` keeps the space after the word, so you can type the new word right away.",
+    table: [
+      ["c w", "change to the end of the word"],
+      ["esc", "finish the change"],
+    ],
     families: [
       on((rng, doc) => {
         const word = pick(rng, names(doc));
@@ -49,28 +81,50 @@ export const operators: Lesson[] = [
     ],
   },
   {
-    id: "whole-lines", section, title: "Whole lines", keys: "dd cc", source: CHANGE,
+    id: "whole-lines",
+    section,
+    title: "Whole lines",
+    keys: "dd cc",
+    source: CHANGE,
     intro: "Press an operator twice and it works on the whole line, wherever the cursor is.",
-    table: [["d d", "delete the line"], ["c c", "clear the line and type a new one"]],
+    table: [
+      ["d d", "delete the line"],
+      ["c c", "clear the line and type a new one"],
+    ],
     families: [
       on((rng, doc) => {
         const line = pick(rng, fullLines(doc));
-        return { prompt: "Delete this line", cursor: line.start + int(rng, line.indent, line.text.length - 1), keys: "dd" };
+        return {
+          prompt: "Delete this line",
+          cursor: line.start + int(rng, line.indent, line.text.length - 1),
+          keys: "dd",
+        };
       }),
       on((rng, doc) => {
         const line = pick(rng, fullLines(doc));
         const text = pick(rng, ["return null;", "skip();", "// removed", "done();"]);
         return {
           prompt: `Replace this line with "${text}"`,
-          cursor: line.start + int(rng, line.indent, line.text.length - 1), keys: `cc${text}<Esc>`,
+          cursor: line.start + int(rng, line.indent, line.text.length - 1),
+          keys: `cc${text}<Esc>`,
         };
       }),
     ],
   },
   {
-    id: "counts", section, title: "Counts", keys: "2dd d2w dj", source: USR4,
-    intro: "A number in front repeats a command. You can put it before the operator or before the motion. `j` and `k` also work as motions, and they take whole lines with them.",
-    table: [["2 d d", "delete 2 lines"], ["d 3 w", "delete 3 words"], ["d j", "delete this line and the next"], ["d k", "delete this line and the one above"]],
+    id: "counts",
+    section,
+    title: "Counts",
+    keys: "2dd d2w dj",
+    source: USR4,
+    intro:
+      "A number in front repeats a command. You can put it before the operator or before the motion. `j` and `k` also work as motions, and they take whole lines with them.",
+    table: [
+      ["2 d d", "delete 2 lines"],
+      ["d 3 w", "delete 3 words"],
+      ["d j", "delete this line and the next"],
+      ["d k", "delete this line and the one above"],
+    ],
     families: [
       on((rng, doc) => {
         const all = lines(doc);
@@ -89,9 +143,19 @@ export const operators: Lesson[] = [
     ],
   },
   {
-    id: "copy-paste", section, title: "Copy and paste lines", keys: "yy p P", source: CHANGE,
-    intro: "Vim calls copying yanking, so the key is `y`. Deleted text is saved too, which means `dd` then `p` moves a line.",
-    table: [["y y", "copy the line"], ["p", "paste below"], ["P", "paste above"], ["d d p", "swap with the line below"]],
+    id: "copy-paste",
+    section,
+    title: "Copy and paste lines",
+    keys: "yy p P",
+    source: CHANGE,
+    intro:
+      "Vim calls copying yanking, so the key is `y`. Deleted text is saved too, which means `dd` then `p` moves a line.",
+    table: [
+      ["y y", "copy the line"],
+      ["p", "paste below"],
+      ["P", "paste above"],
+      ["d d p", "swap with the line below"],
+    ],
     families: [
       on((rng, doc) => {
         const all = lines(doc);
@@ -111,20 +175,30 @@ export const operators: Lesson[] = [
     ],
   },
   {
-    id: "repeat", section, title: "Repeat and undo", keys: ". u", source: UNDO,
-    intro: "The dot repeats your last change, including any text you typed. Make a change once, move, then press the dot. `u` undoes a mistake, and you can use it in every drill.",
-    table: [[".", "repeat the last change"], ["u", "undo"]],
+    id: "repeat",
+    section,
+    title: "Repeat and undo",
+    keys: ". u",
+    source: UNDO,
+    intro:
+      "The dot repeats your last change, including any text you typed. Make a change once, move, then press the dot. `u` undoes a mistake, and you can use it in every drill.",
+    table: [
+      [".", "repeat the last change"],
+      ["u", "undo"],
+    ],
     families: [
       on((rng, doc) => {
         const all = lines(doc);
-        const pairsOf = all.filter((l) => /;$/.test(l.text) && /;$/.test(all[l.i + 1]?.text ?? ""));
+        const pairsOf = all.filter((l) => l.text.endsWith(";") && all[l.i + 1]?.text.endsWith(";"));
         const line = pick(rng, pairsOf);
         if (!line) return null;
         const next = all[line.i + 1]!;
         const cursor = line.start + line.indent + int(rng, 0, 3);
         return {
           prompt: 'Add the missing ";" to this line and the next',
-          doc: cut(cut(doc, next.end - 1, next.end), line.end - 1, line.end), cursor, keys: "A;<Esc>j.",
+          doc: cut(cut(doc, next.end - 1, next.end), line.end - 1, line.end),
+          cursor,
+          keys: "A;<Esc>j.",
         };
       }),
       on((rng, doc) => {
@@ -134,7 +208,8 @@ export const operators: Lesson[] = [
         if (!line.text || !next.text || !all[line.i + 1]!.text) return null;
         return {
           prompt: `Comment out this line and the next with "// "`,
-          cursor: line.start + line.indent, keys: "I// <Esc>j.",
+          cursor: line.start + line.indent,
+          keys: "I// <Esc>j.",
         };
       }),
       on((rng, doc) => {

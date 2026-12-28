@@ -1,0 +1,29 @@
+/* Every key */
+.reference {
+  columns: 19rem 3;
+  column-gap: 2.5rem;
+  font-size: 0.875rem;
+}
+.reference section {
+  padding-bottom: 1.75rem;
+}
+.reference h2 {
+  padding-bottom: 0.4rem;
+  break-after: avoid;
+}
+.reference dl {
+  display: grid;
+  grid-template-columns: 7.25rem 1fr;
+  gap: 0.3rem 0.75rem;
+}
+.reference dt {
+  color: var(--accent);
+}
+.reference dt,
+.reference dd {
+  break-inside: avoid;
+}
+.reference dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

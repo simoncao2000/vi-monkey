@@ -1,0 +1,25 @@
+#!/bin/sh
+# Starts a session. Its folder comes first, then nvim or tmux.
+here="$1"; shift
+export HOME="$here/home" XDG_CONFIG_HOME="$here/config" XDG_DATA_HOME="$here/data" XDG_STATE_HOME="$here/state" XDG_CACHE_HOME="$here/cache"
+export PATH="$here/bin:$here/data/nvim/mason/packages/vtsls/node_modules/.bin:$PATH" SHELL=/bin/sh PS1='$ ' COLORTERM=truecolor LANG=en_US.UTF-8 GIT_CONFIG_GLOBAL=/dev/null
+unset TMUX TMUX_PANE
+cd "$HOME/shop"
+if [ "$1" = tmux ]; then
+  export TMUX_TMPDIR="$here" GIT_PAGER=cat
+  tmux new -d -s blog -n post "cd ../projects/blog; exec show ls"
+  tmux new -d -s shop -n code "show cat src/cart.ts"
+  tmux neww -d -t shop: -n server "show serve"
+  tmux neww -d -t shop: -n git "show git status"
+  # A pane is named after the computer, which must not end up in a recording.
+  for pane in $(tmux list-panes -aF '#{pane_id}'); do tmux select-pane -t "$pane" -T ''; done
+  # If the dev server is killed, nobody else stops this tmux.
+  trap "tmux kill-server" EXIT
+  trap exit HUP TERM
+  tmux attach -t shop
+  sh
+  exit
+fi
+nvim --cmd "luafile $XDG_CONFIG_HOME/clipboard.lua" src/api/orders.ts src/cart.ts src/tax.ts -c "b cart.ts" -c "call cursor(21, 22)"
+# Keeps a prompt on screen after quitting.
+exec sh

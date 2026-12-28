@@ -1,15 +1,16 @@
 type Child = Node | string | null | false;
+type Prop = string | number | boolean | null | undefined | ((event: never) => void);
 
 /** Builds an element. Text children are always inserted as text, never as HTML. */
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
-  props: Record<string, unknown> = {},
+  props: Record<string, Prop> = {},
   ...children: Child[]
 ): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(props)) {
     if (value === false || value === undefined || value === null) continue;
-    if (name.startsWith("on")) node.addEventListener(name.slice(2), value as EventListener);
+    if (name.startsWith("on")) node.addEventListener(name.slice(2), value as unknown as EventListener);
     else node.setAttribute(name, value === true ? "" : String(value));
   }
   node.append(...children.filter((c): c is Node | string => c !== null && c !== false));

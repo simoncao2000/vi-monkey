@@ -5,7 +5,7 @@ export const int = (rng: Rng, min: number, max: number) => min + Math.floor(rng(
 export const times = (key: string, n: number) => key.repeat(n);
 
 export const SNIPPETS = [
-`function cartTotal(items, rate) {
+  `function cartTotal(items, rate) {
   const net = items.map((item) => item.price);
   const sum = net.reduce(add, 0);
   if (sum > limit) return "over budget";
@@ -14,7 +14,7 @@ export const SNIPPETS = [
   log.info("total", { sum, tax });
   return round(sum + tax, 2);
 }`,
-`const router = createRouter({ strict: true });
+  `const router = createRouter({ strict: true });
 
 router.get("/users", listUsers);
 router.get("/users/:id", showUser);
@@ -23,7 +23,7 @@ router.post("/users", guard(admin), addUser);
 router.listen(port, () => {
   console.log("ready on", port);
 });`,
-`export async function loadUser(id) {
+  `export async function loadUser(id) {
   const key = ["user", id].join(":");
   const hit = await cache.get(key);
   if (hit) return JSON.parse(hit);
@@ -32,7 +32,7 @@ router.listen(port, () => {
   await cache.set(key, JSON.stringify(user));
   return user;
 }`,
-`let score = 0;
+  `let score = 0;
 let lives = 3;
 const keys = new Set(["left", "right"]);
 
@@ -42,7 +42,7 @@ function tick(delta) {
   if (lives === 0) stop("game over");
   score += level * 10;
 }`,
-`const theme = {
+  `const theme = {
   name: "night",
   colors: ["black", "white", "amber"],
   font: { size: 16, face: "mono" },
@@ -51,7 +51,7 @@ function tick(delta) {
 const root = document.querySelector("#app");
 root.style.setProperty("color", theme.colors[1]);
 root.dataset.theme = theme.name;`,
-`test("adds two numbers", () => {
+  `test("adds two numbers", () => {
   const result = add(2, 3);
   expect(result).toBe(5);
 });
@@ -61,7 +61,7 @@ test("sorts names", () => {
   expect(names[0]).toBe("Ben");
   expect(names).toHaveLength(3);
 });`,
-`const form = readForm(event.target);
+  `const form = readForm(event.target);
 const errors = validate(form, rules);
 if (errors.length > 0) show(errors[0]);
 
@@ -72,7 +72,7 @@ const reply = await fetch("/api/orders", {
 
 const order = await reply.json();
 redirect("/orders/" + order.id);`,
-`class Queue {
+  `class Queue {
   jobs = [];
   busy = false;
 
@@ -86,7 +86,7 @@ redirect("/orders/" + order.id);`,
     if (job) run(job, { retries: 3 });
   }
 }`,
-`const words = text.split(" ");
+  `const words = text.split(" ");
 const counts = new Map();
 
 for (const word of words) {
@@ -97,7 +97,7 @@ for (const word of words) {
 const top = [...counts].sort(byCount);
 print("most common:", top[0]);
 print("total words:", words.length);`,
-`export function slug(title) {
+  `export function slug(title) {
   const lower = title.trim().toLowerCase();
   const safe = lower.replace("&", "and");
   return safe.split(" ").join("-");
@@ -106,7 +106,7 @@ print("total words:", words.length);`,
 const post = { title: "Hello World", tags: ["news"] };
 const path = "/blog/" + slug(post.title);
 save(path, post);`,
-`const socket = connect("wss://chat.local");
+  `const socket = connect("wss://chat.local");
 let retries = 0;
 
 socket.on("open", () => (retries = 0));
@@ -115,7 +115,7 @@ socket.on("close", () => {
   retries += 1;
   wait(retries * 500).then(connect);
 });`,
-`const start = performance.now();
+  `const start = performance.now();
 const image = await load("cover.png");
 const small = resize(image, { width: 320 });
 
@@ -160,10 +160,16 @@ export const quoted = (doc: string) => spans(doc, /"[^"\n]+"/g);
 export const MARKED = "Delete the marked text";
 
 /** A drill family over the shared snippets. */
-export const on = (build: (rng: Rng, doc: string) => Omit<Draft, "doc"> & { doc?: string } | null): Family => (rng) => {
-  const doc = pick(rng, SNIPPETS);
-  const draft = build(rng, doc);
-  return draft && { doc, ...draft };
-};
+export const on =
+  (build: (rng: Rng, doc: string) => (Omit<Draft, "doc"> & { doc?: string }) | null): Family =>
+  (rng) => {
+    const doc = pick(rng, SNIPPETS);
+    const draft = build(rng, doc);
+    return draft && { doc, ...draft };
+  };
 
-export const swapName = (rng: Rng, old: string) => pick(rng, NAMES.filter((n) => n !== old));
+export const swapName = (rng: Rng, old: string) =>
+  pick(
+    rng,
+    NAMES.filter((n) => n !== old),
+  );

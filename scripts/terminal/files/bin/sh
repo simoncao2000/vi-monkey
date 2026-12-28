@@ -1,0 +1,3 @@
+#!/bin/sh
+# A script cannot pass its own PS1 on, so the shell itself sets the prompt.
+PS1='$ ' exec /bin/sh "$@"

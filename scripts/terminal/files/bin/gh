@@ -1,0 +1,8 @@
+#!/bin/sh
+# Answers for the made-up project, so nothing asks GitHub.
+case "$*" in
+  "repo view"*) echo mia/shop ;;
+  *"--state all"*) cat "$(dirname "$0")/$1-all.json" ;;
+  *list*) cat "$(dirname "$0")/$1-open.json" ;;
+  *) echo '{"data":{"repository":{"pullRequest":{"reviewThreads":{"nodes":[]},"reviews":{"nodes":[]},"comments":{"nodes":[]}}}}}' ;;
+esac

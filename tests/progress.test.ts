@@ -1,25 +1,61 @@
 import { expect, test } from "vitest";
-import { reached } from "../src/editor.ts";
+import { reached } from "../src/vim/goals.ts";
 import { label, tokens } from "../src/keys.ts";
 import type { Drill } from "../src/lessons/types.ts";
-import { addResults, dueLessons, finishLesson, finishReview, load, progressOf, reviewDrills, save, type Data, type Result } from "../src/progress.ts";
+import {
+  addResults,
+  dueLessons,
+  finishLesson,
+  finishReview,
+  load,
+  progressOf,
+  reviewDrills,
+  save,
+  type Data,
+  type Result,
+} from "../src/practice/progress.ts";
 
 const now = new Date(2026, 11, 30, 23, 30);
 const later = (days: number) => new Date(2026, 11, 30 + days, 0, 5);
 const none: Data = { lessons: {}, runs: [] };
-const drill = (lessonId: string, n = 0): Drill => ({ id: `${lessonId}-${n}`, lessonId, prompt: "", doc: "ab", cursor: 0, keys: "l", par: 1, goal: { kind: "cursor", pos: 1 } });
+const drill = (lessonId: string, n = 0): Drill => ({
+  id: `${lessonId}-${n}`,
+  lessonId,
+  prompt: "",
+  doc: "ab",
+  cursor: 0,
+  keys: "l",
+  par: 1,
+  goal: { kind: "cursor", pos: 1 },
+});
 const results = (lessonId: string, clean: number, missed: number): Result[] =>
-  Array.from({ length: clean + missed }, (_, i) => ({ drill: drill(lessonId, i), typed: ["x"], ms: 1000 + i, clean: i < clean }));
+  Array.from({ length: clean + missed }, (_, i) => ({
+    drill: drill(lessonId, i),
+    typed: ["x"],
+    ms: 1000 + i,
+    clean: i < clean,
+  }));
 const storage = (start: Record<string, string> = {}) => {
   const map = new Map(Object.entries(start));
-  return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), map } as unknown as Storage & { map: Map<string, string> };
+  return {
+    getItem: (k: string) => map.get(k) ?? null,
+    setItem: (k: string, v: string) => void map.set(k, v),
+    map,
+  } as unknown as Storage & { map: Map<string, string> };
 };
 
 test("eight clean drills out of ten pass a lesson, seven do not", () => {
   expect(finishLesson(none, "words", results("words", 7, 3), now).passed).toBe(false);
   const { data, passed } = finishLesson(none, "words", results("words", 8, 2), now);
   expect(passed).toBe(true);
-  expect(progressOf(data, "words")).toMatchObject({ attempts: 10, clean: 8, bestMs: 1000, passed: true, box: 1, due: "2026-12-31" });
+  expect(progressOf(data, "words")).toMatchObject({
+    attempts: 10,
+    clean: 8,
+    bestMs: 1000,
+    passed: true,
+    box: 1,
+    due: "2026-12-31",
+  });
 });
 
 test("a passed lesson is due the next local day, and later after each clean review", () => {
