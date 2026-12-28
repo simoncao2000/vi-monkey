@@ -6,6 +6,7 @@ import { getData } from "./practice/store.ts";
 import { titles } from "./titles.ts";
 import { nextLesson } from "./views/chapters.ts";
 import { overview } from "./views/course.ts";
+import { feedback } from "./views/feedback.ts";
 import { keys, tmuxKeys, vimKeys } from "./views/keys.ts";
 import { lesson } from "./views/lesson.ts";
 import { review } from "./views/review.ts";
@@ -20,7 +21,7 @@ export type Page = {
   description: string;
   /** The address of the menu link to mark. */
   section: string;
-  /** Search engines should skip it: it shows the reader's own progress. */
+  /** Search engines should skip it: it shows the reader's own progress, or has nothing to find. */
   personal?: true;
   show: Show;
 };
@@ -148,6 +149,16 @@ export const pages = new Map<string, Page>([
       section: "/settings/",
       personal: true,
       show: settings,
+    },
+  ],
+  [
+    "/feedback/",
+    {
+      title: "Feedback",
+      description: "Found a mistake, or is something missing? Write it here.",
+      section: "",
+      personal: true,
+      show: feedback,
     },
   ],
   ...lessons.map(lessonPage),

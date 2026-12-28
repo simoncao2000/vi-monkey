@@ -693,6 +693,35 @@ test("a favourite theme moves to the top and can be the random one", async ({ pa
   await expect(favourites).toBeHidden();
 });
 
+test("feedback is sent, and stays in the form when that fails", async ({ page }) => {
+  let status = 502;
+  const sent: string[] = [];
+  await page.route("**/api/feedback", (route) => {
+    sent.push(route.request().postData()!);
+    return route.fulfill({ status });
+  });
+  await page.goto("/lesson/words/");
+  await page.getByRole("link", { name: "feedback" }).click();
+  await expect(page).toHaveURL(/\/feedback\/$/);
+  const message = page.getByLabel("message");
+  const send = page.getByRole("button", { name: "send" });
+  await send.click();
+  await expect(message).toBeFocused();
+  expect(sent).toHaveLength(0);
+
+  await message.fill("dw does nothing");
+  await page.getByLabel("your email").fill("reader@example.com");
+  await send.click();
+  await expect(page.getByRole("status")).toContainText("was not sent");
+  await expect(message).toHaveValue("dw does nothing");
+  status = 204;
+  await send.click();
+  await expect(page.getByRole("status")).toContainText("Thank you");
+  await expect(message).toHaveValue("");
+  expect(sent[1]).toContain("dw does nothing");
+  expect(sent[1]).toContain("reader@example.com");
+});
+
 test("the theme can follow the computer", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/settings/");
