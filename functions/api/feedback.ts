@@ -40,7 +40,9 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     }).sendMail({ from: user, to: user, replyTo: email || undefined, subject: "Vi-monkey feedback", text: message });
   } catch (error) {
     console.error("Gmail did not take the message.", error);
-    return answer(502);
+    // The reason in short, such as "EAUTH 535" for a wrong password.
+    const { code, responseCode } = error as { code?: string; responseCode?: number };
+    return new Response(`${code} ${responseCode}`, { status: 502 });
   }
   return answer(204);
 }
