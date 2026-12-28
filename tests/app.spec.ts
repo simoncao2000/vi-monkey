@@ -497,7 +497,7 @@ test("an example plays its keys by itself, one at a time, until the drills start
   const before = await page.locator(".example:visible .cm-fat-cursor").boundingBox();
   await expect(slots.first()).toHaveText("t");
   await expect(slots.nth(1)).toHaveClass("hit");
-  expect(await page.locator(".example:visible .cm-fat-cursor").boundingBox()).not.toEqual(before);
+  await expect.poll(() => page.locator(".example:visible .cm-fat-cursor").boundingBox()).not.toEqual(before);
   // It plays again from the start.
   await expect(slots.nth(1)).toHaveClass("open");
   await page.getByRole("button", { name: "show example: T", exact: true }).click();
