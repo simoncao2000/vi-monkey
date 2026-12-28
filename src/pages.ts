@@ -134,7 +134,7 @@ export const pages = new Map<string, Page>([
     "/settings/",
     {
       title: "Settings",
-      description: "Pick a theme. The most popular Neovim themes are here.",
+      description: "Pick a theme, and the Vim keymap you are used to. The most popular Neovim themes are here.",
       section: "/settings/",
       personal: true,
       show: settings,

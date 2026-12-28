@@ -73,6 +73,9 @@
   }
 }
 @media (max-width: 40rem) {
+  .keymap .choices {
+    width: 100%;
+  }
   /* "prev key", "pause" and "next key" fit on one row. */
   .example .actions {
     gap: 0.4rem;
@@ -150,7 +153,9 @@
   .side .chapters {
     transition: none;
   }
-  .toggle[aria-expanded="true"] + .chapters {
+  .toggle[aria-expanded="true"] + .chapters,
+  .brand :is(svg, span, .wink),
+  .brand::after {
     animation: none;
   }
   .button:active,

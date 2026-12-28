@@ -1,4 +1,5 @@
 import { isLight } from "./colour.ts";
+import { ESCAPES, KEYMAPS } from "./keys.ts";
 import { COLOURS, cssOf, themes, type Theme } from "./themes.ts";
 
 export const RANDOM = ["off", "on", "favourite", "light", "dark", "auto"] as const;
@@ -18,7 +19,13 @@ export type Settings = {
   drawn: string | null;
   /** Whether the chapters list is open beside a lesson. */
   chapters: boolean;
+  /** What leaves Insert mode in the Vim drills. */
+  esc: (typeof ESCAPES)[number];
+  /** The `keys` of each of `KEYMAPS` that is on. */
+  keymaps: string[];
 };
+/** The settings that leave the theme as it is. */
+const NOT_THEME: (keyof Settings)[] = ["favourites", "chapters", "esc", "keymaps"];
 
 const KEY = "vimonkey.settings";
 /** The CSS for a light and a dark computer. index.html reads it before the first paint. */
@@ -34,6 +41,8 @@ const DEFAULTS: Settings = {
   random: "off",
   drawn: null,
   chapters: true,
+  esc: "esc",
+  keymaps: [],
 };
 
 const byName = new Map(themes.map((theme) => [theme.name, theme]));
@@ -43,7 +52,7 @@ function load(): Settings {
     // The site's own theme had the site's first name.
     const text = (localStorage.getItem(KEY) ?? "{}").replaceAll('"vimonkey"', '"vi-monkey"');
     const saved = { ...DEFAULTS, ...(JSON.parse(text) as Partial<Settings>) };
-    const { colours, favourites } = saved;
+    const { colours, favourites, keymaps } = saved;
     // These go into a style, so only real colours may pass.
     const usable = COLOURS.length === colours.length && colours.every((c) => /^#[0-9a-f]{6}$/.test(c));
     return {
@@ -53,6 +62,8 @@ function load(): Settings {
       // A theme can leave the list in a later version.
       favourites: favourites.filter((name) => byName.has(name)),
       drawn: byName.has(saved.drawn ?? "") ? saved.drawn : null,
+      esc: ESCAPES.find((keys) => keys === saved.esc) ?? DEFAULTS.esc,
+      keymaps: KEYMAPS.map(({ keys }) => keys).filter((keys) => keymaps.includes(keys)),
     };
   } catch {
     return DEFAULTS;
@@ -62,7 +73,7 @@ function load(): Settings {
 let settings = load();
 export const getSettings = () => settings;
 export function setSettings(change: Partial<Settings>) {
-  const sameTheme = "chapters" in change || "favourites" in change;
+  const sameTheme = NOT_THEME.some((key) => key in change);
   settings = { ...settings, ...(!sameTheme && { drawn: null }), ...change };
   localStorage.setItem(KEY, JSON.stringify(settings));
   if (!sameTheme) showTheme();

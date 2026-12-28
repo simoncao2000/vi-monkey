@@ -4,6 +4,7 @@ import { reached, type Mode } from "../vim/goals.ts";
 import { isModifier, tokens } from "../keys.ts";
 import { lessonById } from "../lessons/index.ts";
 import type { Drill, Panel } from "../lessons/types.ts";
+import { getSettings } from "../settings.ts";
 import type { Result } from "./progress.ts";
 import { createSlots } from "./slots.ts";
 import { createScreen, recordingId, screenAfter } from "../terminal/recording.ts";
@@ -101,6 +102,7 @@ export function createPlayer(options: Options) {
   let startedAt = 0;
   let helped = false;
   let retried = false;
+  let inserting = false;
   let phase: "waiting" | "typing" | "solved" = "waiting";
   let timer = 0;
   let solvedAt = 0;
@@ -149,6 +151,12 @@ export function createPlayer(options: Options) {
     onChange() {
       const now = editor.snapshot();
       showMode(now.mode);
+      // The two keys of "jk" count as the one that they stand for.
+      if (inserting && now.mode !== "insert" && pressed.slice(-2).join("") === getSettings().esc) {
+        for (const keys of [pressed, kept]) keys.splice(-2, 2, "<Esc>");
+        drawSlots();
+      }
+      inserting = now.mode === "insert";
       if (phase !== "typing") return;
       if (!reached(drill.goal, now)) {
         if (now.command) message.textContent = `That key is for: ${now.command}`;
@@ -205,6 +213,7 @@ export function createPlayer(options: Options) {
     drill = next;
     pressed = [];
     kept = [];
+    inserting = false;
     phase = "waiting";
     delete root.dataset.result;
     message.textContent = "";

@@ -1,10 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import drills from "../src/data/drills.json" with { type: "json" };
 import { lessonById, lessons } from "../src/lessons/index.ts";
 import type { Drill } from "../src/lessons/types.ts";
 import { tokens } from "../src/keys.ts";
 import keymap from "../src/data/lazyvim.json" with { type: "json" };
-import { screenId, type Screens } from "../src/terminal/screens.ts";
+import { recordingId, screenAfter, type Picture } from "../src/terminal/recording.ts";
+import { MENUS_FROM, screenId, type Screens } from "../src/terminal/screens.ts";
 import screens from "../src/data/screens.json" with { type: "json" };
 import { play, press } from "../scripts/play.ts";
 
@@ -36,6 +37,35 @@ test("every LazyVim and tmux command has a recording from before it and after ea
     ([id, keys]) => !keys.every((_, i) => after[starts[id]!]?.[keys.slice(0, i + 1).join("")] !== undefined),
   );
   expect(missing).toEqual([]);
+});
+
+const textOf = ({ rows }: Picture) => rows.map((runs) => runs.filter((_, i) => i % 2 === 0).join("")).join("\n");
+
+test("LazyVim's menu shows the next key of every drill", () => {
+  /** How the menu writes these. */
+  const icons: Record<string, string> = { " ": "\u{f1050}", "<Tab>": "\u{f0312}" };
+  let looked = 0;
+  const hidden = all.flatMap((d) => {
+    const id = recordingId(d);
+    if (lessonById.get(d.lessonId)!.course !== "lazyvim" || !id) return [];
+    const keys = tokens(d.keys);
+    return keys.slice(1).flatMap((key, i) => {
+      const typed = keys.slice(0, i + 1).join("");
+      looked++;
+      return textOf(screenAfter(id, typed)!).includes(` ${icons[key] ?? key} ➜`) ? [] : [`${key} after ${typed}`];
+    });
+  });
+  expect(looked).toBeGreaterThan(1000);
+  expect([...new Set(hidden)]).toEqual([]);
+});
+
+test("no LazyVim menu is too long for its window", () => {
+  const { starts, after } = screens as unknown as Screens;
+  for (const id of Object.values(MENUS_FROM)) {
+    const menus = Object.keys(after[starts[id]!]!).filter((typed) => typed && !(typed in keymap.keys));
+    expect(menus.length).toBeGreaterThan(5);
+    expect(menus.filter((typed) => textOf(screenAfter(id, typed)!).includes(" scroll"))).toEqual([]);
+  }
 });
 
 test("a shortest solution always beats the lesson's own", () => {
@@ -76,6 +106,59 @@ for (let part = 0; part < PARTS; part++) {
     expect(problems).toEqual([]);
   });
 }
+
+const KEYMAPS_ON = { esc: "jk", keymaps: ["H L", "Y", ";"] };
+const withKeymaps = async (page: Page) => {
+  await page.addInitScript((s) => localStorage.setItem("vimonkey.settings", s), JSON.stringify(KEYMAPS_ON));
+  await page.goto("/tests/harness/index.html");
+  await page.waitForFunction(() => "load" in window, null, { timeout: 5_000 });
+};
+const remapped = [...all, ...shortest]
+  .filter((d) => !lessonById.get(d.lessonId)!.course && /<Esc>|[HLY;]/.test(d.keys))
+  .map((d) => ({ ...d, keys: d.keys.replaceAll("<Esc>", "jk") }));
+for (let part = 0; part < 2; part++) {
+  test(`every Vim drill can be solved with all keymaps on, part ${part + 1}`, async ({ page }) => {
+    await withKeymaps(page);
+    const problems: string[] = [];
+    for (const drill of remapped.filter((_, i) => i % 2 === part)) {
+      const problem = await play(page, { ...drill, par: tokens(drill.keys).length });
+      if (problem) problems.push(`${drill.id}: ${problem}`);
+    }
+    expect(remapped.length).toBeGreaterThan(400);
+    expect(problems).toEqual([]);
+  });
+}
+
+test("keymaps do what they say, and only in Vim lessons that do not teach the key", async ({ page }) => {
+  await withKeymaps(page);
+  const after = async (lessonId: string, doc: string, cursor: number, keys: string) => {
+    await page.evaluate((d) => (window as any).load(d), {
+      lessonId,
+      doc,
+      cursor,
+      keys,
+      par: 9,
+      goal: { kind: "text", doc },
+    });
+    await press(page, keys);
+    const { now } = await page.evaluate(() => (window as any).result());
+    return `${now.mode} ${now.cursor} ${now.doc}`;
+  };
+  expect(await after("words", "  one two", 6, "H")).toBe("normal 2   one two");
+  expect(await after("words", "  one two", 6, "dL")).toBe("normal 5   one ");
+  expect(await after("words", "  one two", 6, "vHd")).toBe("normal 2   wo");
+  const copied = await after("words", "one two", 4, "YP");
+  expect(copied).toContain("one twotwo");
+  expect(copied).toBe(await after("words", "one two", 4, "y$P"));
+  expect(await after("words", "one two", 0, ";s/one/1<CR>")).toBe("normal 0 1 two");
+  // As a letter to find, it is no command.
+  expect(await after("words", "a;b", 0, "f;x")).toBe("normal 1 ab");
+  expect(await after("words", "one", 0, "ijack jk")).toBe("normal 4 jack one");
+  expect(await after("find-char", "a.b.c.d", 0, "f.;")).toBe("normal 3 a.b.c.d");
+  expect(await after("screen-lines", "one\n  two", 6, "H")).toBe("normal 0 one\n  two");
+  const lazyvim = all.find((d) => lessonById.get(d.lessonId)!.course === "lazyvim" && d.goal.kind === "text")!;
+  expect(await after(lazyvim.lessonId, "one", 0, "ijk")).toBe("insert 2 jkone");
+});
 
 test("every example reaches its goal without a keyboard", async ({ page }) => {
   await page.goto("/tests/harness/index.html");

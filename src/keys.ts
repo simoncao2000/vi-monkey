@@ -18,6 +18,21 @@ export const BLOCKED = new Set([
   "PageUp",
   "PageDown",
 ]);
+
+/** What can leave Insert mode in a Vim drill. The first is Vim's own, and always works. */
+export const ESCAPES = ["esc", "jk", "jj", "kj"] as const;
+/** Other keys that many people change in their own Vim. `modes` are the names that the engine has for them. */
+export const KEYMAPS: { keys: string; about: string; to: Record<string, string>; modes: string[] }[] = [
+  {
+    keys: "H L",
+    about: "go to the start and the end of the line, as `^` and `$` do",
+    to: { H: "^", L: "$" },
+    modes: ["normal", "visual", "operatorPending"],
+  },
+  { keys: "Y", about: "copies to the end of the line, as `y$` does", to: { Y: "y$" }, modes: ["normal"] },
+  { keys: ";", about: "opens the command line, as `:` does", to: { ";": ":" }, modes: ["normal", "visual"] },
+];
+
 const MODIFIERS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Fn", "Dead"]);
 
 export const isModifier = (e: KeyboardEvent) => MODIFIERS.has(e.key);

@@ -105,6 +105,49 @@ test("the reset icon starts the drill again, also right after it is solved", asy
   await expect(page.locator(".status")).toContainText("2/10");
 });
 
+/** What still moves in the logo. */
+const logoMoves = (page: Page) =>
+  page.evaluate(() => {
+    const logo = document.querySelector(".brand")!;
+    return logo.getAnimations({ subtree: true }).map((a) => [(a as CSSAnimation).animationName, a.playState]);
+  });
+
+test("the monkey winks, then the logo types its name once and stands still", async ({ page }) => {
+  await page.goto("/");
+  const cut = () => page.locator(".brand span").evaluate((name) => getComputedStyle(name).clipPath);
+  expect(await logoMoves(page)).toContainEqual(["wink", "running"]);
+  expect(await cut()).toBe("inset(0px 100% 0px 0px)");
+  // Half of the time for typing shows four of the nine letters, and the cursor is right behind them.
+  const [letters, cursor] = await page.evaluate(() => {
+    const logo = document.querySelector(".brand")!;
+    const typing = logo.getAnimations({ subtree: true }).map((a) => a as CSSAnimation);
+    for (const a of typing) {
+      a.pause();
+      if (a.animationName === "type" || a.animationName === "follow") a.currentTime = 2050 + 720 / 2;
+    }
+    const shown = [
+      parseFloat(getComputedStyle(logo.querySelector("span")!).clipPath.split(" ")[1]!),
+      parseFloat(getComputedStyle(logo, "::after").translate) / logo.querySelector("span")!.offsetWidth,
+    ];
+    for (const a of typing) a.play();
+    return shown;
+  });
+  expect(letters).toBeCloseTo((100 * 5) / 9, 1);
+  expect(cursor).toBeCloseTo(-5 / 9, 1);
+  await expect.poll(() => logoMoves(page)).toEqual([]);
+  expect(await cut()).toBe("none");
+  // Another page of the app is no new load.
+  await page.getByRole("link", { name: "tmux", exact: true }).first().click();
+  expect(await logoMoves(page)).toEqual([]);
+});
+
+test("the logo stands still for those who asked for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".brand span")).toBeVisible();
+  expect(await logoMoves(page)).toEqual([]);
+});
+
 test("the header stays in view, and the drills start below it", async ({ page }) => {
   await page.goto("/lesson/till-char/");
   await page.getByRole("button", { name: "start the drills" }).click();
@@ -677,11 +720,34 @@ test("a theme of your own starts from another one and is saved", async ({ page }
   expect(await colour(page, "text")).toBe(text);
 });
 
+test("a Vim keymap from the settings works in the drills and counts as the key it stands for", async ({ page }) => {
+  await page.goto("/settings/");
+  await page.getByRole("button", { name: "nord", exact: true }).click();
+  const nord = await colour(page, "bg");
+  const option = (group: string, name: string) =>
+    page.getByRole("group", { name: group, exact: true }).getByRole("button", { name, exact: true });
+  await expect(option("leave insert mode", "esc")).toHaveAttribute("aria-pressed", "true");
+  await option("leave insert mode", "jk").click();
+  await option("H L", "on").click();
+  await page.reload();
+  await expect(option("leave insert mode", "jk")).toHaveAttribute("aria-pressed", "true");
+  await expect(option("H L", "on")).toHaveAttribute("aria-pressed", "true");
+  await expect(option("Y", "off")).toHaveAttribute("aria-pressed", "true");
+  expect(await colour(page, "bg")).toBe(nord);
+  await openLesson(page, "change-words");
+  const { keys, par } = await drillOn(page);
+  expect(keys).toMatch(/<Esc>$/);
+  await press(page, keys.replace("<Esc>", "jk"));
+  await expect(page.locator(".message")).toHaveText("Clean");
+  await expect(page.locator(".count")).toHaveText(`${par} / ${par} keys`);
+  await expect(page.locator(".status")).toContainText("2/10");
+});
+
 test("settings that make no sense are left alone", async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem(
       "vimonkey.settings",
-      '{"theme":"gone","custom":true,"colours":["red;--x:url(//a)"],"favourites":3}',
+      '{"theme":"gone","custom":true,"colours":["red;--x:url(//a)"],"favourites":3,"esc":"q"}',
     ),
   );
   await page.goto("/settings/");
@@ -907,7 +973,7 @@ test("a run ends with your keys next to the shortest ones, most wasted first", a
   await page.getByRole("button", { name: "lazyvim", exact: true }).click();
   const prompts: string[] = [];
   // More extra keys than any lesson's own answer wastes.
-  for (const extra of ["", "jkjkjk"]) {
+  for (const extra of ["", "<Esc>".repeat(6)]) {
     await expect(page.locator(".prompt")).not.toBeEmpty();
     prompts.push((await page.locator(".prompt").textContent())!);
     const keys = await shownKeys(page);

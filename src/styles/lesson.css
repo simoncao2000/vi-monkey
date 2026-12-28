@@ -82,7 +82,8 @@
 .intro dt .keys {
   gap: 0.3rem;
 }
-.intro p kbd {
+.intro p kbd,
+.setting kbd {
   padding: 0.05rem 0.4rem;
   border-radius: 4px;
   background: var(--bg-deep);
