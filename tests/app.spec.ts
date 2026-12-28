@@ -953,11 +953,13 @@ test("the tmux course drills its keys, with either prefix, and shows examples", 
   await expect(page.locator(".status")).toContainText("2/10");
 });
 
-test("the menu fits a small phone", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("/tmux/");
-  await expect(page.locator("h1")).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+test("every kind of page fits a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  for (const path of ["/tmux/", "/lesson/words/", "/vim-keys/", "/run/", "/stats/", "/settings/", "/feedback/"]) {
+    await page.goto(path);
+    await expect(page.locator("h1").first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
+  }
 });
 
 test("a shell command can be typed again after a mistake", async ({ page }) => {

@@ -34,8 +34,8 @@
     display: contents;
   }
   .brand {
-    grid-area: 1 / 1 / 2 / 7;
-    justify-self: center;
+    grid-area: 1 / 1 / 2 / 5;
+    justify-self: start;
   }
   .top a:not(.brand, .bare) {
     position: relative;
@@ -55,16 +55,22 @@
     height: 1.25rem;
     background: color-mix(in srgb, var(--line) 55%, transparent);
   }
-  /* On both sides of the logo. */
   .top a.bare {
-    grid-area: 1 / 6;
+    grid-area: 1 / 5 / 2 / 7;
     justify-self: end;
     min-height: 3.4rem;
-    margin: 0 -0.75rem;
+    margin-right: -0.75rem;
   }
+  /* Beside the settings. */
   .top a.bare[href="/feedback/"] {
-    grid-area: 1 / 1;
-    justify-self: start;
+    margin-right: 2rem;
+  }
+  /* This row scrolls away, and a line under it would stay in view. The icon has the accent colour. */
+  .top a.bare[aria-current] {
+    box-shadow: none;
+  }
+  .top:has(.bare[aria-current])::after {
+    opacity: 0;
   }
 }
 /* A phone on its side has no room to spare. */
