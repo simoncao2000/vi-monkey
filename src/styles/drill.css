@@ -31,6 +31,13 @@
   justify-content: space-between;
   gap: 1rem;
 }
+/* Only the icon shows, in line with the edge below it, but there is room around it for a finger. */
+.reset {
+  display: grid;
+  flex: none;
+  margin-right: -0.625rem;
+  padding: 0.625rem;
+}
 .status {
   color: var(--dim);
 }

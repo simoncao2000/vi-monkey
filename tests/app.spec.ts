@@ -600,6 +600,26 @@ test("an example with a search leaves the focus alone", async ({ page }) => {
   await expect(button).toBeFocused();
 });
 
+test("no heading of a cheat sheet is left alone at the end of a column", async ({ page }) => {
+  for (const path of ["/vim-keys/", "/lazyvim-keys/", "/tmux-keys/"])
+    for (const width of [820, 1000, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await expect(page.locator(".reference h2").first()).toBeVisible();
+      const alone = await page.locator(".reference section").evaluateAll((all) =>
+        all
+          .filter((s) => {
+            const title = s.querySelector("h2")!.getClientRects()[0]!;
+            // Safari also counts an empty piece of the key in the column before.
+            const key = [...s.querySelector("dt")!.getClientRects()].at(-1)!;
+            return title.left !== key.left || key.top < title.top;
+          })
+          .map((s) => s.querySelector("h2")!.textContent),
+      );
+      expect(alone, `${path} at ${width}`).toEqual([]);
+    }
+});
+
 test("the open lesson's own row leads out of its drills", async ({ page }) => {
   await openLesson(page, "change-words");
   await page.locator(".chapters [aria-current]").click();

@@ -344,7 +344,7 @@ main:has(> :is(.with-chapters, .settings)) {
   background: var(--bg-deep);
   color: var(--text);
 }
-/* A small button that stays in the background, for the chapters list and the reset icon. */
+/* A small button that stays in the background, for the chapters list and the examples. */
 .button.small {
   display: inline-flex;
   align-items: center;

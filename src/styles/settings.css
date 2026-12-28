@@ -63,6 +63,10 @@
   max-width: 100%;
   grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
 }
+/* Safari draws none, and then a colour like the page's own cannot be seen. */
+.field input::-webkit-color-swatch {
+  border: 1px solid var(--line);
+}
 .colours .field :is(select, input) {
   width: 6rem;
 }
