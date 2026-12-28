@@ -9,7 +9,6 @@ import { keys, tmuxKeys, vimKeys } from "./views/keys.ts";
 import { lesson } from "./views/lesson.ts";
 import { review } from "./views/review.ts";
 import { run } from "./views/run.ts";
-import { sandbox } from "./views/sandbox.ts";
 import { settings } from "./views/settings.ts";
 import { stats } from "./views/stats.ts";
 
@@ -20,7 +19,7 @@ export type Page = {
   description: string;
   /** The address of the menu link to mark. */
   section: string;
-  /** Search engines should skip it: it shows the reader's own progress, or a program that runs only on their computer. */
+  /** Search engines should skip it: it shows the reader's own progress. */
   personal?: true;
   show: Show;
 };
@@ -34,7 +33,7 @@ const course =
 
 const lessonPage = (l: Lesson): [string, Page] => {
   const subject = { vim: "Vim", lazyvim: "LazyVim", tmux: "tmux" }[l.course ?? "vim"];
-  const intro = l.intro.replaceAll("`", "");
+  const intro = l.intro.replaceAll("`", "").replaceAll("\n\n", " ");
   const more = ` Learn it in free ${subject} drills.`;
   return [
     `/lesson/${l.id}/`,
@@ -118,26 +117,6 @@ export const pages = new Map<string, Page>([
     },
   ],
   [
-    "/lazyvim/sandbox/",
-    {
-      title: "LazyVim sandbox",
-      description: "Exercises in real LazyVim, when Vimonkey runs on your own computer.",
-      section: "/lazyvim/",
-      personal: true,
-      show: (root, signal) => sandbox(root, signal, "lazyvim"),
-    },
-  ],
-  [
-    "/tmux/sandbox/",
-    {
-      title: "tmux sandbox",
-      description: "Exercises in real tmux, when Vimonkey runs on your own computer.",
-      section: "/tmux/",
-      personal: true,
-      show: (root, signal) => sandbox(root, signal, "tmux"),
-    },
-  ],
-  [
     "/review/",
     {
       title: "Review",
@@ -155,7 +134,7 @@ export const pages = new Map<string, Page>([
     "/settings/",
     {
       title: "Settings",
-      description: "Pick a theme. The most popular Neovim themes are here.",
+      description: "Pick a theme, and the Vim keymap you are used to. The most popular Neovim themes are here.",
       section: "/settings/",
       personal: true,
       show: settings,
@@ -183,10 +162,10 @@ export function show(path: string, signal: AbortSignal) {
   const page = pages.get(path.replace(/\/*$/, "/")) ?? missing;
   main.replaceChildren();
   page.show(main, signal);
-  for (const link of document.querySelectorAll(".top nav a")) {
+  for (const link of document.querySelectorAll(".top a:not(.brand)")) {
     if (link.getAttribute("href") === page.section) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  document.title = `${page.title} | Vimonkey`;
+  document.title = `${page.title} | Vi-monkey`;
   return page;
 }

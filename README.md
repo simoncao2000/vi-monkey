@@ -2,7 +2,7 @@
 
 <img src="public/logo.svg" width="88" alt="">
 
-# Vimonkey
+# Vi-monkey
 
 **Learn Vim, LazyVim and tmux by pressing the keys.**<br>
 Short interactive lessons in your browser. Free, with no account.
@@ -17,11 +17,11 @@ Short interactive lessons in your browser. Free, with no account.
 
 <br>
 
-<img src="docs/demo.gif" width="100%" alt="Vimonkey in use: a Vim drill solved with c w, the real LazyVim file tree in several colour themes, and a tmux window split into two panes">
+<img src="docs/demo.gif" width="100%" alt="Vi-monkey in use: a Vim drill solved with c w, the real LazyVim file tree in several colour themes, and a tmux window split into two panes">
 
 </div>
 
-Reading a list of Vim keys does not put them in your fingers. Vimonkey gives you a small piece of code and one thing to change. You press the keys, it counts them, and the next drill starts as soon as you are done.
+Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives you a small piece of code and one thing to change. You press the keys, it counts them, and the next drill starts as soon as you are done.
 
 ## Features
 
@@ -32,9 +32,10 @@ Reading a list of Vim keys does not put them in your fingers. Vimonkey gives you
 | **tmux**    |      13 | Panes, windows, sessions and copy mode                                                     |
 
 - **Read, watch, press.** Each lesson explains a few keys, plays an example of each, and has 10 drills right below.
-- **Real programs.** On your own computer, the LazyVim and tmux drills run the real thing, and you can keep working in it. A sandbox for each has longer exercises.
+- **Real screens.** The LazyVim and tmux drills show what the real programs do after every key, such as the menu that `space` opens. A wrong key shows what it opens too.
 - **Any correct route counts.** Vim drills check the result, not the exact keys. Every drill has a par, like a hole in golf.
 - **The shortest solution, afterwards.** You see your own keys next to the shortest ones known.
+- **Your own keymap.** In the settings, leave Insert mode with `jk`, `jj` or `kj`, use `H` and `L` for the ends of the line, `Y` for `y$` or `;` for `:`. They work in the Vim drills.
 - **Timed runs.** Solve as many drills as you can in 30 or 60 seconds.
 - **Spaced review.** A lesson you passed comes back after a day, then after longer and longer breaks.
 - **Cheat sheets.** Every key from the lessons, on three pages you can print.
@@ -43,12 +44,12 @@ Reading a list of Vim keys does not put them in your fingers. Vimonkey gives you
 |                                         A lesson, with its drills below                                         |                                                 A timed run                                                  |
 | :-------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------: |
 | ![The lesson on changing words, with the list of chapters beside it and the first drill below](docs/lesson.png) | ![The results of a timed run: drills per minute, how many were clean, and the weakest lessons](docs/run.png) |
-|                                           **Real tmux, in the page**                                            |                                                 **Settings**                                                 |
-|      ![A tmux drill with the window split into two panes, and a command run in the new one](docs/tmux.png)      |            ![The settings page with a grid of themes, each in its own colours](docs/settings.png)            |
+|                                                **A tmux drill**                                                 |                                                 **Settings**                                                 |
+|                                        ![A tmux drill solved with ctrl+b                                        |                           , which splits the window into two panes](docs/tmux.png)                           | ![The settings page with a grid of themes, each in its own colours](docs/settings.png) |
 
 ## Themes
 
-Pick from 92, such as tokyonight, catppuccin, kanagawa, everforest, rose pine, gruvbox and nord. They are the most popular Neovim themes, and the colours come from the themes themselves. The LazyVim and tmux screens change with the page, also while they run.
+Pick from 92, such as tokyonight, catppuccin, kanagawa, everforest, rose pine, gruvbox and nord. They are the most popular Neovim themes, and the colours come from the themes themselves. The LazyVim and tmux screens change with the page.
 
 You can mark favourites, follow your computer's light and dark mode, get another theme after every lesson, or make your own.
 
@@ -76,31 +77,15 @@ Open the address it prints.
 > [!NOTE]
 > On Windows and Linux the browser keeps `ctrl+t` and `ctrl+n` for itself, so three of the LazyVim keys cannot be pressed there. On a Mac they work.
 
-## Real LazyVim and tmux
+## LazyVim and tmux
 
-With `pnpm dev`, Vimonkey uses the copies you already have. Without them you get recorded screens.
+You need neither of them to practise. Their screens are recordings of the real programs, one for every key of every drill, so they also work on the published site.
 
-| For            | You need                                                                                                                                              |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| tmux drills    | tmux                                                                                                                                                  |
-| LazyVim drills | tmux and [LazyVim](https://www.lazyvim.org), with the vtsls language server and the JavaScript and TypeScript parsers. `space g g` also needs lazygit |
-
-They open a made-up project in a temporary folder, with a home folder and a tmux server of their own. Your settings and tmux sessions are not touched. After you solve a drill, keep typing to try things out, and press `ctrl+enter` for the next one.
-
-> [!WARNING]
-> You type into a real shell, and how well it is closed off depends on your system.
->
-> - **On a Mac** the programs run behind a fence, made with macOS's own `sandbox-exec`. They can write only in their temporary folder. They cannot read your home folder, apart from the programs in it that they need, such as Node.js. They have no network, no clipboard and no other apps.
-> - **On Linux** there is no fence yet. A command that names another folder on your computer runs there.
-> - **On every system** only your own computer can use them. `pnpm dev --host` turns them off.
-
-Each LazyVim uses about 430 MB, and up to three run at a time. One starts when you start the drills, and stops when you leave the page or stop `pnpm dev`.
-
-The tmux lessons use tmux's own keys and a few popular extra ones. To use the extra ones outside Vimonkey, copy [`public/tmux.conf`](public/tmux.conf) to `~/.tmux.conf`.
+The tmux lessons use tmux's own keys and a few popular extra ones. To use the extra ones outside Vi-monkey, copy [`public/tmux.conf`](public/tmux.conf) to `~/.tmux.conf`.
 
 ## How it works
 
-Vimonkey is written in TypeScript with [Vite](https://vite.dev) and [CodeMirror](https://codemirror.net), using [codemirror-vim](https://github.com/replit/codemirror-vim) for the Vim keys. There is no UI framework and no backend.
+Vi-monkey is written in TypeScript with [Vite](https://vite.dev) and [CodeMirror](https://codemirror.net), using [codemirror-vim](https://github.com/replit/codemirror-vim) for the Vim keys. There is no UI framework and no backend.
 
 The answers do not come from guesses:
 
@@ -123,10 +108,10 @@ LazyVim's and tmux's keys are read from the programs themselves.
 | `pnpm lint`         | Checks the code with oxlint and Prettier                                                                                             |
 | `pnpm format`       | Formats the code with Prettier                                                                                                       |
 | `pnpm test`         | Unit tests                                                                                                                           |
-| `pnpm test:browser` | Plays every drill and the app itself in Chrome, and tries live LazyVim and tmux                                                      |
+| `pnpm test:browser` | Plays every drill and the app itself in Chrome                                                                                       |
 | `pnpm build`        | Checks types and writes a static site to `dist/`, with a file for every page                                                         |
 | `pnpm drills`       | Makes the drills and key lists again. Needs Neovim, LazyVim, tmux and Chrome                                                         |
-| `pnpm screens`      | Records the LazyVim and tmux screens again, in about 4 minutes. Name keys to record only those, such as `pnpm screens " e" "tree a"` |
+| `pnpm screens`      | Records the LazyVim and tmux screens again, in about 6 minutes. Name keys to record only those, such as `pnpm screens " e" "tree a"` |
 | `pnpm themes`       | Downloads the themes and reads their colours again. Needs Neovim                                                                     |
 
 <details>
@@ -137,12 +122,12 @@ LazyVim's and tmux's keys are read from the programs themselves.
 | `src/lessons/`      | The lessons, and how each makes its drills                                   |
 | `src/vim/`          | The editor in the page: Vim, LazyVim's own keys, and when a drill is solved  |
 | `src/practice/`     | The drill on the page, your progress and the review plan                     |
-| `src/terminal/`     | LazyVim and tmux in the page, live or recorded, and the sandbox exercises    |
+| `src/terminal/`     | Shows the recorded LazyVim and tmux screens in the page                      |
 | `src/views/`        | One file for each kind of page                                               |
 | `src/data/`         | Drills, key lists, recorded screens and themes. Scripts write the JSON files |
 | `scripts/drills/`   | Makes the drills with Neovim and Chrome                                      |
 | `scripts/keymaps/`  | Reads the keys from LazyVim and tmux                                         |
-| `scripts/terminal/` | Runs LazyVim and tmux behind the fence, for the page and for the recordings  |
+| `scripts/terminal/` | Runs LazyVim and tmux in a closed-off folder to record their screens         |
 | `scripts/themes.ts` | The list of themes, and what reads their colours                             |
 
 </details>
@@ -151,7 +136,7 @@ LazyVim's and tmux's keys are read from the programs themselves.
 <summary><b>Change a lesson, a screen or a theme</b></summary>
 
 - After you change a lesson, run `pnpm drills`. After you add a LazyVim or tmux command, also run `pnpm screens` with its keys. Recording needs a Mac with tmux, lazygit, git, uv, the FiraCode Nerd Font Mono, and LazyVim with the vtsls language server.
-- LazyVim and tmux always run in Vimonkey's own colours, set in `scripts/terminal/files/`. `scripts/terminal/paint.ts` turns those into the colours of the theme on the page. Record the screens again after you change either.
+- LazyVim and tmux always run in Vi-monkey's own colours, set in `scripts/terminal/files/`. `scripts/terminal/paint.ts` turns those into the colours of the theme on the page. Record the screens again after you change either.
 - To add a theme, add it to the list in `scripts/themes.ts` and run `pnpm themes`.
 - Page titles and descriptions are in `src/pages.ts`.
 
@@ -163,14 +148,14 @@ LazyVim's and tmux's keys are read from the programs themselves.
 SITE_URL=https://your-domain pnpm build
 ```
 
-Upload `dist/` to any static host, at the root of a domain. `SITE_URL` adds the sitemap, the canonical links and the picture for shared links. The published site shows recorded screens and has no sandbox, because the real programs run only on your own computer.
+Upload `dist/` to any static host, at the root of a domain. `SITE_URL` adds the sitemap, the canonical links and the picture for shared links.
 
 ## Inspiration and credits
 
-- **[Vim Hero](https://www.vim-hero.com)** showed how well short, hands-on lessons work for Vim. Vimonkey is a free take on that idea, and adds LazyVim and tmux.
+- **[Vim Hero](https://www.vim-hero.com)** showed how well short, hands-on lessons work for Vim. Vi-monkey is a free take on that idea, and adds LazyVim and tmux.
 - **[Monkeytype](https://monkeytype.com)** is where the calm look, the timed runs and the theme settings come from.
 - The theme colours belong to their authors. Each project is named in [`scripts/themes.ts`](scripts/themes.ts), and on its button in the settings.
 - The extra tmux keys follow [Oh my tmux!](https://github.com/gpakosz/.tmux) and [tmux-pain-control](https://github.com/tmux-plugins/tmux-pain-control).
 - The icons on the LazyVim screens are a small part of [FiraCode Nerd Font Mono](https://github.com/ryanoasis/nerd-fonts), under the SIL Open Font License 1.1.
 
-Vimonkey is not connected to any of these projects. Its lessons, drills and code are its own.
+Vi-monkey is not connected to any of these projects. Its lessons, drills and code are its own.

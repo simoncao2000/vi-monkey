@@ -284,7 +284,7 @@ try {
   );
   const styles = readFileSync("src/styles/base.css", "utf8");
   const own: Theme = {
-    name: "vimonkey",
+    name: "vi-monkey",
     light: false,
     colours: COLOURS.map((colour) => styles.match(new RegExp(`--${colour}: (#[0-9a-f]{6});`))![1]!),
   };

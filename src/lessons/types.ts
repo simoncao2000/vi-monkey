@@ -26,7 +26,9 @@ export type Lesson = {
   title: string;
   /** Short key label for lists, such as "f F ; ,". */
   keys: string;
+  /** Two short paragraphs with an empty line between them: what the keys are for, then how to use them. */
   intro: string;
+  /** Each meaning says what the keys do and starts with a verb, such as "move to the next word". */
   table: [keys: string, meaning: string][];
   source: string;
   relative?: true;

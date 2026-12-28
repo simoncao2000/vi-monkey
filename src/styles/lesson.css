@@ -1,8 +1,10 @@
 /* Lesson intro and results */
 .intro,
 .summary {
-  max-width: 46rem;
+  max-width: 50rem;
   margin: 0 auto;
+  font-size: 1.125rem;
+  line-height: 1.7;
 }
 .summary > h2 {
   color: var(--text);
@@ -28,7 +30,7 @@
 }
 .intro .show {
   grid-column: 3;
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 .intro .show button {
   padding: 0.15rem 0;
@@ -47,6 +49,19 @@
 }
 .example .slots {
   flex-wrap: wrap;
+  justify-content: center;
+}
+.example .actions {
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+/* As wide as "pause" and as "playback speed 0.25x", so that a new name does not move the others. */
+.example .actions button {
+  min-width: 6.25rem;
+}
+.example .actions button:last-child {
+  min-width: 15.25rem;
 }
 /* An example never has the focus, so show its cursors anyway. */
 .example .editor .cm-editor .cm-fat-cursor {
@@ -67,7 +82,8 @@
 .intro dt .keys {
   gap: 0.3rem;
 }
-.intro p kbd {
+.intro p kbd,
+.setting kbd {
   padding: 0.05rem 0.4rem;
   border-radius: 4px;
   background: var(--bg-deep);
@@ -75,7 +91,7 @@
 }
 .note {
   color: var(--dim);
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 .about {
   max-width: 68ch;

@@ -1,6 +1,5 @@
 import { el } from "../dom.ts";
 import { courses } from "../lessons/index.ts";
-import { canRunLive } from "../terminal/live.ts";
 import { DRILLS_PER_LESSON } from "../practice/progress.ts";
 import { withChapters } from "./chapters.ts";
 
@@ -38,12 +37,7 @@ export function overview(root: HTMLElement, name: keyof typeof courses) {
         {},
         `${courses[name].length} short lessons on ${covers}. Read what a key does, watch an example, then press it yourself in ${DRILLS_PER_LESSON} drills that count your keystrokes.`,
       ),
-      el(
-        "div",
-        { class: "actions" },
-        start,
-        canRunLive && name !== "vim" && el("a", { class: "text-link", href: `/${name}/sandbox/` }, "open the sandbox"),
-      ),
+      el("div", { class: "actions" }, start),
       el(
         "p",
         { class: "note" },

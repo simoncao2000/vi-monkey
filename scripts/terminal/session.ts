@@ -48,7 +48,7 @@ export const remove = (root: string) => {
   rmSync(root, { recursive: true, force: true, maxRetries: 5 });
 };
 
-/** Starts LazyVim or tmux. tmux's control mode takes commands on its input, and says when the screen changes. */
+/** Starts LazyVim or tmux. tmux's control mode takes commands on its input. */
 export async function start(root: string, name: string, env: Record<string, string>, program: "nvim" | "tmux") {
   const base = join(root, "base");
   const here = join(root, name);
@@ -81,7 +81,6 @@ export async function start(root: string, name: string, env: Record<string, stri
     env: { PATH: process.env.PATH, LANG: "en_US.UTF-8", TMPDIR: join(here, "tmp") },
     stdio: ["pipe", "pipe", "ignore"],
   });
-  let onOutput = () => {};
   let ended = false;
   // Answers come in the order of the commands. The first one belongs to new-session itself.
   const waiting: ((lines: string[]) => void)[] = [() => {}];
@@ -92,12 +91,10 @@ export async function start(root: string, name: string, env: Record<string, stri
       block = null;
     } else if (block) block.lines.push(line);
     else if (line.startsWith("%begin ")) block = { end: new RegExp(`^%(end|error) ${line.slice(7)}$`), lines: [] };
-    else if (line.startsWith("%output ")) onOutput();
   });
   const over = () => {
     ended = true;
     for (const answer of waiting.splice(0)) answer([]);
-    onOutput();
   };
   client.on("error", over).on("close", over);
   client.stdin.on("error", () => {});
@@ -137,22 +134,19 @@ export async function start(root: string, name: string, env: Record<string, stri
     }
     return shot;
   };
-  const until = async (text: string, most: number) => {
-    for (const began = Date.now(); Date.now() - began < most && !ended; await nap(40))
-      if ((await look()).text.replace(/\x1b\[[\d;:]*m/g, "").includes(text)) return;
+  /** Waits for this text, on a screen that is no longer the `old` one. */
+  const until = async (text: string, most: number, old?: Shot) => {
+    for (const began = Date.now(); Date.now() - began < most && !ended; await nap(40)) {
+      const now = await look();
+      if (now.text !== old?.text && now.text.replace(/\x1b\[[\d;:]*m/g, "").includes(text)) return;
+    }
     throw new Error(`"${text}" did not show up`);
   };
   return {
-    key,
     press,
-    look,
     still,
     until,
-    ended: () => ended,
-    /** Calls back when the screen may have changed, or the program has quit. */
-    watch: (callback: () => void) => (onOutput = callback),
     async close() {
-      onOutput = () => {};
       client.stdin.end();
       if (!ended) await new Promise((done) => client.on("close", done));
       stop(here);

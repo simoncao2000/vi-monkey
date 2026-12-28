@@ -74,10 +74,10 @@ export const moving: Lesson[] = [
     source: MOTION,
     relative: true,
     intro:
-      "The numbers beside the code show how far away each line is. Read the number next to your target, then type it before `j` or `k`.",
+      "In this lesson, the line numbers show how far each line is from the cursor. To go to a line, type its number and then `j` to go down or `k` to go up.\n\nFor example, if the line you want has the number 5 and is below the cursor, press `5j`. That is much faster than pressing `j` five times.",
     table: [
-      ["5 j", "5 lines down"],
-      ["5 k", "5 lines up"],
+      ["5 j", "move down five lines"],
+      ["5 k", "move up five lines"],
     ],
     families: [
       on((rng, doc) => {
@@ -97,11 +97,12 @@ export const moving: Lesson[] = [
     title: "Go to a line",
     keys: "gg G 7G",
     source: MOTION,
-    intro: "When you know the line number, for example from an error message, go straight to it.",
+    intro:
+      "`gg` goes to the first line of the file, and `G` goes to the last line.\n\nTo go to any other line, type its number before `G`. For example, if an error message says line 7, press `7G`.",
     table: [
-      ["g g", "first line"],
-      ["G", "last line"],
-      ["7 G", "line 7"],
+      ["g g", "go to the first line"],
+      ["G", "go to the last line"],
+      ["7 G", "go to line 7"],
     ],
     families: [
       on((rng, doc) => {
@@ -125,10 +126,11 @@ export const moving: Lesson[] = [
     title: "Jump by block",
     keys: "{ }",
     source: MOTION,
-    intro: "Code is usually split into blocks by empty lines. These keys hop from one empty line to the next.",
+    intro:
+      "Most code is split into blocks, with an empty line between them. `}` moves down to the next empty line, and `{` moves up to the previous one.\n\nThis lets you move through a file one block at a time.",
     table: [
-      ["}", "next empty line"],
-      ["{", "previous empty line"],
+      ["}", "move down to the next empty line"],
+      ["{", "move up to the previous empty line"],
     ],
     families: [
       on((rng, doc) => {
@@ -149,10 +151,10 @@ export const moving: Lesson[] = [
     keys: "ctrl+d ctrl+u",
     source: SCROLL,
     intro:
-      "For longer files, move half a screen at a time. Your eyes keep their place because half of the old text is still visible.",
+      "In a long file, you can move half a screen at a time. Hold `ctrl` and press `d` to go down, or press `u` to go up.\n\nHalf of the old text stays on the screen, so you can still see where you were.",
     table: [
-      ["ctrl+d", "half a screen down"],
-      ["ctrl+u", "half a screen up"],
+      ["ctrl+d", "move down half a screen"],
+      ["ctrl+u", "move up half a screen"],
     ],
     families: [
       (rng) => {
@@ -177,11 +179,11 @@ export const moving: Lesson[] = [
     keys: "/ ?",
     source: PATTERN,
     intro:
-      "Search is often the fastest way to move. Press `/`, type a few letters of what you are looking at, and press `enter`. You rarely need the whole word.",
+      "To go to any text in the file, press `/`, type the text and press `enter`. The cursor moves to the next place where that text is found.\n\nYou don't have to type the whole word. The first few letters are often enough. `?` works the same way, but it searches up instead of down.",
     table: [
-      ["/", "search forward"],
-      ["?", "search back"],
-      ["enter", "jump to the match"],
+      ["/", "search down"],
+      ["?", "search up"],
+      ["enter", "go to the match"],
     ],
     families: [find],
   },
@@ -191,10 +193,11 @@ export const moving: Lesson[] = [
     title: "Next match",
     keys: "n N",
     source: PATTERN,
-    intro: "After a search, `n` takes you to the next match. If you go too far, `N` goes back.",
+    intro:
+      "The first match is not always the one you want. Press `n` to go to the next match, or `N` to go back to the previous one. You don't have to type the search again.\n\nIf you searched up with `?`, it is the other way around: `n` goes up and `N` goes down.",
     table: [
-      ["n", "next match"],
-      ["N", "previous match"],
+      ["n", "go to the next match"],
+      ["N", "go to the previous match"],
     ],
     families: [findAgain],
   },
@@ -204,10 +207,11 @@ export const moving: Lesson[] = [
     title: "Search this word",
     keys: "* #",
     source: PATTERN,
-    intro: "Put the cursor on a name and jump to the next place it is used, without typing it.",
+    intro:
+      "To see where a name is used, put the cursor on it and press `*`. The cursor jumps to the next place with the same word. `#` jumps to the previous place.\n\nYou don't have to type the word. After that, you can use `n` and `N`, as with any other search.",
     table: [
-      ["*", "next use of this word"],
-      ["#", "previous use of this word"],
+      ["*", "go to the next use of this word"],
+      ["#", "go to the previous use of this word"],
     ],
     families: [underCursor],
   },
@@ -217,11 +221,12 @@ export const moving: Lesson[] = [
     title: "Search review",
     keys: "mixed",
     source: PATTERN,
-    intro: "All the search keys, mixed. Read the prompt first, then choose.",
+    intro:
+      "This lesson mixes all the search keys. Read the prompt, then choose the key that fits.\n\nUse `/` or `?` to search for new text. Use `n` or `N` to repeat the last search. Use `*` or `#` to search for the word under the cursor.",
     table: [
-      ["/ ?", "search forward or back"],
-      ["n N", "next or previous match"],
-      ["* #", "next or previous use of this word"],
+      ["/ ?", "search down, or up"],
+      ["n N", "go to the next match, or the previous one"],
+      ["* #", "go to the next use of this word, or the previous one"],
     ],
     families: [find, findAgain, underCursor],
   },

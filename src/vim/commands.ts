@@ -35,11 +35,11 @@ const TABLES = {
 
 export type CommandEvents = {
   onCommand: (name: string) => void;
-  /** Whether the key was right, and how many keys of the command are there now. */
-  onStep: (token: string, right: boolean, typed: number) => void;
+  /** Whether the key was right, how much of the command is there now, and what a wrong key typed in place of it. */
+  onStep: (right: boolean, way: string, tried: string) => void;
 };
 
-/** Follows the keys of one command. A wrong key is only named, so the drill and a real program stay in step. */
+/** Follows the keys of one command. A wrong key is only named and shown, and does not count. */
 export function createCommandKeys(events: CommandEvents) {
   let table = TABLES.main;
   let goal = "";
@@ -51,8 +51,7 @@ export function createCommandKeys(events: CommandEvents) {
   let held = "";
 
   /** The name of the command these keys end, if they do. */
-  const nameOf = (token: string) => {
-    const keys = held + token;
+  const nameOf = (keys: string, token: string) => {
     // tmux's prefix also works after half a shell command.
     const again = table === TABLES.tmux && token.startsWith("<C-") && table.starts.has(token);
     if (table.starts.has(keys)) held = keys;
@@ -70,14 +69,19 @@ export function createCommandKeys(events: CommandEvents) {
     /** Whether a longer command has begun, so even Tab belongs to it. */
     holding: () => held !== "" || way !== "",
     press(token: string) {
-      const named = nameOf(token);
+      const tried = held + token;
+      const named = nameOf(tried, token);
       const next = way + token;
       const done = ways.includes(next);
       // As in Vim, esc drops half a command. In a shell it does not.
       const drops = !done && token === "<Esc>" && way !== "" && !way.startsWith("tmux");
       const right = done || drops || startsOf(ways).has(next);
-      if (right) way = drops ? "" : next;
-      events.onStep(token, right, tokens(way).length);
+      if (right) {
+        way = drops ? "" : next;
+        // A wrong key before this one no longer counts.
+        held = done ? "" : way;
+      }
+      events.onStep(right, way, tried);
       const name = done ? goal : named;
       if (name) events.onCommand(name);
       return true;

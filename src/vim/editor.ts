@@ -15,9 +15,9 @@ import { BLOCKED, isModifier, tokenOf, tokens } from "../keys.ts";
 import type { Drill, Goal, Lesson, Panel } from "../lessons/types.ts";
 import { autoindent, colours, relativeNumbers } from "./code.ts";
 import { flashes, marks, setFlash, setMarks } from "./decorations.ts";
-import { CLIPBOARD, reportFileCommands } from "./engine.ts";
+import { CLIPBOARD, reportFileCommands, useKeymaps } from "./engine.ts";
 import { marksFor, type Snapshot } from "./goals.ts";
-import { createCommandKeys } from "./commands.ts";
+import { createCommandKeys, type CommandEvents } from "./commands.ts";
 import { createLazyVim } from "./lazyvim.ts";
 
 /** Most lines visible in the editor. Neovim uses half of this for ctrl+d in scripts/drills/drills.ts. */
@@ -25,8 +25,8 @@ export const ROWS = 14;
 
 export type EditorEvents = {
   onKey: (token: string) => void;
-  /** In a drill on a command: whether that key was right, and how many keys of the command are there now. */
-  onStep?: (token: string, right: boolean, typed: number) => void;
+  /** In a drill on a command, as in `CommandEvents`. */
+  onStep?: CommandEvents["onStep"];
   onChange: () => void;
   onBlocked: (what: "arrow" | "mouse") => void;
   onFocus: (focused: boolean) => void;
@@ -71,6 +71,12 @@ export function createEditor(parent: HTMLElement, events: EditorEvents) {
         e.stopPropagation();
         events.onBlocked("arrow");
         return;
+      }
+      const { insertMode, inputState } = getCM(view)!.state.vim!;
+      // The engine takes a typed "<" for the start of a name such as "<Esc>", and would miss a "jk" after it.
+      if (insertMode && inputState.keyBuffer.join("") === "<") {
+        inputState.keyBuffer.length = 0;
+        inputState.changeQueue = null;
       }
       const token = tokenOf(e, panel !== undefined);
       command = null;
@@ -128,7 +134,7 @@ export function createEditor(parent: HTMLElement, events: EditorEvents) {
   return {
     load(
       drill: Pick<Drill, "doc" | "cursor" | "goal" | "keys" | "setup" | "top" | "spots">,
-      lesson: Pick<Lesson, "relative" | "course" | "panel"> = {},
+      lesson: Partial<Pick<Lesson, "relative" | "course" | "panel" | "keys">> = {},
     ) {
       panel = lesson.panel;
       lazyvim.reset();
@@ -147,6 +153,7 @@ export function createEditor(parent: HTMLElement, events: EditorEvents) {
       getCM(view)?.state.currentNotificationClose?.();
       // Registers, the last search and the dot command must not leak from one drill to the next.
       Vim.resetVimGlobalState_();
+      useKeymaps(lesson);
       view.setState(
         EditorState.create({
           doc: drill.doc,

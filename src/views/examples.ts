@@ -2,7 +2,7 @@ import { el, keyList } from "../dom.ts";
 import { createEditor } from "../vim/editor.ts";
 import { label, tokens } from "../keys.ts";
 import type { Drill, Lesson } from "../lessons/types.ts";
-import { createScreen, recordingId, recordingOf } from "../terminal/recording.ts";
+import { createScreen, recordingId, screenAfter } from "../terminal/recording.ts";
 import { drills } from "../practice/store.ts";
 
 export type Example = { drill: Drill; keys: string[] };
@@ -31,8 +31,8 @@ export function exampleFor(lesson: Lesson, row: string): Example | undefined {
   const more = MORE[`${lesson.id} ${row}`];
   // Leave out what changes nothing you can see: registers, marks, and some commands.
   const visible = (d: Drill) => {
-    const screens = recordingOf(recordingId(d) ?? "");
-    return screens !== undefined && screens[0] !== screens[1];
+    const id = recordingId(d) ?? "";
+    return screenAfter(id, "") !== screenAfter(id, d.keys);
   };
   const own = drills.filter(
     (d) =>
@@ -70,7 +70,7 @@ export function exampleFor(lesson: Lesson, row: string): Example | undefined {
 
 type Stage = {
   load: () => void;
-  type: (key: string, last: boolean) => void;
+  type: (key: string) => void;
   typing: () => boolean;
   destroy: () => void;
 };
@@ -88,41 +88,100 @@ function editorStage(drill: Drill, lesson: Lesson, code: HTMLElement): Stage {
   });
   return { ...editor, load: () => editor.load(drill, lesson) };
 }
-function recordedStage([before, after]: [number, number], code: HTMLElement): Stage {
+function recordedStage(id: string, code: HTMLElement): Stage {
   code.className = "recording";
-  const { root, drawRecorded } = createScreen();
-  code.append(root);
+  const screen = createScreen();
+  code.append(screen.root);
+  let typed = "";
   return {
-    load: () => drawRecorded(before),
-    type: (_key, last) => {
-      if (last) drawRecorded(after);
-    },
+    load: () => screen.draw(screenAfter(id, (typed = ""))!),
+    type: (key) => screen.draw(screenAfter(id, (typed += key))!),
     typing: () => false,
     destroy() {},
   };
 }
 
-/** Plays the keys over and over, in a small editor or on recorded screens. Returns what stops it. */
+const ICONS = {
+  play: '<path fill="currentColor" d="M6 4v12l10-6z"/>',
+  pause: '<path d="M7 4.5v11M13 4.5v11" stroke-width="2.5"/>',
+  "prev key": '<path fill="currentColor" d="M16 4v12l-9-6z"/><path d="M4 4v12" stroke-width="2"/>',
+  "next key": '<path fill="currentColor" d="M4 4v12l9-6z"/><path d="M16 4v12" stroke-width="2"/>',
+  "playback speed": '<path d="M4 15.5a7.5 7.5 0 1 1 12 0M10 11 6.5 7.5"/>',
+};
+
+const SPEEDS = [1, 0.5, 0.25];
+/** How fast examples play. It holds for the next one too. */
+let speed = 1;
+
+/**
+ * Plays the keys over and over, in a small editor or on recorded screens, or one key forward or back for each click.
+ * Returns what stops it.
+ */
 function play({ drill, keys }: Example, lesson: Lesson, box: HTMLElement) {
   const code = el("div");
   const slots = el("ol", { class: "slots" });
-  box.replaceChildren(el("p", { class: "note" }, drill.prompt), code, slots);
-  const recorded = recordingOf(recordingId(drill) ?? "");
+  const recorded = recordingId(drill);
   const stage = recorded ? recordedStage(recorded, code) : editorStage(drill, lesson, code);
   let pressed = -1;
   let timer = 0;
-  const step = () => {
-    pressed = pressed === keys.length ? 0 : pressed + 1;
-    if (pressed === 0) stage.load();
-    else stage.type(keys[pressed - 1]!, pressed === keys.length);
+  let paused = false;
+  /** Sets when the next key follows, unless the reader steps through. */
+  const wait = () => {
+    clearTimeout(timer);
+    if (paused) return;
+    const gap = (pressed === 0 ? 1000 : stage.typing() ? 140 : 700) / speed;
+    timer = window.setTimeout(step, pressed === keys.length ? (recorded ? 3000 : 2200) : gap);
+  };
+  /** Shows the example after that many keys. Nothing can be unpressed, so going back starts over and types up to there. */
+  const show = (count: number) => {
+    const on = count > 0 && count > pressed;
+    if (!on) stage.load();
+    for (const key of keys.slice(on ? pressed : 0, count)) stage.type(key);
+    pressed = count;
     slots.replaceChildren(
       ...keys.map((key, i) => el("li", { class: i < pressed ? "hit" : "open" }, i < pressed ? label(key) : "")),
     );
-    timer = window.setTimeout(
-      step,
-      pressed === keys.length ? (recorded ? 3000 : 2200) : pressed === 0 ? 1000 : stage.typing() ? 140 : 700,
-    );
+    wait();
   };
+  const step = () => show(pressed === keys.length ? 0 : pressed + 1);
+  const name = (button: HTMLElement, text: keyof typeof ICONS, value = "") => {
+    button.innerHTML = `<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[text]}</svg><span>${text}${value}</span>`;
+  };
+  const control = (text: keyof typeof ICONS, onclick: () => void) => {
+    const button = el("button", { type: "button", class: "button second small", onclick });
+    name(button, text);
+    return button;
+  };
+  const setPaused = (on: boolean) => {
+    paused = on;
+    name(pause, on ? "play" : "pause");
+  };
+  const previous = control("prev key", () => {
+    setPaused(true);
+    show(pressed === 0 ? keys.length : pressed - 1);
+  });
+  const next = control("next key", () => {
+    setPaused(true);
+    step();
+  });
+  const pause = control("pause", () => {
+    setPaused(!paused);
+    if (paused) clearTimeout(timer);
+    else step();
+  });
+  const showSpeed = () => name(pace, "playback speed", ` ${speed}x`);
+  const pace = control("playback speed", () => {
+    speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]!;
+    showSpeed();
+    wait();
+  });
+  showSpeed();
+  box.replaceChildren(
+    el("p", { class: "note" }, drill.prompt),
+    code,
+    slots,
+    el("div", { class: "actions" }, previous, pause, next, pace),
+  );
   step();
   return () => {
     clearTimeout(timer);

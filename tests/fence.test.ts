@@ -37,7 +37,7 @@ const run = ([command, ...args]: string[]) =>
   });
 const shell = (line: string) => ["/bin/sh", "-c", line];
 
-describe.skipIf(process.platform !== "darwin")("the fence around the sandbox", () => {
+describe.skipIf(process.platform !== "darwin")("the fence around the recorder", () => {
   test("lets programs work in their own folder", async () => {
     expect((await run(fenced(here, shell("echo hi > a.txt && cat a.txt && node -p 6*7")))).stdout).toBe("hi\n42\n");
   });

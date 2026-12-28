@@ -1,4 +1,5 @@
-import { el } from "../dom.ts";
+import { el, withKeys } from "../dom.ts";
+import { ESCAPES, KEYMAPS } from "../keys.ts";
 import { getSettings, RANDOM, setSettings, shownTheme, system, type Settings } from "../settings.ts";
 import { COLOURS, cssOf, themes, type Theme } from "../themes.ts";
 
@@ -50,7 +51,9 @@ export function settings(root: HTMLElement, signal: AbortSignal) {
     return el("label", { class: "field" }, label, select);
   };
   const section = (title: string, about: string, ...content: Node[]) =>
-    el("section", { class: "setting" }, el("h2", {}, title), el("p", {}, about), ...content);
+    el("section", { class: "setting" }, el("h2", {}, title), el("p", {}, ...withKeys(about)), ...content);
+  const keymap = (about: string, ...group: Parameters<typeof choices>) =>
+    el("div", { class: "field keymap" }, el("span", {}, ...withKeys(about)), choices(...group));
 
   // Auto switch
   const pairs = el(
@@ -156,6 +159,29 @@ export function settings(root: HTMLElement, signal: AbortSignal) {
       { class: "settings" },
       el("h1", {}, "Settings"),
       section(
+        "vim keymap",
+        "Keys that many people change in their own Vim. They work in the Vim drills, not in LazyVim or tmux. `esc` always works too, and a lesson that teaches one of these keys keeps Vim's own.",
+        keymap(
+          "leave insert mode with",
+          "leave insert mode",
+          ESCAPES,
+          () => getSettings().esc,
+          (esc) => change({ esc: esc as Settings["esc"] }),
+        ),
+        ...KEYMAPS.map(({ keys, about }) =>
+          keymap(
+            `${keys.replace(/\S+/g, "`$&`")} ${about}`,
+            keys,
+            ["off", "on"],
+            () => (getSettings().keymaps.includes(keys) ? "on" : "off"),
+            (option) => {
+              const rest = getSettings().keymaps.filter((k) => k !== keys);
+              change({ keymaps: option === "on" ? [...rest, keys] : rest });
+            },
+          ),
+        ),
+      ),
+      section(
         "auto switch theme",
         "Switches between a light and a dark theme when your computer does.",
         choices(
@@ -168,7 +194,7 @@ export function settings(root: HTMLElement, signal: AbortSignal) {
       ),
       section(
         "random theme",
-        "Another theme after each lesson, review and run. It is not saved: your own theme is back when the page loads again. “Auto” picks light or dark ones as your computer is set.",
+        "Another theme after each lesson, review and run. It stays until the next one, or until you pick a theme yourself. “Auto” picks light or dark ones as your computer is set.",
         choices(
           "random theme",
           RANDOM,

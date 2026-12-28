@@ -38,7 +38,7 @@ const OWN: [css: string, value: string][] = [
 ];
 const known = new Map<string, string>();
 /**
- * The same colour, written so that it follows the theme. The programs run in Vimonkey's own colours, and mix their other
+ * The same colour, written so that it follows the theme. The programs run in Vi-monkey's own colours, and mix their other
  * shades from those, so nearly every colour is one of them or lies between two. Others, such as a file icon's, stay.
  */
 export function themed(colour: string): string {

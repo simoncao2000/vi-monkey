@@ -4,7 +4,6 @@ import type { Lesson } from "../lessons/types.ts";
 import { dueLessons, progressOf } from "../practice/progress.ts";
 import { getData } from "../practice/store.ts";
 import { getSettings, setSettings } from "../settings.ts";
-import { canRunLive } from "../terminal/live.ts";
 import { tmuxSettings } from "./keys.ts";
 
 const tick = () => {
@@ -18,13 +17,32 @@ const tick = () => {
 export const nextLesson = (course: Lesson[]) =>
   (course.find((l) => !progressOf(getData(), l.id).passed) ?? course[0]!).id;
 
+/**
+ * Lays the page out once and then slides the part from where it was on screen, so nothing is laid out again on every
+ * frame. A second click during the slide starts from there.
+ */
+function slide(part: HTMLElement, change: () => void) {
+  const from = part.getBoundingClientRect().x;
+  for (const running of part.getAnimations()) running.cancel();
+  change();
+  const by = from - part.getBoundingClientRect().x;
+  if (by === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // As --ease-slide in base.css.
+  const easing = "cubic-bezier(0.32, 0.72, 0, 1)";
+  part.animate({ transform: [`translateX(${by}px)`, "none"] }, { duration: 280, easing });
+}
+
+/** Whether a search finds a lesson: by the start of one of its keys, or by its name or chapter. */
+const finds = (typed: string, { keys, title, section }: Lesson) =>
+  ` ${keys}`.includes(` ${typed}`) ||
+  (typed.length > 1 && `${title} ${section}`.toLowerCase().includes(typed.toLowerCase()));
+
 /** Where the reader left the list, so it does not jump when another lesson opens. */
 let scrolled = 0;
 
 function chapterList(name: keyof typeof courses, current: Lesson | null) {
   const lessons = courses[name];
   const data = getData();
-  const passed = lessons.filter((l) => progressOf(data, l.id).passed).length;
   const due = dueLessons(data, new Date()).filter((id) => lessons.some((l) => l.id === id)).length;
 
   const row = (l: Lesson) => {
@@ -41,10 +59,33 @@ function chapterList(name: keyof typeof courses, current: Lesson | null) {
       ),
     );
   };
+  const chapters = [...new Set(lessons.map((l) => l.section))].map((section, i) => {
+    const own = lessons.filter((l) => l.section === section);
+    const rows = own.map(row);
+    const chapter = el("section", {}, el("h2", {}, `${i + 1}. ${section}`), el("ul", {}, ...rows));
+    const filter = (typed: string) => {
+      rows.forEach((r, n) => (r.hidden = !finds(typed, own[n]!)));
+      chapter.hidden = rows.every((r) => r.hidden);
+    };
+    return { chapter, filter };
+  });
+  const none = el("p", { class: "note", role: "status" });
+  const search = el("input", {
+    type: "search",
+    placeholder: "find a key or a lesson",
+    "aria-label": "find a key or a lesson",
+    autocomplete: "off",
+    spellcheck: "false",
+    oninput() {
+      const typed = search.value.trim();
+      for (const { filter } of chapters) filter(typed);
+      none.textContent = chapters.every((c) => c.chapter.hidden) ? "No lesson has that key or name." : "";
+      list.scrollTop = 0;
+    },
+  });
   const list = el(
     "nav",
     { class: "chapters", "aria-label": "Chapters", onscroll: () => (scrolled = list.scrollTop) },
-    el("p", { class: "note" }, `${passed} of ${lessons.length} lessons passed`),
     due > 0 && el("p", { class: "note" }, el("a", { href: "/review/" }, `${due} due for review`)),
     name === "vim" && el("p", { class: "note" }, el("a", { href: "/vim-keys/" }, "See every key on one page")),
     name === "lazyvim" &&
@@ -63,32 +104,20 @@ function chapterList(name: keyof typeof courses, current: Lesson | null) {
         ". ",
         el("a", { href: "/tmux-keys/" }, "See every key on one page"),
       ),
-    canRunLive &&
-      name !== "vim" &&
-      el(
-        "p",
-        { class: "note" },
-        el("a", { href: `/${name}/sandbox/` }, `Practise in the ${name === "tmux" ? "tmux" : "LazyVim"} sandbox`),
-      ),
-    ...[...new Set(lessons.map((l) => l.section))].map((section, i) =>
-      el(
-        "section",
-        {},
-        el("h2", {}, `${i + 1}. ${section}`),
-        el("ul", {}, ...lessons.filter((l) => l.section === section).map(row)),
-      ),
-    ),
+    el("div", { class: "find" }, search),
+    none,
+    ...chapters.map((c) => c.chapter),
   );
 
   return list;
 }
 
-/** Keeps the current row in view, with room for its chapter heading. */
+/** Keeps the current row in view, below the search box and with room for its chapter heading. */
 function scrollToRow(list: HTMLElement) {
   const row = list.querySelector<HTMLElement>("[aria-current]");
   if (!row) return;
   const { offsetTop, offsetHeight } = row;
-  list.scrollTop = Math.min(Math.max(scrolled, offsetTop + offsetHeight + 48 - list.clientHeight), offsetTop - 48);
+  list.scrollTop = Math.min(Math.max(scrolled, offsetTop + offsetHeight + 48 - list.clientHeight), offsetTop - 112);
 }
 
 /**
@@ -107,24 +136,22 @@ export function withChapters(
   let open = current === null || (roomy() && getSettings().chapters);
   const toggle = el("button", {
     type: "button",
-    class: "toggle quiet",
-    title: "chapters",
+    class: "toggle button second small",
+    title: "hide or show chapters",
     onclick() {
       open = !open;
-      if (roomy()) setSettings({ chapters: open });
-      draw();
+      if (roomy()) {
+        setSettings({ chapters: open });
+        slide(lesson, draw);
+      } else draw();
       if (open) list.querySelector<HTMLElement>("[aria-current]")?.focus({ preventScroll: true });
     },
   });
   toggle.innerHTML =
     '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3.5" width="16" height="13" rx="2"/><path d="M7.500 3.500v13"/></svg><span>chapters</span>';
+  const lesson = el("div", { class: "lesson" }, ...content);
   // The lesson comes first, so Tab reaches it before a long list of links.
-  const frame = el(
-    "div",
-    { class: "with-chapters" },
-    el("div", { class: "lesson" }, ...content),
-    el("div", { class: "side" }, current && toggle, list),
-  );
+  const frame = el("div", { class: "with-chapters" }, lesson, el("div", { class: "side" }, current && toggle, list));
   const draw = () => {
     frame.classList.toggle("closed", !open);
     toggle.setAttribute("aria-expanded", String(open));
