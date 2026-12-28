@@ -11,7 +11,7 @@ import { solutions } from "./results.ts";
 /** A lesson's text, and its drills below it. */
 export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
   const found = lessonById.get(id)!;
-  const { title, intro, source, relative, course: name = "vim", panel } = found;
+  const { title, intro, source, course: name = "vim" } = found;
   const course = courses[name];
   const before = course[course.indexOf(found) - 1];
   const after = course[course.indexOf(found) + 1];
@@ -31,7 +31,6 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
       el(
         "p",
         { class: "note" },
-        `Solve ${CLEAN_TO_PASS} of the ${DRILLS_PER_LESSON} drills cleanly to pass. That means on the first try, without showing the keys, and with no more keys than par, which is the number of keys in our own solution.${relative && !panel ? " The line numbers show how far each line is from the cursor." : ""} `,
         el(
           "a",
           { href: source, target: "_blank", rel: "noopener" },
