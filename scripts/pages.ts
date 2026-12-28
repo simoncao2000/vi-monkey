@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Window } from "happy-dom";
@@ -21,6 +22,8 @@ const { pages, show } = await import("../src/pages.ts");
 
 const COURSES = ["/", "/lazyvim/", "/tmux/"];
 const NAMES: Record<string, string> = { "/": "Vim", "/lazyvim/": "LazyVim", "/tmux/": "tmux" };
+/** Other ways people write the name in a search. */
+const SPELLINGS = ["Vimonkey", "Vi Monkey", "VimMonkey", "Vim Monkey", "Vim-monkey"];
 const address = (path: string) => `${site}${path}`;
 
 /** What the page is, in the form Google reads: https://developers.google.com/search/docs/appearance/structured-data */
@@ -37,7 +40,7 @@ function facts(path: string) {
   };
   if (path === "/")
     return [
-      { "@type": "WebSite", name: "Vi-monkey", url: address("/") },
+      { "@type": "WebSite", name: "Vi-monkey", alternateName: SPELLINGS, url: address("/") },
       { "@type": "ItemList", itemListElement: list(COURSES.map((p) => ({ url: address(p) }))) },
       course,
     ];
@@ -114,6 +117,17 @@ for (const [path, page] of pages) {
 }
 // Most hosts send this one, with the right status, for an address that does not exist.
 write("404.html", "/404/");
+
+const saved = ["/logo.svg", "/tmux.conf", ...readdirSync(join(dist, "assets")).map((file) => `/assets/${file}`)];
+const version = createHash("sha256").update(template);
+for (const file of saved) version.update(readFileSync(join(dist, file)));
+const values = { CACHE: version.digest("hex").slice(0, 12), FILES: saved, SHELL: template };
+writeFileSync(
+  join(dist, "sw.js"),
+  Object.entries(values)
+    .map(([name, value]) => `const ${name} = ${JSON.stringify(value)};\n`)
+    .join("") + readFileSync(new URL("sw.js", import.meta.url), "utf8"),
+);
 
 const listed = [...pages].filter(([, p]) => !p.personal).map(([path]) => path);
 writeFileSync(

@@ -95,7 +95,7 @@ export const objects: Lesson[] = [
     keys: "di[ di{",
     source: MOTION,
     intro:
-      "The same commands work with other brackets. Type the bracket you see in the code: `di[` deletes the text inside square brackets, and `di{` deletes the text inside curly brackets.\n\nUse `i` to keep the brackets, and `a` to delete them too.",
+      "The same commands work with other brackets. `di[` deletes the text inside square brackets, and `di{` deletes the text inside curly brackets. Type the bracket you see in the code.\n\nUse `i` to keep the brackets, and `a` to delete them too.",
     table: [
       ["d i [", "delete the text inside [ ]"],
       ["d a [", "delete the text and the [ ]"],

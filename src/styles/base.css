@@ -1,4 +1,15 @@
 /* Colours, plain elements, the header and buttons */
+
+/* Every page loads this file first, so the text can wait for it. The package's own rule shows another font until then,
+   which draws the text twice and makes the page slow in Google's eyes. */
+@font-face {
+  font-family: "Roboto Mono Variable";
+  font-weight: 100 700;
+  font-display: block;
+  src: url("../../node_modules/@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
 :root {
   color-scheme: dark;
   --bg: #2b2d31;
