@@ -173,12 +173,12 @@
   .lesson {
     grid-column: 2;
   }
-  /* The list scrolls on its own. 7.2rem is the header and the page's padding. */
+  /* The list scrolls on its own. 8.7rem is the header, the page's padding and the footer. */
   .side {
     grid-area: 1 / 1;
     position: sticky;
     top: 5rem;
-    height: calc(100dvh - 7.2rem);
+    height: calc(100dvh - 8.7rem);
     display: flex;
     flex-direction: column;
     align-items: start;

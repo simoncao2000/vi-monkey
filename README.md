@@ -103,7 +103,7 @@ LazyVim's and tmux's keys are read from the programs themselves.
 
 ## Tech stack
 
-Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every page to a plain HTML file, a CDN serves the files, and JavaScript does the rest in your browser. There is no server and no UI framework.
+Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every page to a plain HTML file, a CDN serves the files, and JavaScript does the rest in your browser. One small function sends the feedback form by email. There is no other server code and no UI framework.
 
 | Part          | Made with                                                                                                                |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -115,6 +115,7 @@ Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every pag
 | Drills        | [Neovim](https://neovim.io) works out the goals, and Chrome checks them                                                  |
 | Tests         | [Vitest](https://vitest.dev) and [Playwright](https://playwright.dev)                                                    |
 | Code style    | [oxlint](https://oxc.rs) and [Prettier](https://prettier.io)                                                             |
+| Feedback      | A Cloudflare Pages Function with [Nodemailer](https://nodemailer.com)                                                    |
 | Hosting       | [Cloudflare Pages](https://pages.cloudflare.com)                                                                         |
 
 ## Development
@@ -142,6 +143,7 @@ Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every pag
 | `src/terminal/`     | Shows the recorded LazyVim and tmux screens in the page                      |
 | `src/views/`        | One file for each kind of page                                               |
 | `src/data/`         | Drills, key lists, recorded screens and themes. Scripts write the JSON files |
+| `functions/`        | Sends the feedback form by email, on Cloudflare Pages                        |
 | `scripts/drills/`   | Makes the drills with Neovim and Chrome                                      |
 | `scripts/keymaps/`  | Reads the keys from LazyVim and tmux                                         |
 | `scripts/terminal/` | Runs LazyVim and tmux in a closed-off folder to record their screens         |
@@ -167,6 +169,8 @@ SITE_URL=https://your-domain pnpm build
 ```
 
 Upload `dist/` to any static host, at the root of a domain with https. `SITE_URL` adds the sitemap, the canonical links and the picture for shared links.
+
+The feedback form needs Cloudflare Pages, which runs `functions/`, and a Gmail account with 2-Step Verification. Make an [app password](https://myaccount.google.com/apppasswords) for that account, then add two secrets to the Pages project: `GMAIL_USER`, the address, and `GMAIL_APP_PASSWORD`. They work from the next deployment on.
 
 ## Inspiration and credits
 
