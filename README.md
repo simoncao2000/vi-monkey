@@ -170,7 +170,7 @@ SITE_URL=https://your-domain pnpm build
 
 Upload `dist/` to any static host, at the root of a domain with https. `SITE_URL` adds the sitemap, the canonical links and the picture for shared links.
 
-The feedback form needs Cloudflare Pages and a Gmail account. [How the feedback form sends email](docs/feedback-email.md) has the steps.
+The feedback form needs Cloudflare Pages, which runs `functions/`, and a Gmail account with 2-Step Verification. Make an [app password](https://myaccount.google.com/apppasswords) for that account, then add two secrets to the Pages project: `GMAIL_USER`, the address, and `GMAIL_APP_PASSWORD`. They work from the next deployment on.
 
 ## Inspiration and credits
 
