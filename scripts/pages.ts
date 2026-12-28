@@ -141,6 +141,10 @@ for (const name of Object.keys(dependencies).filter((each) => each.startsWith("@
       licences,
       `\n## ${name} (OFL-1.1)\n\n${readFileSync(new URL(`node_modules/${name}/LICENSE`, root), "utf8")}`,
     );
+appendFileSync(
+  licences,
+  `\n## OpenDyslexic Mono (CC-BY-3.0, Bitstream-Vera)\n\n${readFileSync(new URL("src/styles/opendyslexic-mono.txt", root), "utf8")}`,
+);
 
 const listed = [...pages].filter(([, p]) => !p.personal).map(([path]) => path);
 writeFileSync(

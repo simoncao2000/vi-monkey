@@ -8,6 +8,7 @@ export const FONTS = [
   "ibm plex mono",
   "inconsolata",
   "jetbrains mono",
+  "opendyslexic",
   "oxygen mono",
   "source code pro",
   "victor mono",

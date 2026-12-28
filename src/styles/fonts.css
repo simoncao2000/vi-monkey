@@ -81,3 +81,11 @@
   font-display: block;
   src: url("../../node_modules/@fontsource/oxygen-mono/files/oxygen-mono-latin-400-normal.woff2") format("woff2");
 }
+/* The author's equal-width one. Its icons and lines are left to "LazyVim Icons". */
+@font-face {
+  font-family: "OpenDyslexic";
+  font-display: block;
+  src: url("./opendyslexic-mono.woff2") format("woff2");
+  size-adjust: 81.98%;
+  unicode-range: U+0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2026;
+}
