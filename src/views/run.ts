@@ -3,7 +3,7 @@ import { courses, lessonById, lessons } from "../lessons/index.ts";
 import { power } from "../lessons/7-power.ts";
 import { tmux } from "../lessons/9-tmux.ts";
 import { createPlayer } from "../practice/player.ts";
-import { addResults, shuffle, type Result } from "../practice/progress.ts";
+import { addResults, once, shuffle, type Result } from "../practice/progress.ts";
 import { drills, getData, setData } from "../practice/store.ts";
 import { drawTheme } from "../settings.ts";
 import { solutions } from "./results.ts";
@@ -24,7 +24,7 @@ const choice = { group: "basics", seconds: 30 };
 
 const pool = () => {
   const ids = new Set(lessons.filter((l) => GROUPS[choice.group]!.includes(l.section)).map((l) => l.id));
-  return drills.filter((d) => ids.has(d.lessonId));
+  return once(drills.filter((d) => ids.has(d.lessonId)));
 };
 
 export function run(root: HTMLElement, outer: AbortSignal) {

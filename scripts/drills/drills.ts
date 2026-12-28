@@ -10,6 +10,7 @@ import { lessonById, lessons } from "../../src/lessons/index.ts";
 import { OBJECTS } from "../../src/vim/objects.ts";
 import type { Draft, Drill, Goal, Rng } from "../../src/lessons/types.ts";
 import { exportKeys } from "../keymaps/lazyvim-keys.ts";
+import { once } from "../../src/practice/progress.ts";
 import { neovim } from "./neovim.ts";
 import { play } from "../play.ts";
 import { exportTmuxKeys } from "../keymaps/tmux-keys.ts";
@@ -158,17 +159,20 @@ for (const lesson of lessons) {
   const mine = candidates
     .map((drill, i) => ({ drill, problem: problems[i] }))
     .filter((x) => x.drill.lessonId === lesson.id);
-  const good = mine.filter((x) => !x.problem).slice(0, WANTED);
+  const all = once(mine.map((x) => x.drill));
+  // A lesson about commands has one drill for each, and no other code would make a new one.
+  const wanted = all.every((d) => d.goal.kind === "command") ? all.length : WANTED;
+  const good = once(mine.filter((x) => !x.problem).map((x) => x.drill)).slice(0, wanted);
   const bad = mine.filter((x) => x.problem);
   if (bad.length)
     console.log(
       `${lesson.id}: left out ${bad.length} of ${mine.length}. First: ${bad[0]!.problem!.slice(0, process.argv.includes("--long") ? 2000 : 160)}`,
     );
-  if (good.length < WANTED) {
+  if (good.length < wanted) {
     failed = true;
-    console.error(`${lesson.id}: only ${good.length} drills work, ${WANTED} needed`);
+    console.error(`${lesson.id}: only ${good.length} drills work, ${wanted} needed`);
   }
-  kept.push(...good.map(({ drill }, i) => ({ ...drill, id: `${lesson.id}-${i + 1}` })));
+  kept.push(...good.map((drill, i) => ({ ...drill, id: `${lesson.id}-${i + 1}` })));
 }
 if (failed) process.exit(1);
 

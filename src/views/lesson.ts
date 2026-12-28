@@ -1,7 +1,7 @@
 import { el, withKeys } from "../dom.ts";
 import { courses, lessonById } from "../lessons/index.ts";
 import { createPlayer } from "../practice/player.ts";
-import { CLEAN_TO_PASS, DRILLS_PER_LESSON, finishLesson, shuffle, type Result } from "../practice/progress.ts";
+import { cleanToPass, DRILLS_PER_LESSON, finishLesson, shuffle, type Result } from "../practice/progress.ts";
 import { drills, getData, setData } from "../practice/store.ts";
 import { drawTheme } from "../settings.ts";
 import { withChapters } from "./chapters.ts";
@@ -56,7 +56,7 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
     return () => practice.scrollIntoView({ block: "start" });
   };
 
-  /** Ten new drills. The first one waits behind a button. */
+  /** Ten new drills, or all of them where the lesson has fewer. The first one waits behind a button. */
   const setUp = () => {
     const queue = shuffle(drills.filter((d) => d.lessonId === id)).slice(0, DRILLS_PER_LESSON);
     const results: Result[] = [];
@@ -131,7 +131,7 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
         el(
           "p",
           {},
-          `${clean} of ${results.length} clean. ${passed ? "This lesson comes back for review tomorrow." : `You need ${CLEAN_TO_PASS} to pass.`}`,
+          `${clean} of ${results.length} clean. ${passed ? "This lesson comes back for review tomorrow." : `You need ${cleanToPass(results.length)} to pass.`}`,
         ),
         el("div", { class: "actions" }, onward, again),
         solutions(results),

@@ -13,10 +13,24 @@ const PARTS = 6;
 const all = drills as Drill[];
 const shortest = all.flatMap((d) => (d.best ? [{ ...d, keys: d.best, par: tokens(d.best).length }] : []));
 
-test("every lesson has 20 drills", () => {
+test("every lesson has 20 drills, or one for each of its commands", () => {
   const counts = Map.groupBy(all, (d) => d.lessonId);
   expect(counts.size).toBe(128);
-  for (const [id, list] of counts) expect(list, id).toHaveLength(20);
+  for (const [id, list] of counts) {
+    // Four is what a review takes from a lesson.
+    if (list.every((d) => d.goal.kind === "command")) expect(list.length, id).toBeGreaterThanOrEqual(4);
+    else expect(list, id).toHaveLength(20);
+  }
+});
+
+test("a command has one name everywhere, and comes once in a lesson", () => {
+  const commands = all.filter((d) => d.goal.kind === "command");
+  const twice = Map.groupBy(commands, (d) => `${d.lessonId} ${d.keys}`);
+  expect([...twice].filter(([, list]) => list.length > 1).map(([id]) => id)).toEqual([]);
+  const inLesson = Map.groupBy(commands, (d) => `${d.lessonId} ${d.prompt}`);
+  expect([...inLesson].filter(([, list]) => list.length > 1).map(([id]) => id)).toEqual([]);
+  const names = Map.groupBy(commands, (d) => `${d.goal.kind === "command" && d.goal.name} ${d.keys}`);
+  expect([...names].filter(([, list]) => new Set(list.map((d) => d.prompt)).size > 1).map(([id]) => id)).toEqual([]);
 });
 
 test("every LazyVim command has a drill", () => {
@@ -32,7 +46,7 @@ test("every LazyVim and tmux command has a recording from before it and after ea
     const { course, panel } = lessonById.get(d.lessonId)!;
     return course && d.goal.kind === "command" ? [[screenId(panel, d.keys), tokens(d.keys)] as const] : [];
   });
-  expect(wanted.length).toBeGreaterThan(1000);
+  expect(wanted.length).toBeGreaterThan(350);
   const missing = wanted.filter(
     ([id, keys]) => !keys.every((_, i) => after[starts[id]!]?.[keys.slice(0, i + 1).join("")] !== undefined),
   );
@@ -55,7 +69,7 @@ test("LazyVim's menu shows the next key of every drill", () => {
       return textOf(screenAfter(id, typed)!).includes(` ${icons[key] ?? key} ➜`) ? [] : [`${key} after ${typed}`];
     });
   });
-  expect(looked).toBeGreaterThan(1000);
+  expect(looked).toBeGreaterThan(350);
   expect([...new Set(hidden)]).toEqual([]);
 });
 

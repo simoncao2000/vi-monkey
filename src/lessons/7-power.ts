@@ -151,7 +151,7 @@ const matches: Family[] = [
   }),
   on((rng, doc) => {
     const far = brackets(doc).filter((p) => doc.slice(p.from, p.to).includes("\n"));
-    return far.length > 0 ? { prompt: "Jump to the end of this block", cursor: pick(rng, far).from, keys: "%" } : null;
+    return far.length > 0 ? { prompt: "Jump to the matching bracket", cursor: pick(rng, far).from, keys: "%" } : null;
   }),
   on((rng, doc) => {
     const { from, to } = pick(rng, brackets(doc));
