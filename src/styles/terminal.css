@@ -18,10 +18,9 @@
   border-radius: 5px;
   background: var(--bg);
   color: var(--text);
-  font-family: "Roboto Mono Variable", "LazyVim Icons", ui-monospace, monospace;
+  font-family: var(--font), "Roboto Mono Variable", "LazyVim Icons", ui-monospace, monospace;
   font-size: max(0.5rem, 100cqw / 60);
   line-height: var(--cell);
-  font-variant-ligatures: none;
 }
 .screen div {
   height: var(--cell);

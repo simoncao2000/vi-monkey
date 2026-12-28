@@ -11,6 +11,9 @@
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
   gap: 0.5rem;
 }
+.fonts {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
 .choice {
   padding: 0.4rem 1rem;
   border-radius: 6px;

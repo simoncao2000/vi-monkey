@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Window } from "happy-dom";
 
@@ -128,6 +128,19 @@ writeFileSync(
     .map(([name, value]) => `const ${name} = ${JSON.stringify(value)};\n`)
     .join("") + readFileSync(new URL("sw.js", import.meta.url), "utf8"),
 );
+
+// Vite lists the licences of what the scripts import, but not of the fonts that only the styles name.
+const licences = join(dist, "licenses.txt");
+const root = new URL("../", import.meta.url);
+const { dependencies } = JSON.parse(readFileSync(new URL("package.json", root), "utf8")) as {
+  dependencies: Record<string, string>;
+};
+for (const name of Object.keys(dependencies).filter((each) => each.startsWith("@fontsource")))
+  if (!readFileSync(licences, "utf8").includes(`## ${name} `))
+    appendFileSync(
+      licences,
+      `\n## ${name} (OFL-1.1)\n\n${readFileSync(new URL(`node_modules/${name}/LICENSE`, root), "utf8")}`,
+    );
 
 const listed = [...pages].filter(([, p]) => !p.personal).map(([path]) => path);
 writeFileSync(

@@ -1,4 +1,5 @@
 import { el, withKeys } from "../dom.ts";
+import { familyOf, FONTS } from "../fonts.ts";
 import { ESCAPES, KEYMAPS } from "../keys.ts";
 import { getSettings, RANDOM, setSettings, shownTheme, system, type Settings } from "../settings.ts";
 import { COLOURS, cssOf, themes, type Theme } from "../themes.ts";
@@ -54,6 +55,15 @@ export function settings(root: HTMLElement, signal: AbortSignal) {
     el("section", { class: "setting" }, el("h2", {}, title), el("p", {}, ...withKeys(about)), ...content);
   const keymap = (about: string, ...group: Parameters<typeof choices>) =>
     el("div", { class: "field keymap" }, el("span", {}, ...withKeys(about)), choices(...group));
+
+  const fonts = choices(
+    "font",
+    FONTS,
+    () => getSettings().font,
+    (font) => change({ font }),
+  );
+  fonts.classList.add("fonts");
+  [...fonts.children].forEach((button, i) => ((button as HTMLElement).style.fontFamily = familyOf(FONTS[i]!)));
 
   // Auto switch
   const pairs = el(
@@ -181,6 +191,7 @@ export function settings(root: HTMLElement, signal: AbortSignal) {
           ),
         ),
       ),
+      section("font", "For the whole site, the drills and the LazyVim and tmux screens too.", fonts),
       section(
         "auto switch theme",
         "Switches between a light and a dark theme when your computer does.",

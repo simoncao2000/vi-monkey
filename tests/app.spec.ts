@@ -682,6 +682,33 @@ test("a picked theme is there before the app runs, on every page", async ({ page
   expect(await colour(page, "bg")).toBe(bg);
 });
 
+test("a picked font is there before the app runs, and the LazyVim screens still fit", async ({ page }) => {
+  await page.goto("/settings/");
+  const fonts = page.getByRole("group", { name: "font" }).getByRole("button");
+  const names = await fonts.allTextContents();
+  // Every font is there, and its characters are as wide as those of the first one.
+  const widths = await page.evaluate(
+    async (families) => {
+      const pen = document.createElement("canvas").getContext("2d")!;
+      return Promise.all(
+        families.map(async (family) => {
+          const loaded = await document.fonts.load(`100px "${family}"`);
+          pen.font = `100px "${family}"`;
+          return [loaded.length > 0, Math.round(pen.measureText("0").width), Math.round(pen.measureText("i").width)];
+        }),
+      );
+    },
+    ["Roboto Mono Variable", ...names.slice(1)],
+  );
+  expect(widths).toEqual(names.map(() => [true, 60, 60]));
+
+  await page.getByRole("button", { name: "jetbrains mono" }).click();
+  await expect(page.getByRole("button", { name: "jetbrains mono" })).toHaveAttribute("aria-pressed", "true");
+  await page.route("**/src/main.ts", (route) => route.abort());
+  await page.goto("/lesson/words/");
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--font"))).toBe('"jetbrains mono"');
+});
+
 test("a favourite theme moves to the top and can be the random one", async ({ page }) => {
   await page.goto("/settings/");
   const favourites = page.getByRole("list", { name: "Favourite themes" });
@@ -783,7 +810,7 @@ test("settings that make no sense are left alone", async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem(
       "vimonkey.settings",
-      '{"theme":"gone","custom":true,"colours":["red;--x:url(//a)"],"favourites":3,"esc":"q"}',
+      '{"theme":"gone","custom":true,"colours":["red;--x:url(//a)"],"favourites":3,"font":"x;--bg:red","esc":"q"}',
     ),
   );
   await page.goto("/settings/");

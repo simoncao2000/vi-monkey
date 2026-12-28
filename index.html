@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#2b2d31" />
     <title>Vi-monkey</title>
     <script>
-      // The reader's theme, before anything shows. src/settings.ts saves it.
+      // The reader's theme and font, before anything shows. src/settings.ts saves it.
       try {
         document.documentElement.style.cssText = JSON.parse(localStorage.getItem("vimonkey.paint"))[
           Number(matchMedia("(prefers-color-scheme: dark)").matches)
