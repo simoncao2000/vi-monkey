@@ -76,3 +76,8 @@
   font-display: block;
   src: url("../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
 }
+@font-face {
+  font-family: "Oxygen Mono";
+  font-display: block;
+  src: url("../../node_modules/@fontsource/oxygen-mono/files/oxygen-mono-latin-400-normal.woff2") format("woff2");
+}
