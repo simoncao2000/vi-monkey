@@ -1,0 +1,4 @@
+#!/bin/sh
+# A short list of manual pages, the same on every computer.
+[ "$1" = -k ] || exec /usr/bin/man "$@"
+cat "$(dirname "$0")/manuals.txt"

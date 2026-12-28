@@ -1,0 +1,151 @@
+/* Chapters beside a lesson */
+.with-chapters {
+  display: grid;
+  gap: 3rem;
+}
+.lesson {
+  min-width: 0;
+}
+.chapters {
+  position: relative;
+  margin: 0 -0.75rem 0 -1.1rem;
+  padding: 0 0.75rem 0 1.1rem;
+  transition: opacity 200ms var(--ease-out);
+}
+.chapters .note + .note {
+  margin-top: 0.4rem;
+}
+.chapters section {
+  padding-top: 1.5rem;
+}
+.chapters h2 {
+  padding-bottom: 0.4rem;
+}
+.chapters li a {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0.6rem 0.4rem 1.1rem;
+  margin: 0 -0.6rem 0 -1.1rem;
+  border-radius: 5px;
+  font-size: 0.9375rem;
+}
+.chapters li a:focus-visible {
+  outline-offset: -2px;
+}
+.chapters .keys {
+  color: var(--dim);
+  text-align: right;
+  flex: none;
+}
+.chapters .done .title {
+  color: var(--dim);
+}
+.chapters li a[aria-current] {
+  background: var(--bg-deep);
+}
+.chapters li a[aria-current] .title {
+  color: var(--accent);
+}
+.tick {
+  position: absolute;
+  left: 0.35rem;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  align-items: center;
+  color: var(--accent);
+}
+.tick svg {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+.keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+.steps {
+  padding-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 2rem;
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.closed .chapters {
+  display: none;
+}
+@media (min-width: 60rem) {
+  .lesson :is(.intro, .summary) {
+    margin: 0;
+  }
+}
+/* Below this there is no room for both the list and the code, so the list opens above the lesson. */
+@media (width < 80rem) {
+  .with-chapters:has(.toggle) {
+    gap: 1rem;
+  }
+  .side:has(.toggle) {
+    order: -1;
+  }
+  .toggle:not([aria-expanded]) + .chapters {
+    display: none;
+  }
+  .toggle + .chapters {
+    max-height: 60dvh;
+    overflow-y: auto;
+  }
+}
+@media (min-width: 80rem) {
+  .with-chapters {
+    grid-template-columns: 22rem 1fr;
+  }
+  .with-chapters.closed {
+    grid-template-columns: auto 1fr;
+    gap: 2rem;
+  }
+  .lesson {
+    grid-column: 2;
+  }
+  /* The list scrolls on its own. 8.5rem is the header and the page's padding. */
+  .side {
+    grid-area: 1 / 1;
+    position: sticky;
+    top: 1rem;
+    height: calc(100dvh - 8.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+  .side .chapters {
+    align-self: stretch;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .closed .toggle span {
+    display: none;
+  }
+}
+
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding-bottom: 2.5rem;
+}
+.about a,
+:is(.chapters, .intro) .note a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.3em;
+}

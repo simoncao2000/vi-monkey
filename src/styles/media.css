@@ -1,0 +1,118 @@
+/* Small screens, less motion and print. These come last, because they change the rules above. */
+
+/* Short laptop screens: keep the key slots and controls in view. */
+@media (max-height: 50rem) {
+  :root {
+    --row: 1.65rem;
+  }
+  .editor .cm-scroller {
+    font-size: 1.1875rem;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --row: 1.65rem;
+  }
+  .stats thead {
+    display: none;
+  }
+  .stats tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    padding: 0.5rem 0;
+  }
+  .stats tbody th {
+    flex: 0 0 100%;
+    padding: 0;
+  }
+  .stats td {
+    padding: 0;
+  }
+  .stats td::before {
+    content: attr(data-head) " ";
+    color: var(--dim);
+  }
+  .top {
+    padding: 1rem 0;
+  }
+  .top nav {
+    gap: 0;
+    margin: 0 -0.3rem;
+  }
+  .top nav a {
+    padding: 0.6rem 0.3rem;
+    font-size: 0.9375rem;
+  }
+  .editor .cm-scroller {
+    font-size: 0.875rem;
+  }
+  .editor .cm-lineNumbers .cm-gutterElement {
+    min-width: 1.75rem;
+    padding-right: 0.5rem;
+  }
+  .intro dl {
+    grid-template-columns: auto 1fr;
+  }
+  .intro .show {
+    grid-column: 2;
+    margin-top: -0.5rem;
+  }
+  .figures {
+    grid-auto-flow: row;
+    grid-template: none;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1.5rem;
+    align-items: baseline;
+  }
+  th,
+  td {
+    padding-left: 1rem;
+  }
+  .figures dd {
+    font-size: 1.75rem;
+    text-align: right;
+  }
+  .modes [role="group"] + [role="group"] {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .modes button,
+  .quiet {
+    transition: none;
+  }
+  .button:active,
+  .modes button:not(:disabled):active,
+  .quiet:active {
+    transform: none;
+  }
+}
+@media print {
+  :root {
+    /* A theme sits on the element itself, so only this wins. */
+    --text: #000 !important;
+    --dim: #444 !important;
+    --accent: #000 !important;
+    --bg: #fff !important;
+    --bg-deep: #fff !important;
+    color-scheme: light !important;
+    font-size: 62.5%;
+  }
+  .top,
+  .actions {
+    display: none;
+  }
+  .reference {
+    columns: 3;
+    column-gap: 1.5rem;
+  }
+  .reference dl {
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.1rem 0.75rem;
+  }
+  .reference dt {
+    font-weight: 600;
+  }
+}

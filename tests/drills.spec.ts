@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import drills from "../src/drills.json" with { type: "json" };
+import drills from "../src/data/drills.json" with { type: "json" };
 import { lessonById, lessons } from "../src/lessons/index.ts";
 import type { Drill } from "../src/lessons/types.ts";
 import { tokens } from "../src/keys.ts";
-import keymap from "../src/lazyvim.json" with { type: "json" };
-import { screenId, type Screens } from "../src/screens.ts";
-import screens from "../src/screens.json" with { type: "json" };
+import keymap from "../src/data/lazyvim.json" with { type: "json" };
+import { screenId, type Screens } from "../src/terminal/screens.ts";
+import screens from "../src/data/screens.json" with { type: "json" };
 import { play, press } from "../scripts/play.ts";
 
 const PARTS = 6;
@@ -19,13 +19,18 @@ test("every lesson has 20 drills", () => {
 });
 
 test("every LazyVim command has a drill", () => {
-  const drilled = new Set(all.flatMap((d) => (d.lessonId.startsWith("lazyvim-") && d.goal.kind === "command" ? [d.goal.name] : [])));
+  const drilled = new Set(
+    all.flatMap((d) => (d.lessonId.startsWith("lazyvim-") && d.goal.kind === "command" ? [d.goal.name] : [])),
+  );
   expect(Object.values(keymap.keys).filter((name) => !drilled.has(name))).toEqual([]);
 });
 
 test("every LazyVim and tmux command has a recording from before and after it", () => {
   const { keys } = screens as unknown as Screens;
-  const wanted = all.flatMap((d) => { const { course, panel } = lessonById.get(d.lessonId)!; return course && d.goal.kind === "command" ? [screenId(panel, d.keys)] : []; });
+  const wanted = all.flatMap((d) => {
+    const { course, panel } = lessonById.get(d.lessonId)!;
+    return course && d.goal.kind === "command" ? [screenId(panel, d.keys)] : [];
+  });
   expect(wanted.length).toBeGreaterThan(1000);
   expect(wanted.filter((id) => keys[id]?.length !== 2)).toEqual([]);
 });
@@ -43,7 +48,16 @@ test("shortest solutions include ones that type text", () => {
 test("no drill starts at its goal", async ({ page }) => {
   await page.goto("/tests/harness/index.html");
   await page.waitForFunction(() => "load" in window, null, { timeout: 5_000 });
-  const done = await page.evaluate((list) => list.filter((d) => { (window as any).load(d); return (window as any).result().ok; }).map((d) => d.id), all);
+  const done = await page.evaluate(
+    (list) =>
+      list
+        .filter((d) => {
+          (window as any).load(d);
+          return (window as any).result().ok;
+        })
+        .map((d) => d.id),
+    all,
+  );
   expect(done).toEqual([]);
 });
 
@@ -63,10 +77,14 @@ for (let part = 0; part < PARTS; part++) {
 test("every example reaches its goal without a keyboard", async ({ page }) => {
   await page.goto("/tests/harness/index.html");
   await page.waitForFunction(() => "load" in window, null, { timeout: 5_000 });
-  const examples: { lesson: string; row: string; ok: boolean }[] = await page.evaluate(() => (window as any).examples());
+  const examples: { lesson: string; row: string; ok: boolean }[] = await page.evaluate(() =>
+    (window as any).examples(),
+  );
   expect(examples.filter((e) => !e.ok)).toEqual([]);
   // Every row of a Vim lesson has one, apart from the mixed reviews and saving, which changes nothing on screen.
-  const without = lessons.flatMap((l) => l.table.filter(([row]) => !examples.some((e) => e.lesson === l.id && e.row === row)).map(() => l.id));
+  const without = lessons.flatMap((l) =>
+    l.table.filter(([row]) => !examples.some((e) => e.lesson === l.id && e.row === row)).map(() => l.id),
+  );
   expect(without.filter((id) => !/^lazyvim|review$/.test(id) && id !== "save-quit")).toEqual([]);
 });
 
@@ -75,7 +93,13 @@ test("a drill Vim would solve differently is reported", async ({ page }) => {
   await page.waitForFunction(() => "load" in window, null, { timeout: 5_000 });
   // Neovim keeps the closing brace on its own line here. The in-page engine does not.
   const drill: Drill = {
-    id: "planted", lessonId: "square-curly", prompt: "", doc: "if (x) {\n  go();\n}", cursor: 12, keys: "di{", par: 3,
+    id: "planted",
+    lessonId: "square-curly",
+    prompt: "",
+    doc: "if (x) {\n  go();\n}",
+    cursor: 12,
+    keys: "di{",
+    par: 3,
     goal: { kind: "text", doc: "if (x) {\n}" },
   };
   expect(await play(page, drill)).toContain("di{ ended at");
@@ -87,7 +111,14 @@ for (const first of ["yyp", "/zzz<CR>"]) {
     await page.clock.install();
     await page.goto("/tests/harness/index.html");
     await page.waitForFunction(() => "load" in window, null, { timeout: 5_000 });
-    const load = (keys: string) => page.evaluate((d) => (window as any).load(d), { doc: "one two three", cursor: 0, keys, par: 9, goal: { kind: "cursor", pos: 8 } });
+    const load = (keys: string) =>
+      page.evaluate((d) => (window as any).load(d), {
+        doc: "one two three",
+        cursor: 0,
+        keys,
+        par: 9,
+        goal: { kind: "cursor", pos: 8 },
+      });
     await load(first);
     await press(page, first);
     await load("/three<CR>");

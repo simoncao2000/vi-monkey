@@ -6,8 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/pages.ts",
-    "drills": "node scripts/drills.ts",
-    "screens": "node scripts/screens/record.ts",
+    "lint": "oxlint --type-aware && prettier --check .",
+    "format": "prettier --write .",
+    "drills": "node scripts/drills/drills.ts",
+    "screens": "node scripts/terminal/record.ts",
+    "themes": "node scripts/themes.ts",
     "test": "vitest run .test.ts",
     "test:browser": "playwright test"
   },
@@ -26,6 +29,9 @@
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "happy-dom": "^21.0.4",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

@@ -1,0 +1,86 @@
+// Drills on a command of LazyVim or tmux: every key goes to a list of commands, and none to the text.
+import keymap from "../data/lazyvim.json" with { type: "json" };
+import tmux from "../data/tmux.json" with { type: "json" };
+import { tokens } from "../keys.ts";
+import type { Panel } from "../lessons/types.ts";
+
+type Commands = Record<string, string>;
+export const LAZYVIM: Commands = keymap.keys;
+/** ctrl+a is the second prefix, as in Oh my tmux! */
+const TMUX: Commands = Object.fromEntries(
+  Object.entries<string>(tmux.tmux).flatMap(([keys, name]) => [
+    [keys, name],
+    [keys.replace(/^<C-b>/, "<C-a>"), name],
+  ]),
+);
+
+/** Everything that starts one of these keys without finishing it, such as "g" and " f". */
+export const startsOf = (all: string[]) =>
+  new Set(
+    all.flatMap((keys) => {
+      const parts = tokens(keys);
+      return parts.slice(1).map((_, i) => parts.slice(0, i + 1).join(""));
+    }),
+  );
+
+const tableOf = (commands: Commands) => ({ commands, starts: startsOf(Object.keys(commands)) });
+const TABLES = {
+  main: tableOf(LAZYVIM),
+  tree: tableOf(keymap.panels.tree),
+  picker: tableOf(keymap.panels.picker),
+  menu: tableOf(keymap.panels.menu),
+  tmux: tableOf(TMUX),
+  copy: tableOf(tmux.copy),
+} satisfies Record<"main" | Panel, unknown>;
+
+export type CommandEvents = {
+  onCommand: (name: string) => void;
+  /** Whether the key was right, and how many keys of the command are there now. */
+  onStep: (token: string, right: boolean, typed: number) => void;
+};
+
+/** Follows the keys of one command. A wrong key is only named, so the drill and a real program stay in step. */
+export function createCommandKeys(events: CommandEvents) {
+  let table = TABLES.main;
+  let goal = "";
+  /** Every way to type the command. */
+  let ways: string[] = [];
+  /** How much of one way is there. */
+  let way = "";
+  /** The start of any command, to say what a wrong one is for. */
+  let held = "";
+
+  /** The name of the command these keys end, if they do. */
+  const nameOf = (token: string) => {
+    const keys = held + token;
+    // tmux's prefix also works after half a shell command.
+    const again = table === TABLES.tmux && token.startsWith("<C-") && table.starts.has(token);
+    if (table.starts.has(keys)) held = keys;
+    else held = again && !table.commands[keys] ? token : "";
+    return held ? undefined : table.commands[keys];
+  };
+
+  return {
+    reset(list: "main" | Panel, name: string) {
+      table = TABLES[list];
+      goal = name;
+      ways = Object.keys(table.commands).filter((keys) => table.commands[keys] === name);
+      held = way = "";
+    },
+    /** Whether a longer command has begun, so even Tab belongs to it. */
+    holding: () => held !== "" || way !== "",
+    press(token: string) {
+      const named = nameOf(token);
+      const next = way + token;
+      const done = ways.includes(next);
+      // As in Vim, esc drops half a command. In a shell it does not.
+      const drops = !done && token === "<Esc>" && way !== "" && !way.startsWith("tmux");
+      const right = done || drops || startsOf(ways).has(next);
+      if (right) way = drops ? "" : next;
+      events.onStep(token, right, tokens(way).length);
+      const name = done ? goal : named;
+      if (name) events.onCommand(name);
+      return true;
+    },
+  };
+}

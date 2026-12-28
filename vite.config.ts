@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import { live } from "./scripts/live.ts";
+import { live } from "./scripts/terminal/live.ts";
 
 export default defineConfig({
   // Most browser tests are about the recorded screens.

@@ -1,12 +1,14 @@
 import { el, withKeys } from "../dom.ts";
 import { courses, lessonById } from "../lessons/index.ts";
-import { createPlayer } from "../player.ts";
-import { CLEAN_TO_PASS, DRILLS_PER_LESSON, finishLesson, shuffle, type Result } from "../progress.ts";
-import { drills, getData, setData } from "../store.ts";
+import { createPlayer } from "../practice/player.ts";
+import { CLEAN_TO_PASS, DRILLS_PER_LESSON, finishLesson, shuffle, type Result } from "../practice/progress.ts";
+import { drills, getData, setData } from "../practice/store.ts";
+import { drawTheme } from "../settings.ts";
 import { withChapters } from "./chapters.ts";
 import { keyTable } from "./examples.ts";
 import { solutions } from "./results.ts";
 
+/** A lesson's text, and its drills below it. */
 export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
   const found = lessonById.get(id)!;
   const { title, intro, source, relative, course: name = "vim", panel } = found;
@@ -15,59 +17,145 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
   const after = course[course.indexOf(found) + 1];
 
   const table = keyTable(found, signal);
-  const showIntro = () => {
-    const startButton = el("button", { type: "button", class: "button", "data-primary": true, onclick: showDrills }, "start the drills");
-    withChapters(root, name, found,
-      el("article", { class: "intro" },
-        el("h1", {}, title),
-        el("p", {}, ...withKeys(intro)),
-        table.root,
-        el("div", { class: "actions" }, startButton, el("a", { class: "text-link", href: source, target: "_blank", rel: "noopener" }, name === "vim" ? "read the Vim manual" : "read the docs")),
-        el("p", { class: "note" }, `${DRILLS_PER_LESSON} drills. ${CLEAN_TO_PASS} clean ones pass the lesson. Par is the number of keys in the lesson's own solution. Clean means at or under par on the first try, without showing the keys.${relative && !panel ? " Line numbers count from the cursor in this lesson." : ""}`),
-        el("div", { class: "steps" },
-          before ? el("a", { class: "text-link", href: `/lesson/${before.id}/` }, `back: ${before.title.toLowerCase()}`) : el("span"),
-          after ? el("a", { class: "text-link", href: `/lesson/${after.id}/` }, `next: ${after.title.toLowerCase()}`) : null),
+  const practice = el("section", { class: "practice", "aria-label": "Drills" });
+  const updateChapters = withChapters(
+    root,
+    name,
+    found,
+    el(
+      "article",
+      { class: "intro" },
+      el("h1", {}, title),
+      el("p", {}, ...withKeys(intro)),
+      table.root,
+      el(
+        "p",
+        { class: "note" },
+        `${DRILLS_PER_LESSON} drills. ${CLEAN_TO_PASS} clean ones pass the lesson. Par is the number of keys in the lesson's own solution. Clean means at or under par on the first try, without showing the keys.${relative && !panel ? " Line numbers count from the cursor in this lesson." : ""} `,
+        el(
+          "a",
+          { href: source, target: "_blank", rel: "noopener" },
+          name === "vim" ? "Read the Vim manual" : "Read the docs",
+        ),
       ),
-    );
-    startButton.focus();
+    ),
+    practice,
+    el(
+      "div",
+      { class: "steps" },
+      before
+        ? el("a", { class: "text-link", href: `/lesson/${before.id}/` }, `back: ${before.title.toLowerCase()}`)
+        : el("span"),
+      after
+        ? el("a", { class: "text-link", href: `/lesson/${after.id}/` }, `next: ${after.title.toLowerCase()}`)
+        : null,
+    ),
+  );
+
+  const show = (content: HTMLElement) => {
+    practice.replaceChildren(content);
+    return () => practice.scrollIntoView({ block: "start" });
   };
 
-  const showDrills = () => {
-    table.stop();
+  /** Ten new drills. The first one waits behind a button. */
+  const setUp = () => {
     const queue = shuffle(drills.filter((d) => d.lessonId === id)).slice(0, DRILLS_PER_LESSON);
     const results: Result[] = [];
+    const count = () =>
+      player.status.replaceChildren(el("strong", {}, `${results.length + 1}/${queue.length}`), ` ${title}`);
     const next = () => {
       const drill = queue[results.length];
       if (!drill) {
         player.stop();
         return showSummary(results);
       }
-      player.status.replaceChildren(el("strong", {}, `${results.length + 1}/${queue.length}`), ` ${title}`);
+      count();
       player.play(drill, queue[results.length + 1]);
     };
-    const player = createPlayer({ pause: 450, look: 2000, signal, onSolved: (r) => (results.push(r), next()) });
-    withChapters(root, name, found, player.root);
-    next();
+    const start = () => {
+      next();
+      toView();
+    };
+    const door = el(
+      "button",
+      { type: "button", class: "door", onclick: start },
+      el("span", { class: "button" }, "start the drills", el("kbd", {}, "enter")),
+    );
+    const player = createPlayer({
+      pause: 450,
+      look: 2000,
+      signal,
+      heading: "h2",
+      door,
+      onSolved: (r) => (results.push(r), next()),
+      onEnter() {
+        // An example uses the same Vim engine, so it has left its own registers and searches there.
+        if (table.stop()) player.reload();
+      },
+    });
+    const toView = show(player.root);
+    count();
+    player.preview(queue[0]!);
+    return { door, start };
   };
 
   const showSummary = (results: Result[]) => {
     const { data, passed } = finishLesson(getData(), id, results, new Date());
     setData(data);
+    updateChapters();
+    drawTheme();
     const clean = results.filter((r) => r.clean).length;
-    const again = el("button", { type: "button", class: passed ? "button second" : "button", "data-primary": !passed, onclick: showDrills }, passed ? "practise again" : "try again");
-    const onward = passed && (after
-      ? el("a", { class: "button", href: `/lesson/${after.id}/`, "data-primary": true }, `next: ${after.title.toLowerCase()}`)
-      : el("a", { class: "button", href: "/run/", "data-primary": true }, "start a run"));
-    withChapters(root, name, found,
-      el("section", { class: "summary" },
-        el("h1", {}, passed ? `${title}: passed` : `${title}: not yet`),
-        el("p", {}, `${clean} of ${results.length} clean. ${passed ? "This lesson comes back for review tomorrow." : `You need ${CLEAN_TO_PASS} to pass.`}`),
+    const again = el(
+      "button",
+      {
+        type: "button",
+        class: passed ? "button second" : "button",
+        "data-primary": !passed,
+        onclick: () => setUp().start(),
+      },
+      passed ? "practise again" : "try again",
+    );
+    const onward =
+      passed &&
+      (after
+        ? el(
+            "a",
+            { class: "button", href: `/lesson/${after.id}/`, "data-primary": true },
+            `next: ${after.title.toLowerCase()}`,
+          )
+        : el("a", { class: "button", href: "/run/", "data-primary": true }, "start a run"));
+    const toView = show(
+      el(
+        "div",
+        { class: "summary" },
+        el("h2", {}, passed ? `${title}: passed` : `${title}: not yet`),
+        el(
+          "p",
+          {},
+          `${clean} of ${results.length} clean. ${passed ? "This lesson comes back for review tomorrow." : `You need ${CLEAN_TO_PASS} to pass.`}`,
+        ),
         el("div", { class: "actions" }, onward, again),
         solutions(results),
       ),
     );
     (onward || again).focus();
+    toView();
   };
 
-  showIntro();
+  root.focus({ preventScroll: true });
+  // Not at once: the build writes this page to a file, and there it has no editor.
+  window.requestAnimationFrame(() => {
+    if (signal.aborted) return;
+    const { door, start } = setUp();
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        const reading = document.activeElement === document.body || document.activeElement === root;
+        if (e.key !== "Enter" || e.ctrlKey || e.metaKey || e.altKey || !reading || !door.isConnected) return;
+        e.preventDefault();
+        start();
+      },
+      { signal },
+    );
+  });
 }
