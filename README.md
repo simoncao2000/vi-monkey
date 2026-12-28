@@ -7,7 +7,7 @@
 **Learn Vim, LazyVim and tmux by pressing the keys.**<br>
 Short interactive lessons in your browser. Free, with no account.
 
-**[Try it: vimonkey.pages.dev](https://vimonkey.pages.dev)**
+**[Try it: vimonkey.app](https://vimonkey.app)**
 
 ![Lessons: 128](https://img.shields.io/badge/lessons-128-e7b43c?style=flat-square&labelColor=2b2d31)
 ![Drills: 2,560](https://img.shields.io/badge/drills-2%2C560-e7b43c?style=flat-square&labelColor=2b2d31)
