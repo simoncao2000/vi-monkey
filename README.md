@@ -7,13 +7,15 @@
 **Learn Vim, LazyVim and tmux by pressing the keys.**<br>
 Short interactive lessons in your browser. Free, with no account.
 
+**[Try it: vimonkey.pages.dev](https://vimonkey.pages.dev)**
+
 ![Lessons: 128](https://img.shields.io/badge/lessons-128-e7b43c?style=flat-square&labelColor=2b2d31)
 ![Drills: 2,560](https://img.shields.io/badge/drills-2%2C560-e7b43c?style=flat-square&labelColor=2b2d31)
 ![Themes: 92](https://img.shields.io/badge/themes-92-e7b43c?style=flat-square&labelColor=2b2d31)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-8fbbdc?style=flat-square&labelColor=2b2d31)
 ![Node.js 22.18 or newer](https://img.shields.io/badge/Node.js-22.18%2B-a9c795?style=flat-square&labelColor=2b2d31)
 
-[Features](#features) · [Themes](#themes) · [Quick start](#quick-start) · [Real LazyVim and tmux](#real-lazyvim-and-tmux) · [How it works](#how-it-works) · [Development](#development)
+[Features](#features) · [Themes](#themes) · [Quick start](#quick-start) · [LazyVim and tmux](#lazyvim-and-tmux) · [How it works](#how-it-works) · [Tech stack](#tech-stack) · [Development](#development)
 
 <br>
 
@@ -39,13 +41,14 @@ Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives yo
 - **Timed runs.** Solve as many drills as you can in 30 or 60 seconds.
 - **Spaced review.** A lesson you passed comes back after a day, then after longer and longer breaks.
 - **Cheat sheets.** Every key from the lessons, on three pages you can print.
-- **Private.** Your progress stays in your browser. There is no server and no tracking.
+- **An app, if you want.** Install it from your browser. After the first visit it also works without a network.
+- **Private.** Your progress stays in your browser. There is no account and there are no cookies.
 
 |                                         A lesson, with its drills below                                         |                                                 A timed run                                                  |
 | :-------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------: |
 | ![The lesson on changing words, with the list of chapters beside it and the first drill below](docs/lesson.png) | ![The results of a timed run: drills per minute, how many were clean, and the weakest lessons](docs/run.png) |
 |                                                **A tmux drill**                                                 |                                                 **Settings**                                                 |
-|                                        ![A tmux drill solved with ctrl+b                                        |                           , which splits the window into two panes](docs/tmux.png)                           | ![The settings page with a grid of themes, each in its own colours](docs/settings.png) |
+|                      ![A tmux drill that splits the window into two panes](docs/tmux.png)                       |            ![The settings page with a grid of themes, each in its own colours](docs/settings.png)            |
 
 ## Themes
 
@@ -60,8 +63,8 @@ You can mark favourites, follow your computer's light and dark mode, get another
 You need [Node.js](https://nodejs.org) 22.18 or newer, [pnpm](https://pnpm.io) and a physical keyboard.
 
 ```sh
-git clone https://github.com/simoncao2000/vimonkey.git
-cd vimonkey
+git clone https://github.com/simoncao2000/vi-monkey.git
+cd vi-monkey
 pnpm install
 pnpm dev
 ```
@@ -85,8 +88,6 @@ The tmux lessons use tmux's own keys and a few popular extra ones. To use the ex
 
 ## How it works
 
-Vi-monkey is written in TypeScript with [Vite](https://vite.dev) and [CodeMirror](https://codemirror.net), using [codemirror-vim](https://github.com/replit/codemirror-vim) for the Vim keys. There is no UI framework and no backend.
-
 The answers do not come from guesses:
 
 ```mermaid
@@ -99,6 +100,22 @@ flowchart LR
 ```
 
 LazyVim's and tmux's keys are read from the programs themselves.
+
+## Tech stack
+
+Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every page to a plain HTML file, a CDN serves the files, and JavaScript does the rest in your browser. There is no server and no UI framework.
+
+| Part          | Made with                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Language      | [TypeScript](https://www.typescriptlang.org) in strict mode, and plain CSS                                               |
+| Editor        | [CodeMirror 6](https://codemirror.net), with [codemirror-vim](https://github.com/replit/codemirror-vim) for the Vim keys |
+| Build         | [Vite](https://vite.dev), and [happy-dom](https://github.com/capricorn86/happy-dom) to write each page to HTML           |
+| Offline       | A service worker and a web app manifest, both written by hand                                                            |
+| Your progress | `localStorage` in your browser                                                                                           |
+| Drills        | [Neovim](https://neovim.io) works out the goals, and Chrome checks them                                                  |
+| Tests         | [Vitest](https://vitest.dev) and [Playwright](https://playwright.dev)                                                    |
+| Code style    | [oxlint](https://oxc.rs) and [Prettier](https://prettier.io)                                                             |
+| Hosting       | [Cloudflare Pages](https://pages.cloudflare.com)                                                                         |
 
 ## Development
 
@@ -128,6 +145,7 @@ LazyVim's and tmux's keys are read from the programs themselves.
 | `scripts/drills/`   | Makes the drills with Neovim and Chrome                                      |
 | `scripts/keymaps/`  | Reads the keys from LazyVim and tmux                                         |
 | `scripts/terminal/` | Runs LazyVim and tmux in a closed-off folder to record their screens         |
+| `scripts/sw.js`     | The service worker, for use without a network                                |
 | `scripts/themes.ts` | The list of themes, and what reads their colours                             |
 
 </details>
@@ -138,7 +156,7 @@ LazyVim's and tmux's keys are read from the programs themselves.
 - After you change a lesson, run `pnpm drills`. After you add a LazyVim or tmux command, also run `pnpm screens` with its keys. Recording needs a Mac with tmux, lazygit, git, uv, the FiraCode Nerd Font Mono, and LazyVim with the vtsls language server.
 - LazyVim and tmux always run in Vi-monkey's own colours, set in `scripts/terminal/files/`. `scripts/terminal/paint.ts` turns those into the colours of the theme on the page. Record the screens again after you change either.
 - To add a theme, add it to the list in `scripts/themes.ts` and run `pnpm themes`.
-- Page titles and descriptions are in `src/pages.ts`.
+- The titles of the lessons in search results are in `src/titles.ts`. The other titles and descriptions are in `src/pages.ts`.
 
 </details>
 
@@ -148,7 +166,7 @@ LazyVim's and tmux's keys are read from the programs themselves.
 SITE_URL=https://your-domain pnpm build
 ```
 
-Upload `dist/` to any static host, at the root of a domain. `SITE_URL` adds the sitemap, the canonical links and the picture for shared links.
+Upload `dist/` to any static host, at the root of a domain with https. `SITE_URL` adds the sitemap, the canonical links and the picture for shared links.
 
 ## Inspiration and credits
 

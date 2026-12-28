@@ -3,6 +3,7 @@ import { courses, lessons } from "./lessons/index.ts";
 import type { Lesson } from "./lessons/types.ts";
 import { progressOf } from "./practice/progress.ts";
 import { getData } from "./practice/store.ts";
+import { titles } from "./titles.ts";
 import { nextLesson } from "./views/chapters.ts";
 import { overview } from "./views/course.ts";
 import { keys, tmuxKeys, vimKeys } from "./views/keys.ts";
@@ -31,37 +32,46 @@ const course =
       ? lesson(root, signal, nextLesson(courses[name]))
       : overview(root, name);
 
-const lessonPage = (l: Lesson): [string, Page] => {
-  const subject = { vim: "Vim", lazyvim: "LazyVim", tmux: "tmux" }[l.course ?? "vim"];
-  const intro = l.intro.replaceAll("`", "").replaceAll("\n\n", " ");
-  const more = ` Learn it in free ${subject} drills.`;
-  return [
-    `/lesson/${l.id}/`,
-    {
-      title: `${subject}${l.keys === "mixed" ? "" : ` ${l.keys}`}: ${l.title}`,
-      // Search results cut off after about 160 characters.
-      description: intro.length + more.length > 160 ? intro : intro + more,
-      section: l.course ? `/${l.course}/` : "/",
-      show: (root, signal) => lesson(root, signal, l.id),
-    },
-  ];
+/** As many whole sentences as a search result shows, which is about 160 characters. */
+const summary = (text: string, more: string) => {
+  const sentences = text.replaceAll("\n\n", " ").split(/(?<=[.!?]) (?=[A-Z`])/);
+  let short = "";
+  for (const sentence of sentences) {
+    const next = `${short} ${sentence.replaceAll("`", "")}`.trim();
+    if (short && next.length > 160) break;
+    short = next;
+  }
+  return short.length + more.length < 160 ? `${short} ${more}` : short;
 };
+
+const lessonPage = (l: Lesson): [string, Page] => [
+  `/lesson/${l.id}/`,
+  {
+    title: titles[l.id]!,
+    description: summary(
+      l.intro,
+      `Learn it in free ${{ vim: "Vim", lazyvim: "LazyVim", tmux: "tmux" }[l.course ?? "vim"]} drills.`,
+    ),
+    section: l.course ? `/${l.course}/` : "/",
+    show: (root, signal) => lesson(root, signal, l.id),
+  },
+];
 
 /** Every page, by its address. The app shows them, and the build writes each one to a file. */
 export const pages = new Map<string, Page>([
   [
     "/",
     {
-      title: "Vim practice: free interactive lessons and drills",
+      title: "Learn Vim: free interactive tutorial and practice",
       section: "/",
       show: course("vim"),
-      description: `Learn Vim for free with ${courses.vim.length} interactive lessons. Practise motions, text objects, visual mode and macros in short drills that count your keystrokes.`,
+      description: `Learn Vim for free with ${courses.vim.length} interactive lessons. Practice motions, text objects, visual mode and macros in short drills that count your keystrokes.`,
     },
   ],
   [
     "/lazyvim/",
     {
-      title: "LazyVim keymaps: free interactive lessons",
+      title: "Learn LazyVim: free interactive keymap tutorial",
       section: "/lazyvim/",
       show: course("lazyvim"),
       description: `Learn LazyVim's default keymaps with ${courses.lazyvim.length} free lessons. Press the keys for files, search, buffers, windows, code and git, and see what each one opens.`,
@@ -70,7 +80,7 @@ export const pages = new Map<string, Page>([
   [
     "/tmux/",
     {
-      title: "tmux key bindings: free interactive lessons",
+      title: "Learn tmux: interactive key bindings tutorial",
       section: "/tmux/",
       show: course("tmux"),
       description: `Learn tmux key bindings with ${courses.tmux.length} free lessons. Split and move between panes, manage windows and sessions, and copy text without the mouse.`,
@@ -79,7 +89,7 @@ export const pages = new Map<string, Page>([
   [
     "/vim-keys/",
     {
-      title: "Vim cheat sheet: motions, operators, text objects",
+      title: "Vim cheat sheet: commands and motions to print",
       section: "/",
       show: vimKeys,
       description:

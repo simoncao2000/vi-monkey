@@ -92,10 +92,17 @@ const pair = (): [Theme, Theme] => {
 };
 export const shownTheme = () => pair()[system().matches ? 1 : 0];
 
+/** The logo for the browser's tab, in the theme's colours. Without the app, the tab shows public/logo.svg. */
+const icon = (theme: Theme) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" style="${cssOf(theme)};color:var(--accent)"><rect width="32" height="32" rx="7" fill="var(--bg)"/><g transform="translate(2.4 2.4) scale(.85)">${document.querySelector(".brand svg")?.innerHTML}</g></svg>`,
+  )}`;
+
 export function showTheme() {
   const theme = shownTheme();
   document.documentElement.style.cssText = cssOf(theme);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.colours[0]!);
+  document.querySelector('link[rel="icon"]')?.setAttribute("href", icon(theme));
   localStorage.setItem(PAINT, JSON.stringify(pair().map(cssOf)));
 }
 
