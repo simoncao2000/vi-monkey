@@ -1,7 +1,10 @@
+import { connect } from "node:tls";
 import { createTransport } from "nodemailer";
 
 /** Both are secrets of the Cloudflare project. The password is an app password, which can only be made for this. */
 type Env = { GMAIL_USER?: string; GMAIL_APP_PASSWORD?: string };
+
+const GMAIL = { host: "smtp.gmail.com", port: 465, servername: "smtp.gmail.com" };
 
 const answer = (status: number) => new Response(null, { status });
 
@@ -34,6 +37,8 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     await createTransport({
       service: "gmail",
       auth: { user, pass },
+      // Nodemailer looks up the address itself and connects to the bare IP, which fails on Cloudflare (ESOCKET).
+      getSocket: (_options, callback) => callback(null, { connection: connect(GMAIL), secured: true }),
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
       socketTimeout: 10_000,
