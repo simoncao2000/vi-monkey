@@ -25,14 +25,17 @@ test("every LazyVim command has a drill", () => {
   expect(Object.values(keymap.keys).filter((name) => !drilled.has(name))).toEqual([]);
 });
 
-test("every LazyVim and tmux command has a recording from before and after it", () => {
-  const { keys } = screens as unknown as Screens;
+test("every LazyVim and tmux command has a recording from before it and after each of its keys", () => {
+  const { starts, after } = screens as unknown as Screens;
   const wanted = all.flatMap((d) => {
     const { course, panel } = lessonById.get(d.lessonId)!;
-    return course && d.goal.kind === "command" ? [screenId(panel, d.keys)] : [];
+    return course && d.goal.kind === "command" ? [[screenId(panel, d.keys), tokens(d.keys)] as const] : [];
   });
   expect(wanted.length).toBeGreaterThan(1000);
-  expect(wanted.filter((id) => keys[id]?.length !== 2)).toEqual([]);
+  const missing = wanted.filter(
+    ([id, keys]) => !keys.every((_, i) => after[starts[id]!]?.[keys.slice(0, i + 1).join("")] !== undefined),
+  );
+  expect(missing).toEqual([]);
 });
 
 test("a shortest solution always beats the lesson's own", () => {

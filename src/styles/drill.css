@@ -9,7 +9,6 @@
   padding: 0.1rem 0.75rem;
   border-radius: 8px;
   background: var(--bg-deep);
-  font-size: 0.9375rem;
   transition: opacity 200ms var(--ease-out);
 }
 .modes [role="group"] {
@@ -26,9 +25,11 @@
 .modes button[aria-pressed="true"] {
   color: var(--accent);
 }
-.modes button:disabled {
-  color: var(--line);
-  cursor: not-allowed;
+.drill-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 .status {
   color: var(--dim);
@@ -207,7 +208,7 @@
 .shut .resume {
   display: none;
 }
-.shut :is(.typed, .message, .controls) {
+.shut :is(.reset, .typed, .message, .controls) {
   visibility: hidden;
 }
 .typed {
@@ -270,5 +271,4 @@
   justify-content: center;
   gap: 0 2.5rem;
   padding-top: 0.5rem;
-  font-size: 0.9375rem;
 }

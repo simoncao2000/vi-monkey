@@ -70,7 +70,7 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
         return showSummary(results);
       }
       count();
-      player.play(drill, queue[results.length + 1]);
+      player.play(drill);
     };
     const start = () => {
       next();

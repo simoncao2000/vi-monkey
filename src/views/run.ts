@@ -1,11 +1,9 @@
 import { el } from "../dom.ts";
-import { lessonById, lessons } from "../lessons/index.ts";
-import { lazyvim } from "../lessons/6-lazyvim.ts";
+import { courses, lessonById, lessons } from "../lessons/index.ts";
 import { power } from "../lessons/7-power.ts";
-import { lazyvimMore } from "../lessons/8-lazyvim-more.ts";
 import { tmux } from "../lessons/9-tmux.ts";
 import { createPlayer } from "../practice/player.ts";
-import { addResults, progressOf, shuffle, type Result } from "../practice/progress.ts";
+import { addResults, shuffle, type Result } from "../practice/progress.ts";
 import { drills, getData, setData } from "../practice/store.ts";
 import { drawTheme } from "../settings.ts";
 import { solutions } from "./results.ts";
@@ -18,39 +16,28 @@ const GROUPS: Record<string, string[]> = {
   objects: ["Brackets", "Quotes", "Words as objects", "Paragraphs", "All text objects"],
   visual: ["Visual mode"],
   power: power.map((l) => l.section),
-  lazyvim: lazyvim.map((l) => l.section),
-  "more lazyvim": lazyvimMore.map((l) => l.section),
+  lazyvim: courses.lazyvim.map((l) => l.section),
   tmux: tmux.map((l) => l.section),
 };
 const LENGTHS = [30, 60];
 const choice = { group: "basics", seconds: 30 };
 
 const pool = () => {
-  const passed = (id: string) => progressOf(getData(), id).passed;
-  const ids = new Set(
-    lessons
-      .filter((l) => (choice.group === "passed" ? passed(l.id) : GROUPS[choice.group]!.includes(l.section)))
-      .map((l) => l.id),
-  );
+  const ids = new Set(lessons.filter((l) => GROUPS[choice.group]!.includes(l.section)).map((l) => l.id));
   return drills.filter((d) => ids.has(d.lessonId));
 };
 
 export function run(root: HTMLElement, outer: AbortSignal) {
-  const anyPassed = lessons.some((l) => progressOf(getData(), l.id).passed);
-  if (choice.group === "passed" && !anyPassed) choice.group = "basics";
-
   // Every new run gets fresh listeners, and leaving the page ends the current one.
   let current = new AbortController();
   outer.addEventListener("abort", () => current.abort());
 
-  const option = (text: string, on: boolean, select: () => void, disabled = false) =>
+  const option = (text: string, on: boolean, select: () => void) =>
     el(
       "button",
       {
         type: "button",
         "aria-pressed": String(on),
-        disabled,
-        title: disabled ? "Pass a lesson first" : undefined,
         onclick: () => {
           select();
           arm();
@@ -65,9 +52,7 @@ export function run(root: HTMLElement, outer: AbortSignal) {
       el(
         "div",
         { role: "group", "aria-label": "Drills" },
-        ...[...Object.keys(GROUPS), "passed"].map((g) =>
-          option(g, choice.group === g, () => (choice.group = g), g === "passed" && !anyPassed),
-        ),
+        ...Object.keys(GROUPS).map((g) => option(g, choice.group === g, () => (choice.group = g))),
       ),
       el(
         "div",

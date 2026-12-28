@@ -24,7 +24,7 @@ test("every theme has a name of its own and all its colours", () => {
   }
 });
 
-test("Vimonkey's own theme is the one in the styles", () => {
+test("Vi-monkey's own theme is the one in the styles", () => {
   const styles = readFileSync("src/styles/base.css", "utf8");
   COLOURS.forEach((name, i) => expect(styles).toContain(`--${name}: ${themes[0]!.colours[i]};`));
 });

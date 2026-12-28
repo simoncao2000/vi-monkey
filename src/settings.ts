@@ -14,6 +14,8 @@ export type Settings = {
   light: string;
   dark: string;
   random: (typeof RANDOM)[number];
+  /** The theme that `random` picked last. Any other choice of theme ends it. */
+  drawn: string | null;
   /** Whether the chapters list is open beside a lesson. */
   chapters: boolean;
 };
@@ -30,6 +32,7 @@ const DEFAULTS: Settings = {
   light: "catppuccin latte",
   dark: themes[0]!.name,
   random: "off",
+  drawn: null,
   chapters: true,
 };
 
@@ -37,7 +40,9 @@ const byName = new Map(themes.map((theme) => [theme.name, theme]));
 
 function load(): Settings {
   try {
-    const saved = { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings>) };
+    // The site's own theme had the site's first name.
+    const text = (localStorage.getItem(KEY) ?? "{}").replaceAll('"vimonkey"', '"vi-monkey"');
+    const saved = { ...DEFAULTS, ...(JSON.parse(text) as Partial<Settings>) };
     const { colours, favourites } = saved;
     // These go into a style, so only real colours may pass.
     const usable = COLOURS.length === colours.length && colours.every((c) => /^#[0-9a-f]{6}$/.test(c));
@@ -47,6 +52,7 @@ function load(): Settings {
       colours: usable ? colours : [],
       // A theme can leave the list in a later version.
       favourites: favourites.filter((name) => byName.has(name)),
+      drawn: byName.has(saved.drawn ?? "") ? saved.drawn : null,
     };
   } catch {
     return DEFAULTS;
@@ -54,15 +60,12 @@ function load(): Settings {
 }
 
 let settings = load();
-/** A theme that `random` picked. It is not saved. */
-let drawn: string | null = null;
 export const getSettings = () => settings;
 export function setSettings(change: Partial<Settings>) {
-  settings = { ...settings, ...change };
+  const sameTheme = "chapters" in change || "favourites" in change;
+  settings = { ...settings, ...(!sameTheme && { drawn: null }), ...change };
   localStorage.setItem(KEY, JSON.stringify(settings));
-  if ("chapters" in change || "favourites" in change) return;
-  drawn = null;
-  showTheme();
+  if (!sameTheme) showTheme();
 }
 
 /** Whether the computer is set to dark. */
@@ -71,6 +74,7 @@ const named = (name: string) => byName.get(name) ?? themes[0]!;
 const own = (): Theme => ({ name: "custom", light: isLight(settings.colours[0]!), colours: settings.colours });
 /** The themes for a light and a dark computer. */
 const pair = (): [Theme, Theme] => {
+  const { drawn } = settings;
   if (settings.auto && !drawn) return [named(settings.light), named(settings.dark)];
   const one = drawn ? named(drawn) : settings.custom ? own() : named(settings.theme);
   return [one, one];
@@ -81,7 +85,7 @@ export function showTheme() {
   const theme = shownTheme();
   document.documentElement.style.cssText = cssOf(theme);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.colours[0]!);
-  if (!drawn) localStorage.setItem(PAINT, JSON.stringify(pair().map(cssOf)));
+  localStorage.setItem(PAINT, JSON.stringify(pair().map(cssOf)));
 }
 
 /** Shows the saved theme, and keeps up when the computer turns light or dark. */
@@ -101,6 +105,5 @@ export function drawTheme() {
       name !== now &&
       (kind === "on" || (kind === "favourite" ? favourites.includes(name) : light === (kind === "light"))),
   );
-  drawn = pool[Math.floor(Math.random() * pool.length)]?.name ?? drawn;
-  showTheme();
+  setSettings({ drawn: pool[Math.floor(Math.random() * pool.length)]?.name ?? settings.drawn });
 }

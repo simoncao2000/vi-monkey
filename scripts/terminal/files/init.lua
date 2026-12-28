@@ -53,6 +53,8 @@ require("lazy").setup({
     { "nvim-treesitter/nvim-treesitter", opts = none },
     { "mason-org/mason.nvim", opts = none },
     { "folke/noice.nvim", opts = { lsp = { progress = { enabled = false } }, health = { checker = false } } },
+    -- In 26 rows its one column hides most groups, such as "f". This is room for two, at the top, as it never covers the cursor.
+    { "folke/which-key.nvim", opts = { win = { width = { max = 76 }, height = { max = 21 }, row = 1 } } },
     { "neovim/nvim-lspconfig", opts = {
       servers = {
         lua_ls = { enabled = false },

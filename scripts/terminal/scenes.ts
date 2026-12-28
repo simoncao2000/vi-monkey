@@ -1,3 +1,5 @@
+import { panelOf } from "../../src/terminal/screens.ts";
+
 /**
  * What to do before a recording. Without an entry it starts in src/cart.ts, on `total` in the last function, with the
  * files orders.ts, cart.ts and tax.ts open. tmux starts in window 1 of the session "shop". Keys are written as in the lessons. Each step of `before` waits until the
@@ -169,8 +171,5 @@ export const scenes: Record<string, Scene> = {
   "menu <C-b>": { before: [...DOCS, "<C-f>"] },
 };
 
-/** Names of recordings inside a window start with it, as made by screenId. */
-const PANEL = /^(tree|picker|menu|tmux|copy) /;
 export const inTmux = (id: string) => /^(tmux|copy) /.test(id);
-export const keysOf = (id: string) => id.replace(PANEL, "");
-export const sceneOf = (id: string): Scene => scenes[id] ?? scenes[PANEL.exec(id)?.[1] ?? ""] ?? {};
+export const sceneOf = (id: string): Scene => scenes[id] ?? scenes[panelOf(id)] ?? {};

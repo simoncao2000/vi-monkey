@@ -60,14 +60,7 @@ const PLUGINS = [
   "which-key.nvim",
 ];
 
-/** The text of the plugins, to find the icons they use. */
-export const pluginText = () =>
-  execFileSync(
-    "find",
-    [...PLUGINS.map((name) => join(NVIM, "lazy", name)), "-name", "*.lua", "-exec", "cat", "{}", "+"],
-    { encoding: "utf8", maxBuffer: 1e8 },
-  );
-/** Only for LazyVim, so the tmux drills also work without it. */
+/** Only for LazyVim, so the tmux recordings also work without it. */
 export async function copyLazyVim(base: string) {
   const data = join(base, "data/nvim");
   await Promise.all([

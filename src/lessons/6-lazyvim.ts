@@ -211,7 +211,7 @@ export const lazyvim: Lesson[] = [
     "files",
     "Open files",
     "space space",
-    "In LazyVim, `space` is the leader key: it starts most commands. Press the keys one after another, not together. Here you only practise the keys, so no file window opens.",
+    "In LazyVim, `space` is the leader key: it starts most commands. Press the keys one after another, not together. After `space` a menu shows the keys that can follow.",
     [
       ["space space", "find a file by name"],
       ["space f r", "recent files"],

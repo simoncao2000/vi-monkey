@@ -8,7 +8,7 @@ const data = process.env.XDG_DATA_HOME ?? join(homedir(), ".local/share");
 const running = (pid: number) => spawnSync("pgrep", ["-f", `/tmp/vm-${pid}-`], { encoding: "utf8" }).stdout.trim();
 
 test.skipIf(!existsSync(join(data, "nvim/lazy/LazyVim")))(
-  "LazyVim and tmux stop with the dev server, also when it stops in the middle",
+  "LazyVim and tmux stop with the recorder, also when it stops in the middle",
   async () => {
     const code = `
       const { openStage } = await import("./scripts/terminal/stage.ts");

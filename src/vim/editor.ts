@@ -17,7 +17,7 @@ import { autoindent, colours, relativeNumbers } from "./code.ts";
 import { flashes, marks, setFlash, setMarks } from "./decorations.ts";
 import { CLIPBOARD, reportFileCommands } from "./engine.ts";
 import { marksFor, type Snapshot } from "./goals.ts";
-import { createCommandKeys } from "./commands.ts";
+import { createCommandKeys, type CommandEvents } from "./commands.ts";
 import { createLazyVim } from "./lazyvim.ts";
 
 /** Most lines visible in the editor. Neovim uses half of this for ctrl+d in scripts/drills/drills.ts. */
@@ -25,8 +25,8 @@ export const ROWS = 14;
 
 export type EditorEvents = {
   onKey: (token: string) => void;
-  /** In a drill on a command: whether that key was right, and how many keys of the command are there now. */
-  onStep?: (token: string, right: boolean, typed: number) => void;
+  /** In a drill on a command, as in `CommandEvents`. */
+  onStep?: CommandEvents["onStep"];
   onChange: () => void;
   onBlocked: (what: "arrow" | "mouse") => void;
   onFocus: (focused: boolean) => void;

@@ -1,8 +1,7 @@
 /* Every key */
 .reference {
-  columns: 19rem 3;
+  columns: 22rem 3;
   column-gap: 2.5rem;
-  font-size: 0.875rem;
 }
 .reference section {
   padding-bottom: 1.75rem;
@@ -13,7 +12,7 @@
 }
 .reference dl {
   display: grid;
-  grid-template-columns: 7.25rem 1fr;
+  grid-template-columns: 8.25rem 1fr;
   gap: 0.3rem 0.75rem;
 }
 .reference dt {

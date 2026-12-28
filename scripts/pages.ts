@@ -33,11 +33,11 @@ function facts(path: string) {
     description,
     url: address(path),
     isAccessibleForFree: true,
-    provider: { "@type": "Organization", name: "Vimonkey", url: address("/") },
+    provider: { "@type": "Organization", name: "Vi-monkey", url: address("/") },
   };
   if (path === "/")
     return [
-      { "@type": "WebSite", name: "Vimonkey", url: address("/") },
+      { "@type": "WebSite", name: "Vi-monkey", url: address("/") },
       { "@type": "ItemList", itemListElement: list(COURSES.map((p) => ({ url: address(p) }))) },
       course,
     ];
@@ -71,7 +71,7 @@ function write(file: string, path: string) {
       ? [el("meta", { name: "robots", content: "noindex" })]
       : [
           el("meta", { property: "og:type", content: "website" }),
-          el("meta", { property: "og:site_name", content: "Vimonkey" }),
+          el("meta", { property: "og:site_name", content: "Vi-monkey" }),
           el("meta", { property: "og:title", content: title }),
           el("meta", { property: "og:description", content: description }),
           el("meta", { name: "twitter:card", content: "summary_large_image" }),
@@ -82,7 +82,7 @@ function write(file: string, path: string) {
           el("link", { rel: "canonical", href: address(path) }),
           el("meta", { property: "og:url", content: address(path) }),
           el("meta", { property: "og:image", content: address("/share.png") }),
-          el("meta", { property: "og:image:alt", content: "Vimonkey: free Vim, LazyVim and tmux practice" }),
+          el("meta", { property: "og:image:alt", content: "Vi-monkey: free Vim, LazyVim and tmux practice" }),
         ]
       : []),
     ...(graph.length > 0

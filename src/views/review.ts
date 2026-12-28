@@ -49,7 +49,7 @@ export function review(root: HTMLElement, signal: AbortSignal) {
       return finish();
     }
     player.status.replaceChildren(el("strong", {}, `${results.length + 1}/${queue.length}`), " Review");
-    player.play(drill, queue[results.length + 1]);
+    player.play(drill);
   };
   const player = createPlayer({ pause: 450, look: 2000, signal, onSolved: (r) => (results.push(r), next()) });
 
