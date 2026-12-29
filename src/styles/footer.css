@@ -18,6 +18,11 @@
   align-items: center;
   min-height: 2.5rem;
 }
+.foot .icon {
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.4rem;
+}
 @media (hover: hover) and (pointer: fine) {
   .foot a:hover {
     color: var(--text);
