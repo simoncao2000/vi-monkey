@@ -198,6 +198,19 @@
     flex-direction: column;
     align-items: start;
   }
+  /* Between the list and the lesson, up to the line below the header and in its colour. */
+  .side::after {
+    content: "";
+    position: absolute;
+    inset: -1rem auto 0 25.5rem;
+    width: 1px;
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    transition: opacity 220ms var(--ease-out) 100ms;
+  }
+  .closed .side::after {
+    opacity: 0;
+    transition: opacity 130ms;
+  }
   /* It keeps its width, so the rows do not wrap when the column closes, and it fades before the lesson reaches it. */
   .side .chapters {
     width: 25.85rem;
