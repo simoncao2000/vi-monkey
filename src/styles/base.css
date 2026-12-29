@@ -31,7 +31,7 @@
   --accent-press: color-mix(in srgb, var(--accent) 80%, var(--text));
   --selection: color-mix(in srgb, var(--accent) 25%, var(--bg));
   --match: color-mix(in srgb, var(--text) 17%, var(--bg));
-  --row: 1.9rem;
+  --row: 1.65rem;
   /* The room beside the page. */
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

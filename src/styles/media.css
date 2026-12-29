@@ -1,14 +1,5 @@
 /* Small screens, less motion and print. These come last, because they change the rules above. */
 
-/* Short laptop screens: keep the key slots and controls in view. */
-@media (max-height: 50rem) {
-  :root {
-    --row: 1.65rem;
-  }
-  .editor .cm-scroller {
-    font-size: 1.1875rem;
-  }
-}
 /* The links on the right have no room for their words, and the courses stay in the centre. */
 @media (min-width: 48.01rem) and (max-width: 71rem) {
   .top nav:last-child a {
@@ -96,9 +87,6 @@
     min-width: 5.3rem;
     padding: 0 0.4rem;
     font-size: 0.875rem;
-  }
-  :root {
-    --row: 1.65rem;
   }
   .stats thead {
     display: none;
