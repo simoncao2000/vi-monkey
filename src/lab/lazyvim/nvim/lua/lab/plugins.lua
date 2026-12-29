@@ -81,9 +81,20 @@ todos.search = function(callback, opts)
   callback(todos.process(lines))
 end
 
--- A picker does its work in a coroutine, below an xpcall. LuaJIT can pause there, but this Lua cannot. So the errors are
--- caught one level higher.
+-- A picker does its work in small steps, inside a timer. There Neovim aborts as soon as a search with a pattern looks for
+-- ctrl+c, so the steps run after the timer.
 local async = require("snacks.picker.util.async")
+local steps, waiting = async.step, false
+async.step = function()
+  if waiting then return end
+  waiting = true
+  vim.schedule(function()
+    waiting = false
+    steps()
+  end)
+end
+-- The work is in a coroutine, below an xpcall. LuaJIT can pause there, but this Lua cannot. So the errors are caught one
+-- level higher.
 local Async = getmetatable(async.new(function() end))
 local step = Async.step
 setfenv(Async.init, setmetatable({ xpcall = function(run) return true, run() end }, { __index = _G }))

@@ -28,6 +28,7 @@ export function startNeovim() {
   /** Calls a function of Neovim's API and waits for the answer. */
   const call = (method: string, ...values: unknown[]) =>
     new Promise<unknown>((resolve, reject) => {
+      if (over !== undefined) return reject(new Error(over));
       answers.set(++calls, { resolve, reject });
       // 0 marks a question, 1 its answer, and 2 a message that wants no answer.
       send({ call: [0, calls, method, values] });

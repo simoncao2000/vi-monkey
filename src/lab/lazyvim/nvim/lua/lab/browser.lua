@@ -28,7 +28,7 @@ vim.fn.expand = function(text, ...)
 end
 
 -- Links and the file explorer's `o` would leave the lab.
-vim.ui.open = function() return nil, "the lab opens nothing outside" end
+vim.ui.open = function(path) vim.notify("This opens outside of Neovim: " .. vim.fs.basename(path)) end
 
 -- The clipboard. This one stays in the lab, so copies never reach yours.
 local clipboard = { {}, "v" }
@@ -184,23 +184,11 @@ for name, method in pairs({
   end
 end
 
--- Handles that run on every turn of the event loop. Plugins do long work in small steps with them. A search with a
--- pattern looks for ctrl+c now and then, and Neovim aborts when that happens inside a timer. So the steps run after it.
+-- Handles that run on every turn of the event loop. Plugins do long work in small steps with them.
 uv.new_check = function()
   local self = uv.new_timer()
   local start = self.start
-  function self:start(callback)
-    local waiting = false
-    local step = vim.schedule_wrap(function()
-      waiting = false
-      if self:is_active() then callback() end
-    end)
-    return start(self, 0, 1, function()
-      if waiting then return end
-      waiting = true
-      step()
-    end)
-  end
+  function self:start(callback) return start(self, 0, 1, callback) end
   return self
 end
 uv.new_prepare = uv.new_check

@@ -21,11 +21,12 @@ export function closeSpare() {
   spare = undefined;
 }
 
-/** Goes to where the exercise starts. Windows open in steps, so each step waits for the last one. */
+/** Goes to where the exercise starts. Windows open and lists fill in steps, so each step waits for the last one. */
 async function prepare(neovim: Neovim, id: string) {
   for (const step of [sceneOf(id).before ?? []].flat()) {
     for (const key of tokens(step)) neovim.press(key);
-    await neovim.still(100, 1500);
+    do await neovim.still(80, 1500);
+    while (await neovim.lua(`return require("lab.commands").searching()`));
   }
 }
 

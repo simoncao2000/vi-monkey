@@ -35,6 +35,9 @@ function M.watch(commands)
   end)
 end
 
+--- Whether a list still looks for its items.
+function M.searching() return require("snacks.picker.util.async")._executor:is_active() end
+
 -- Some plugins and all of LazyVim's keys come after the first screen.
 vim.api.nvim_create_autocmd("User", {
   pattern = "VeryLazy",
