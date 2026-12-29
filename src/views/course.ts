@@ -1,5 +1,7 @@
 import { el } from "../dom.ts";
 import { courses } from "../lessons/index.ts";
+import { progressOf } from "../practice/progress.ts";
+import { getData } from "../practice/store.ts";
 import { withChapters } from "./chapters.ts";
 
 const ABOUT: Record<keyof typeof courses, [title: string, covers: string]> = {
@@ -14,14 +16,18 @@ const ABOUT: Record<keyof typeof courses, [title: string, covers: string]> = {
   tmux: ["Learn tmux's key bindings", "tmux panes, windows, sessions and copy mode"],
 };
 
-/** What a course is about, for a reader who has not passed any of it yet. */
+/** The start page of a course: what it is about, and the first lesson not passed yet. */
 export function overview(root: HTMLElement, name: keyof typeof courses) {
   const [title, covers] = ABOUT[name];
-  const first = courses[name][0]!;
+  const course = courses[name];
+  const left = course.filter((l) => !progressOf(getData(), l.id).passed);
+  const passed = course.length - left.length;
+  // With every lesson passed, it starts from the first one again.
+  const next = left[0] ?? course[0]!;
   const start = el(
     "a",
-    { class: "button", href: `/lesson/${first.id}/`, "data-primary": true },
-    `start: ${first.title.toLowerCase()}`,
+    { class: "button", href: `/lesson/${next.id}/`, "data-primary": true },
+    `${passed > 0 && left.length > 0 ? "continue" : "start"}: ${next.title.toLowerCase()}`,
   );
   withChapters(
     root,
@@ -34,13 +40,15 @@ export function overview(root: HTMLElement, name: keyof typeof courses) {
       el(
         "p",
         {},
-        `${courses[name].length} short lessons on ${covers}. Read what a key does, watch an example, then press it yourself in drills that count your keystrokes.`,
+        `${course.length} short lessons on ${covers}. Read what a key does, watch an example, then press it yourself in drills that count your keystrokes.`,
       ),
       el("div", { class: "actions" }, start),
       el(
         "p",
         { class: "note" },
-        "Free, with no account. Your progress stays in this browser. Start anywhere: no lesson is locked.",
+        passed > 0
+          ? `You have passed ${passed} of ${course.length} lessons.`
+          : "Free, with no account. Your progress stays in this browser. Start anywhere: no lesson is locked.",
       ),
     ),
   );

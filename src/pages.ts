@@ -1,10 +1,7 @@
 import { el } from "./dom.ts";
 import { courses, lessons } from "./lessons/index.ts";
 import type { Lesson } from "./lessons/types.ts";
-import { progressOf } from "./practice/progress.ts";
-import { getData } from "./practice/store.ts";
 import { titles } from "./titles.ts";
-import { nextLesson } from "./views/chapters.ts";
 import { overview } from "./views/course.ts";
 import { feedback } from "./views/feedback.ts";
 import { keys, tmuxKeys, vimKeys } from "./views/keys.ts";
@@ -28,10 +25,8 @@ export type Page = {
 
 const course =
   (name: keyof typeof courses): Show =>
-  (root, signal) =>
-    courses[name].some((l) => progressOf(getData(), l.id).passed)
-      ? lesson(root, signal, nextLesson(courses[name]))
-      : overview(root, name);
+  (root) =>
+    overview(root, name);
 
 /** As many whole sentences as a search result shows, which is about 160 characters. */
 const summary = (text: string, more: string) => {

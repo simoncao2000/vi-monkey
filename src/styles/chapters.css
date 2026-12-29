@@ -156,6 +156,23 @@
     max-height: 60dvh;
     overflow-y: auto;
   }
+  /* On a start page the list is what the page is for, so there it stays open, below the text. */
+  .with-chapters.overview {
+    gap: 3rem;
+  }
+  .overview .side {
+    order: 0;
+  }
+  .overview .toggle {
+    display: none;
+  }
+  .overview .toggle + .chapters {
+    display: block;
+    max-height: none;
+    margin-top: 0;
+    overflow: visible;
+    animation: none;
+  }
 }
 @media (min-width: 80rem) {
   .with-chapters {

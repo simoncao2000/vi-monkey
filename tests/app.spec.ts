@@ -355,6 +355,20 @@ test("unreadable saved data does not break the app", async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem("vimmonkey.v1.backup"))).toBe("{broken");
 });
 
+test("each course has a start page, which goes on where you left", async ({ page }) => {
+  await seed(page, { modes: passed("2099-01-01"), "lazyvim-files": passed("2099-01-01") });
+  for (const [address, heading, next, count] of [
+    ["/", "Learn Vim by pressing the keys", "continue: left, down, up, right", "You have passed 1 of 69 lessons."],
+    ["/lazyvim/", "Learn LazyVim's keymaps", "continue: search the project", "You have passed 1 of 46 lessons."],
+    ["/tmux/", "Learn tmux's key bindings", "start: leave and come back", "Free, with no account."],
+  ] as const) {
+    await page.goto(address);
+    await expect(page.locator("h1")).toHaveText(heading);
+    await expect(page.locator("main")).toContainText(count);
+    await expect(page.getByRole("link", { name: next })).toBeFocused();
+  }
+});
+
 test("an unknown address explains itself", async ({ page }) => {
   await page.goto("/lesson/nope/");
   await expect(page.locator("h1")).toHaveText("There is no page here");
@@ -480,9 +494,7 @@ test("a marked selection also marks the blank line inside it", async ({ page }) 
   await expect(page.locator(".cm-line").nth(1).locator(".mark-empty")).toHaveCount(1);
 });
 
-test("a new course opens on what it is about, a started one at its next lesson, beside its own chapters and progress", async ({
-  page,
-}) => {
+test("each course has its own chapters and progress", async ({ page }) => {
   await seed(page, { "lazyvim-files": passed("2099-01-01") });
   await page.goto("/");
   const list = page.getByRole("navigation", { name: "Chapters" });
@@ -490,7 +502,7 @@ test("a new course opens on what it is about, a started one at its next lesson, 
   await expect(list.locator("li")).toHaveCount(69);
   await expect(list.locator("h2").nth(1)).toHaveText("2. Into insert mode");
   await page.getByRole("navigation", { name: "Courses" }).getByRole("link", { name: "lazyvim" }).click();
-  await expect(page.locator("h1")).toHaveText("Search the project");
+  await expect(page.locator("h1")).toHaveText("Learn LazyVim's keymaps");
   await expect(list.locator("li")).toHaveCount(46);
   await expect(list.getByRole("link", { name: /^passed / })).toHaveCount(1);
 });
@@ -721,10 +733,18 @@ test("the chapters list closes, and stays closed", async ({ page }) => {
   await expect(list).toBeHidden();
   await toggle.click();
   await expect(page.locator(".chapters [aria-current]")).toBeFocused();
-  // The start page is the list, so there it always shows.
+  // The start pages do the same, but in a small window the list is what they are for, so there it always shows.
   await toggle.click();
-  await page.goto("/");
-  await expect(list).toBeVisible();
+  for (const start of ["/", "/lazyvim/", "/tmux/"]) {
+    await page.setViewportSize({ width: 1700, height: 900 });
+    await page.goto(start);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(list).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.reload();
+    await expect(list).toBeVisible();
+    await expect(toggle).toBeHidden();
+  }
 });
 
 test("the chapters list finds a lesson by its key or its name, also during a drill", async ({ page }) => {

@@ -13,10 +13,6 @@ const tick = () => {
   return mark;
 };
 
-/** The first lesson not passed yet, or the first of all once every one is passed. */
-export const nextLesson = (course: Lesson[]) =>
-  (course.find((l) => !progressOf(getData(), l.id).passed) ?? course[0]!).id;
-
 /**
  * Lays the page out once and then slides the part from where it was on screen, so nothing is laid out again on every
  * frame. A second click during the slide starts from there.
@@ -121,8 +117,8 @@ function scrollToRow(list: HTMLElement) {
 }
 
 /**
- * Shows a lesson's content with the list of every chapter beside it. Beside a lesson the list can be closed. Where the
- * window has no room for both, it starts closed. Returns what brings the list up to date with the progress.
+ * Shows a lesson, or what a course is about, with the list of every chapter beside it. The list can be closed. Where the
+ * window has no room for both, it starts closed above a lesson, and is always open below what a course is about. Returns what brings the list up to date with the progress.
  */
 export function withChapters(
   root: HTMLElement,
@@ -133,7 +129,7 @@ export function withChapters(
   // As in chapters.css.
   const roomy = () => window.matchMedia("(min-width: 80rem)").matches;
   let list = chapterList(name, current);
-  let open = current === null || (roomy() && getSettings().chapters);
+  let open = roomy() ? getSettings().chapters : current === null;
   const toggle = el("button", {
     type: "button",
     class: "toggle button second small",
@@ -151,7 +147,12 @@ export function withChapters(
     '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3.5" width="16" height="13" rx="2"/><path d="M7.500 3.500v13"/></svg><span>chapters</span>';
   const lesson = el("div", { class: "lesson" }, ...content);
   // The lesson comes first, so Tab reaches it before a long list of links.
-  const frame = el("div", { class: "with-chapters" }, lesson, el("div", { class: "side" }, current && toggle, list));
+  const frame = el(
+    "div",
+    { class: current ? "with-chapters" : "with-chapters overview" },
+    lesson,
+    el("div", { class: "side" }, toggle, list),
+  );
   const draw = () => {
     frame.classList.toggle("closed", !open);
     toggle.setAttribute("aria-expanded", String(open));
