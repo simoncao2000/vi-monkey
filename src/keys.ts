@@ -45,5 +45,14 @@ export const tokenOf = (e: KeyboardEvent, inPanel: boolean) => {
   if (e.key === "Enter") return "<CR>";
   if (e.key === "Backspace") return "<BS>";
   if (e.key.length > 1) return `<${e.key}>`;
-  return e.ctrlKey ? `<C-${e.key.toLowerCase()}>` : e.key;
+  // Some keyboards type "|" or "@" with a key that also counts as ctrl and alt.
+  return e.ctrlKey && !e.getModifierState("AltGraph") ? `<C-${e.key.toLowerCase()}>` : e.key;
+};
+
+/** The key press for a lab, which also takes the keys that the exercises refuse, such as arrows. */
+export const labKeyOf = (e: KeyboardEvent) => {
+  if (e.ctrlKey && e.key === " ") return "<C-Space>";
+  if (e.key.length === 1 || e.key === "Escape") return tokenOf(e, true);
+  const name = { Enter: "CR", Backspace: "BS", Delete: "Del" }[e.key] ?? e.key.replace("Arrow", "");
+  return `<${e.ctrlKey ? "C-" : ""}${e.altKey ? "A-" : ""}${e.shiftKey ? "S-" : ""}${name}>`;
 };

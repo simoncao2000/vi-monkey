@@ -23,6 +23,14 @@ import { createLazyVim } from "./lazyvim.ts";
 /** Most lines visible in the editor. Neovim uses half of this for ctrl+d in scripts/drills/drills.ts. */
 export const ROWS = 14;
 
+/** Takes keys before the Vim engine does. */
+type FirstKeys = {
+  /** Returns whether the key was for it. */
+  press(token: string): boolean;
+  /** Whether a longer command has begun, so even Tab belongs to it. */
+  holding(): boolean;
+};
+
 export type EditorEvents = {
   onKey: (token: string) => void;
   /** In a drill on a command, as in `CommandEvents`. */
@@ -60,7 +68,7 @@ export function createEditor(parent: HTMLElement, events: EditorEvents) {
     onStep: (...step) => events.onStep?.(...step),
   });
   /** What gets a key before the Vim engine does. Nothing, in the Vim lessons. */
-  let first: Pick<typeof lazyvim, "press" | "holding"> | null = null;
+  let first: FirstKeys | null = null;
 
   parent.addEventListener(
     "keydown",
@@ -135,13 +143,15 @@ export function createEditor(parent: HTMLElement, events: EditorEvents) {
     load(
       drill: Pick<Drill, "doc" | "cursor" | "goal" | "keys" | "only" | "setup" | "top" | "spots">,
       lesson: Partial<Pick<Lesson, "relative" | "course" | "panel" | "keys">> = {},
+      /** A program that takes every key in place of this editor. */
+      program?: FirstKeys,
     ) {
       panel = lesson.panel;
       lazyvim.reset();
       first = lesson.course ? lazyvim : null;
       if (lesson.course && drill.goal.kind === "command") {
         commands.reset(panel ?? "main", drill.goal.name, drill.only && drill.keys);
-        first = commands;
+        first = program ?? commands;
       }
       command = null;
       goal = drill.goal;

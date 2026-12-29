@@ -30,6 +30,20 @@ const openLesson = async (page: Page, id: string) => {
   await page.keyboard.press("Enter");
   await expect(page.locator(".status")).toContainText(/^1\//);
 };
+/** Opens a lesson and waits until LazyVim itself runs the exercises, not the recordings. */
+const openLive = async (page: Page, id: string) => {
+  await page.goto(`/lesson/${id}/`);
+  await expect(page.locator(".door")).toBeVisible();
+  const runs = () =>
+    page.evaluate(async () => {
+      // The name is in a variable, because this is a file for the browser and not for the test.
+      const path = "/src/practice/live.ts";
+      return ((await import(path)) as typeof import("../src/practice/live.ts")).runsNow(" e");
+    });
+  await expect.poll(runs, { timeout: 15_000 }).toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".status")).toContainText(/^1\//);
+};
 const seed = (page: Page, lessons: object, runs: object[] = []) =>
   page.addInitScript((d) => {
     if (!localStorage.getItem("vimmonkey.v1")) localStorage.setItem("vimmonkey.v1", d);
@@ -537,7 +551,7 @@ test("each course has its own chapters and progress", async ({ page }) => {
   await expect(list.locator("h2").nth(1)).toHaveText("2. Into insert mode");
   await page.getByRole("navigation", { name: "Courses" }).getByRole("link", { name: "lazyvim" }).click();
   await expect(page.locator("h1")).toHaveText("Learn LazyVim's keymaps");
-  await expect(list.locator("li")).toHaveCount(46);
+  await expect(list.locator("li")).toHaveCount(47); // 46 lessons and the lab
   await expect(list.getByRole("link", { name: /^passed / })).toHaveCount(1);
 });
 
@@ -1009,32 +1023,43 @@ test("a LazyVim example shows the screen after each of its keys", async ({ page 
 });
 
 test("a LazyVim command says what a wrong key is for, then takes the right one", async ({ page }) => {
-  await openLesson(page, "lazyvim-files");
+  await openLive(page, "lazyvim-files");
   const { goal, keys } = await drillOn(page);
   await press(page, " l");
   await expect(page.locator(".message")).toHaveText("That key is for: Lazy");
   await expect(page.locator(".status")).toContainText(/^1\//);
   await press(page, keys);
-  // The first space still counts, so for space space one more is enough.
-  await expect(page.locator(".message")).toContainText(`Solved, ${keys === "  " ? 1 : 2} over par: `);
+  await expect(page.locator(".message")).toContainText("Solved, 2 over par: ");
   expect(goal.kind).toBe("command");
 });
 
-test("a wrong key shows its menu but does not move a LazyVim command on, and esc begins it again", async ({ page }) => {
-  await openLesson(page, "lazyvim-tabs");
+test("a wrong key in LazyVim shows its menu, and the next key begins again", async ({ page }) => {
+  await openLive(page, "lazyvim-tabs");
   const { keys, par } = await drillOn(page);
   const typed = page.locator(".slots .hit, .slots .over");
   const screen = page.locator(".screen");
   await press(page, " x");
   await expect(screen).toContainText("Quickfix List");
-  await expect(page.locator(".message")).toHaveText("Not that key. Go on from here, or press esc to begin again.");
-  await expect(typed).toHaveText(["space"]);
-  await press(page, "<Esc>");
+  await expect(page.locator(".message")).toHaveText("Not that key");
   await expect(typed).toHaveCount(0);
-  await expect(screen).not.toContainText("➜");
   await press(page, keys);
-  await expect(page.locator(".message")).toContainText("Solved, 3 over par: ");
+  await expect(page.locator(".message")).toContainText("Solved, 2 over par: ");
+  await expect(screen).not.toContainText("Quickfix List");
   expect(par).toBe(3);
+});
+
+test("exercises for LazyVim start at once with recorded screens, also if Neovim never comes", async ({ page }) => {
+  await page.route("**/*.gzip*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.abort();
+  });
+  await openLesson(page, "lazyvim-files");
+  for (let i = 1; i <= 4; i++) {
+    const { keys } = await drillOn(page);
+    await press(page, keys);
+    await expect(page.locator(".message")).toContainText("Clean");
+    if (i < 4) await expect(page.locator(".status")).toContainText(`${i + 1}/4`);
+  }
 });
 
 test("any key for the same LazyVim command counts", async ({ page }) => {
@@ -1060,7 +1085,7 @@ test("a drill that asks for one key does not take another key with the same comm
     if (prompt === "Open a pane on the right with tmux's own key") {
       await press(page, "<C-b>|");
       await expect(page.locator(".message")).toContainText("Not that key");
-      await press(page, "%");
+      await press(page, "<C-b>%");
       await expect(page.locator(".message")).toContainText("Solved");
     } else {
       // Without that wish, tmux's own key is as good as the other one.
@@ -1232,7 +1257,8 @@ test("a run ends with your keys next to the shortest ones, most wasted first", a
     prompts.push((await page.locator(".prompt").textContent())!);
     const keys = await shownKeys(page);
     await press(page, extra + keys.join(""));
-    await expect(page.locator(".message")).toContainText("Solved");
+    // It is there for a moment only, too short for `expect` to see it for sure.
+    await page.waitForFunction(() => document.querySelector(".message")!.textContent.includes("Solved"));
     await page.clock.runFor(200);
     await expect(page.locator(".message")).toHaveText("");
   }

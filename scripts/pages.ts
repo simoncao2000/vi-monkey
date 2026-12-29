@@ -64,6 +64,8 @@ function write(file: string, path: string) {
   // Whether the chapters list is open depends on the window, so until the app runs the styles decide.
   document.querySelector(".with-chapters")?.classList.remove("closed");
   document.querySelector(".toggle")?.removeAttribute("aria-expanded");
+  // Until the app runs, this button would do nothing.
+  document.querySelector(".door")?.remove();
   const graph = site && !personal ? facts(path) : [];
   const head = [
     el("title", {}, document.title),
@@ -118,7 +120,9 @@ for (const [path, page] of pages) {
 // Most hosts send this one, with the right status, for an address that does not exist.
 write("404.html", "/404/");
 
-const saved = ["/logo.svg", "/tmux.conf", ...readdirSync(join(dist, "assets")).map((file) => `/assets/${file}`)];
+// The big files of LazyVim wait until a page needs them.
+const assets = readdirSync(join(dist, "assets")).filter((file) => !file.endsWith(".gzip"));
+const saved = ["/logo.svg", "/tmux.conf", ...assets.map((file) => `/assets/${file}`)];
 const version = createHash("sha256").update(template);
 for (const file of saved) version.update(readFileSync(join(dist, file)));
 const values = { CACHE: version.digest("hex").slice(0, 12), FILES: saved, SHELL: template };
@@ -129,22 +133,25 @@ writeFileSync(
     .join("") + readFileSync(new URL("sw.js", import.meta.url), "utf8"),
 );
 
-// Vite lists the licences of what the scripts import, but not of the fonts that only the styles name.
+// Vite lists the licences of what the scripts import, but not of the fonts that only the styles name, nor of what the
+// worker of the LazyVim lab imports.
 const licences = join(dist, "licenses.txt");
 const root = new URL("../", import.meta.url);
-const { dependencies } = JSON.parse(readFileSync(new URL("package.json", root), "utf8")) as {
-  dependencies: Record<string, string>;
-};
-for (const name of Object.keys(dependencies).filter((each) => each.startsWith("@fontsource")))
-  if (!readFileSync(licences, "utf8").includes(`## ${name} `))
-    appendFileSync(
-      licences,
-      `\n## ${name} (OFL-1.1)\n\n${readFileSync(new URL(`node_modules/${name}/LICENSE`, root), "utf8")}`,
-    );
+const textOf = (path: string) => readFileSync(new URL(path, root), "utf8");
+const listedAlready = readFileSync(licences, "utf8");
+const { dependencies } = JSON.parse(textOf("package.json")) as { dependencies: Record<string, string> };
+for (const name of Object.keys(dependencies).filter((each) => !listedAlready.includes(`## ${each} `))) {
+  const folder = `node_modules/${name}/`;
+  const { license } = JSON.parse(textOf(`${folder}package.json`)) as { license: string };
+  const files = readdirSync(new URL(folder, root)).filter((file) => file.startsWith("LICENSE"));
+  const texts = files.map((file) => textOf(folder + file));
+  appendFileSync(licences, `\n## ${name} (${license})\n\n${texts.join("\n")}`);
+}
 appendFileSync(
   licences,
-  `\n## OpenDyslexic Mono (CC-BY-3.0, Bitstream-Vera)\n\n${readFileSync(new URL("src/styles/opendyslexic-mono.txt", root), "utf8")}`,
+  `\n## OpenDyslexic Mono (CC-BY-3.0, Bitstream-Vera)\n\n${textOf("src/styles/opendyslexic-mono.txt")}`,
 );
+appendFileSync(licences, textOf("src/lab/lazyvim/files/licenses.txt"));
 
 const listed = [...pages].filter(([, p]) => !p.personal).map(([path]) => path);
 writeFileSync(

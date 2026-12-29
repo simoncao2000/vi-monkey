@@ -42,7 +42,12 @@ export function overview(root: HTMLElement, name: keyof typeof courses) {
         {},
         `${course.length} short lessons on ${covers}. Read what a key does, watch an example, then practice with exercises.`,
       ),
-      el("div", { class: "actions" }, start),
+      el(
+        "div",
+        { class: "actions" },
+        start,
+        name !== "vim" && el("a", { class: "button second", href: `/${name}/lab/` }, "open the lab"),
+      ),
       el(
         "p",
         { class: "note" },

@@ -3,6 +3,7 @@ import keymap from "../data/lazyvim.json" with { type: "json" };
 import tmux from "../data/tmux.json" with { type: "json" };
 import { tokens } from "../keys.ts";
 import type { Panel } from "../lessons/types.ts";
+import { keysOf, panelOf, screenId } from "../terminal/screens.ts";
 
 type Commands = Record<string, string>;
 export const LAZYVIM: Commands = keymap.keys;
@@ -32,6 +33,43 @@ const TABLES = {
   tmux: tableOf(TMUX),
   copy: tableOf(tmux.copy),
 } satisfies Record<"main" | Panel, unknown>;
+
+/** Every way to type a command, or only the one that the drill asks for. */
+const waysTo = (commands: Commands, name: string, only?: string) =>
+  Object.keys(commands).filter(
+    (keys) => commands[keys] === name && (!only || keys.replace(/^<C-a>/, "<C-b>") === only),
+  );
+/** The name of the command with this id, such as "tree a". */
+export const commandNamed = (id: string) => TABLES[panelOf(id)].commands[keysOf(id)];
+
+/** Follows the keys of one command while the program itself runs them. */
+export function createWay(list: "main" | Panel, name: string, only?: string) {
+  const table = TABLES[list];
+  const ways = waysTo(table.commands, name, only);
+  const starts = startsOf(ways);
+  /** The start of a command, the right one or another. */
+  let held: string[] = [];
+  /** Whether the last keys did something else, or nothing. */
+  let astray = false;
+  return {
+    ids: ways.map((keys) => screenId(list, keys)),
+    /** Whether the next key belongs to a command that has begun, even if it is Tab. */
+    holding: () => held.length > 0,
+    /** Takes a key. You see what a wrong one does, and `again` says that the exercise has to start again before this one. */
+    press(token: string) {
+      const longer = [...held, token].join("");
+      const wrong = held.length > 0 && !starts.has(held.join(""));
+      const again = astray || (wrong && !table.starts.has(longer) && !(longer in table.commands));
+      const keys = again ? [token] : [...held, token];
+      const typed = keys.join("");
+      const done = ways.includes(typed);
+      const begun = table.starts.has(typed);
+      held = begun ? keys : [];
+      astray = !done && !begun;
+      return { right: done || starts.has(typed) ? [...keys] : [], again };
+    },
+  };
+}
 
 export type CommandEvents = {
   onCommand: (name: string) => void;
@@ -63,9 +101,7 @@ export function createCommandKeys(events: CommandEvents) {
     reset(list: "main" | Panel, name: string, only?: string) {
       table = TABLES[list];
       goal = name;
-      ways = Object.keys(table.commands).filter(
-        (keys) => table.commands[keys] === name && (!only || keys.replace(/^<C-a>/, "<C-b>") === only),
-      );
+      ways = waysTo(table.commands, name, only);
       held = way = "";
     },
     /** Whether a longer command has begun, so even Tab belongs to it. */
