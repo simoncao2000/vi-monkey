@@ -31,8 +31,12 @@ export type Task<Goal> = {
   goal: Goal;
 };
 
+/** Does the slow part of a start ahead of time. The signal says that no start follows. */
+export type WarmUp = (signal: AbortSignal) => void;
+
 export type Lab<Goal> = {
   tasks: Task<Goal>[];
+  warmUp?: WarmUp;
   /** Resolves when the program can take keys. */
   start(events: Events): Promise<Program & { meets(goal: Goal): boolean | Promise<boolean> }>;
 };

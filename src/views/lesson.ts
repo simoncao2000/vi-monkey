@@ -90,7 +90,7 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
     );
     const player = createPlayer({
       pause: 450,
-      look: 2000,
+      look: 1000,
       signal,
       heading: "h2",
       door,

@@ -3,9 +3,10 @@
 import { Fd, wasi, WASI } from "@bjorn3/browser_wasi_shim";
 import { decodeMultiStream, encode } from "@msgpack/msgpack";
 import { Disk, unpack } from "./disk.ts";
+import type { NeovimProgram } from "./program.ts";
 import { Sleeper, type Exports } from "./sleep.ts";
 
-export type FromPage = { start: Record<string, string> } | { call: unknown[] };
+export type FromPage = { program: NeovimProgram; settings: Record<string, string> } | { call: unknown[] };
 export type FromNeovim = { message: unknown[] } | { ended: string };
 
 const HOME = "/home";
@@ -87,22 +88,11 @@ function stubs(): WebAssembly.ModuleImports {
   };
 }
 
-/** The files are packed by hand, because not every host packs them on the way. */
-async function open(url: URL, type: string) {
-  const answer = await fetch(url);
-  if (!answer.ok) throw new Error(`${url.pathname}: ${answer.status}`);
-  return new Response(answer.body!.pipeThrough(new DecompressionStream("gzip")), { headers: { "content-type": type } });
-}
-
 const input = new Input();
 
-async function start(ours: Record<string, string>) {
-  const [module, archive] = await Promise.all([
-    WebAssembly.compileStreaming(open(new URL("./files/neovim.wasm.gzip", import.meta.url), "application/wasm")),
-    open(new URL("./files/disk.tar.gzip", import.meta.url), "application/x-tar").then((answer) => answer.arrayBuffer()),
-  ]);
+async function start({ module, archive }: NeovimProgram, settings: Record<string, string>) {
   const files = unpack(new Uint8Array(archive));
-  for (const [path, text] of Object.entries(ours)) files.set(path, new TextEncoder().encode(text));
+  for (const [path, text] of Object.entries(settings)) files.set(path, new TextEncoder().encode(text));
   const disk = new Disk(files);
   disk.folder(["tmp"]);
   disk.folder(["home", ".local", "state", "nvim"]);
@@ -132,7 +122,7 @@ async function start(ours: Record<string, string>) {
 
 addEventListener("message", ({ data }: MessageEvent<FromPage>) => {
   if ("call" in data) return input.add(encode(data.call));
-  void start(data.start)
+  void start(data.program, data.settings)
     .then(() => "Neovim was closed.")
     .catch((error: unknown) => `Neovim stopped: ${error instanceof Error ? error.message : String(error)}`)
     .then((ended) => postMessage({ ended }));

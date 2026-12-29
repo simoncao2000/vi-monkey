@@ -351,6 +351,7 @@ export function createPlayer(options: Options) {
       box.inert = true;
       stage.append(options.door!);
       start(first, false);
+      live.warmUp(recordingId(first));
     },
     /** The same drill from its start, and not as another try. */
     reload: () => start(drill),

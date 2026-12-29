@@ -51,7 +51,7 @@ export function review(root: HTMLElement, signal: AbortSignal) {
     player.status.replaceChildren(el("strong", {}, `${results.length + 1}/${queue.length}`), " Review");
     player.play(drill);
   };
-  const player = createPlayer({ pause: 450, look: 2000, signal, onSolved: (r) => (results.push(r), next()) });
+  const player = createPlayer({ pause: 450, look: 1000, signal, onSolved: (r) => (results.push(r), next()) });
 
   const finish = () => {
     setData(finishReview(getData(), results, new Date()));

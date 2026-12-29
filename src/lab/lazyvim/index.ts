@@ -13,11 +13,24 @@ const keysOfAll = {
 };
 type Window = keyof typeof keysOfAll;
 
-/** A Neovim that waits for the next exercise, so that one starts at once. */
+/** A Neovim that waits for the next exercise or lab, so that one starts at once. */
 let spare: Neovim | undefined;
 function closeSpare() {
   spare?.stop();
   spare = undefined;
+}
+/** Starts the spare one. It closes when the signal says that nothing follows. */
+export function warmUp(signal: AbortSignal) {
+  if (spare || signal.aborted) return;
+  const neovim = (spare = startNeovim());
+  signal.addEventListener("abort", closeSpare);
+  // One that failed is no use. The next start tries again and tells the reader.
+  neovim.ready.catch(() => spare === neovim && closeSpare());
+}
+function takeNeovim() {
+  const neovim = spare ?? startNeovim();
+  spare = undefined;
+  return neovim;
 }
 
 /** Goes to where the exercise starts. Windows open and lists fill in steps, so each step waits for the last one. */
@@ -30,28 +43,23 @@ async function prepare(neovim: Neovim, id: string) {
 }
 
 export const startExercise: StartExercise = async (id, events, signal) => {
-  const neovim = spare ?? startNeovim();
-  spare = undefined;
-  signal.addEventListener("abort", closeSpare);
+  const neovim = takeNeovim();
   await neovim.ready;
   await neovim.still(30, 500);
   await prepare(neovim, id);
   neovim.heard.ran = (window, keys) => events.ran?.(screenId(window as Window, keys));
   await neovim.lua(`require("lab.commands").watch(...)`, keysOfAll);
   neovim.show(events);
-  if (!signal.aborted && !spare) {
-    spare = startNeovim();
-    // If it fails, the next exercise finds out.
-    spare.ready.catch(() => {});
-  }
+  warmUp(signal);
   return neovim;
 };
 
 /** The real LazyVim. A goal is a Lua expression, and can use the functions in nvim/lua/lab/goals.lua. */
 export const lab: Lab<string> = {
   tasks,
+  warmUp,
   async start(events) {
-    const neovim = startNeovim();
+    const neovim = takeNeovim();
     await neovim.ready;
     neovim.show(events);
     return {

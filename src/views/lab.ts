@@ -2,6 +2,7 @@ import { el, withKeys } from "../dom.ts";
 import { isModifier, labKeyOf } from "../keys.ts";
 import type { Lab } from "../lab/lab.ts";
 import { createDimmer } from "../practice/dim.ts";
+import { mayWarmUp } from "../practice/live.ts";
 import { getData, setData } from "../practice/store.ts";
 import { createScreen, screenAfter, type Picture } from "../terminal/recording.ts";
 import { withChapters } from "./chapters.ts";
@@ -191,6 +192,12 @@ export function lab(root: HTMLElement, signal: AbortSignal, id: keyof typeof LAB
     },
     { capture: true, signal },
   );
+  // If it fails, the start tells the reader.
+  if (mayWarmUp())
+    load().then(
+      ({ warmUp }) => warmUp?.(signal),
+      () => {},
+    );
   signal.addEventListener("abort", () => {
     turn++;
     program?.stop();

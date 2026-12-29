@@ -1,12 +1,13 @@
 import { COLUMNS, ROWS } from "../../terminal/screens.ts";
 import type { Events } from "../lab.ts";
 import { Grid, type Redraw } from "./grid.ts";
+import { loadProgram } from "./program.ts";
 import type { FromNeovim, FromPage } from "./worker.ts";
 
-/** Our settings for Neovim, by their path in its folder. */
-const settings = import.meta.glob<string>("./nvim/**/*.lua", { query: "?raw", import: "default", eager: true });
-const files = Object.fromEntries(
-  Object.entries(settings).map(([path, text]) => [path.replace("./nvim/", "home/.config/nvim/"), text]),
+/** Our settings for Neovim, by their path in this folder. */
+const ours = import.meta.glob<string>("./nvim/**/*.lua", { query: "?raw", import: "default", eager: true });
+const settings = Object.fromEntries(
+  Object.entries(ours).map(([path, text]) => [path.replace("./nvim/", "home/.config/nvim/"), text]),
 );
 
 const nap = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -59,7 +60,11 @@ export function startNeovim() {
   });
   worker.addEventListener("error", (event) => end(`Neovim stopped: ${event.message}`));
 
-  send({ start: files });
+  loadProgram().then(
+    (program) => send({ program, settings }),
+    (error: unknown) =>
+      end(`Neovim could not be downloaded: ${error instanceof Error ? error.message : String(error)}`),
+  );
   const loaded = new Promise<void>((resolve) => (heard.ready = () => resolve()));
   return {
     /** Resolves when LazyVim has loaded all of its keys. */

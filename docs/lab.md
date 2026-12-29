@@ -42,16 +42,17 @@ A task must also work right after a start, because the reader can start over at 
 
 [nvim-wasm](https://github.com/MuNeNiCK/nvim-wasm) is Neovim, built for the browser. It runs in a worker and talks to the page in the messages of [Neovim's API](https://neovim.io/doc/user/api.html).
 
-| File        | What it does                                                             |
-| ----------- | ------------------------------------------------------------------------ |
-| `index.ts`  | Starts a lab or an exercise. A second Neovim waits for the next exercise |
-| `neovim.ts` | The page's side: starts the worker, sends keys, asks questions           |
-| `worker.ts` | Neovim's side: unpacks the files and runs it                             |
-| `sleep.ts`  | Lets Neovim wait for a key, although code in a browser must never wait   |
-| `disk.ts`   | The files, kept in memory                                                |
-| `grid.ts`   | Turns Neovim's drawing messages into pictures                            |
-| `nvim/`     | Our settings for Neovim, in Lua                                          |
-| `files/`    | Neovim, the plugins, their icons and their licences. `pnpm lab` makes it |
+| File         | What it does                                                                  |
+| ------------ | ----------------------------------------------------------------------------- |
+| `index.ts`   | Starts a lab or an exercise. One more Neovim waits, so the next start is fast |
+| `neovim.ts`  | The page's side: starts the worker, sends keys, asks questions                |
+| `program.ts` | Downloads Neovim and its files once for the page                              |
+| `worker.ts`  | Neovim's side: unpacks the files and runs it                                  |
+| `sleep.ts`   | Lets Neovim wait for a key, although code in a browser must never wait        |
+| `disk.ts`    | The files, kept in memory                                                     |
+| `grid.ts`    | Turns Neovim's drawing messages into pictures                                 |
+| `nvim/`      | Our settings for Neovim, in Lua                                               |
+| `files/`     | Neovim, the plugins, their icons and their licences. `pnpm lab` makes it      |
 
 In `nvim/`:
 

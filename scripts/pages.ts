@@ -118,7 +118,7 @@ for (const [path, page] of pages) {
 // Most hosts send this one, with the right status, for an address that does not exist.
 write("404.html", "/404/");
 
-// The big files of the LazyVim lab wait until someone opens it.
+// The big files of LazyVim wait until a page needs them.
 const assets = readdirSync(join(dist, "assets")).filter((file) => !file.endsWith(".gzip"));
 const saved = ["/logo.svg", "/tmux.conf", ...assets.map((file) => `/assets/${file}`)];
 const version = createHash("sha256").update(template);
