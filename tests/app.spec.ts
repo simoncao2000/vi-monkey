@@ -159,6 +159,20 @@ test("the monkey winks, then the logo types its name once and only blinks", asyn
   expect(await logoMoves(page)).toEqual(blinks);
 });
 
+test("the monkey looks at the pointer when it is near", async ({ page }) => {
+  await page.goto("/");
+  const eyes = page.locator(".brand .eye").first();
+  const { x, y, width, height } = (await page.locator(".brand svg").boundingBox())!;
+  const [middle, level] = [x + width / 2, y + height / 2];
+  await page.mouse.move(middle + 100, level);
+  await expect(eyes).toHaveCSS("translate", "2px");
+  await page.mouse.move(middle, level + 100);
+  // The turned head is a little off its middle, so the eyes are too.
+  await expect(eyes).toHaveCSS("translate", /^-?0(\.0\d)?px 1\.6px$/);
+  await page.mouse.move(middle + 500, level + 300);
+  await expect(eyes).toHaveCSS("translate", "0px");
+});
+
 test("the logo stands still for those who asked for less motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

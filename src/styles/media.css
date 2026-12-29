@@ -171,6 +171,10 @@
   .brand::after {
     animation: none;
   }
+  .brand :is(svg, .face, .eye) {
+    transform: none;
+    translate: none;
+  }
   .button:active,
   .modes button:active,
   .quiet:active {

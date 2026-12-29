@@ -1,5 +1,6 @@
 import "@fontsource-variable/roboto-mono";
 import "./styles/index.css";
+import { followPointer } from "./logo.ts";
 import { pages, show } from "./pages.ts";
 import { startThemes } from "./settings.ts";
 
@@ -55,6 +56,7 @@ document.addEventListener("click", (e) => {
 });
 addEventListener("popstate", open);
 startThemes();
+followPointer();
 open();
 // Keeps the site for when there is no network, and lets the browser install it. Only a build has this file.
 if (import.meta.env.PROD) addEventListener("load", () => void navigator.serviceWorker?.register("/sw.js"));
