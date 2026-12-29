@@ -197,6 +197,23 @@ kbd {
     wink 900ms ease-in-out 350ms,
     var(--blink);
 }
+/* logo.ts sets --x and --y, from -1 to 1. The eyes move more than the face, and so the head seems to turn. */
+.brand svg {
+  --x: 0;
+  --y: 0;
+  transform: perspective(5rem) rotateX(calc(var(--y) * -16deg)) rotateY(calc(var(--x) * 16deg));
+}
+.brand .face {
+  translate: calc(var(--x) * 1.1px) calc(var(--y) * 0.9px);
+}
+.brand .eye {
+  translate: calc(var(--x) * 2px) calc(var(--y) * 1.6px);
+}
+.brand :is(svg, .face, .eye) {
+  transition:
+    transform 180ms var(--ease-out),
+    translate 180ms var(--ease-out);
+}
 .brand span {
   animation: type var(--type);
 }
