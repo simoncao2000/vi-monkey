@@ -1229,7 +1229,8 @@ test("a run ends with your keys next to the shortest ones, most wasted first", a
     prompts.push((await page.locator(".prompt").textContent())!);
     const keys = await shownKeys(page);
     await press(page, extra + keys.join(""));
-    await expect(page.locator(".message")).toContainText("Solved");
+    // It is there for a moment only, too short for `expect` to see it for sure.
+    await page.waitForFunction(() => document.querySelector(".message")!.textContent.includes("Solved"));
     await page.clock.runFor(200);
     await expect(page.locator(".message")).toHaveText("");
   }

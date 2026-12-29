@@ -48,19 +48,25 @@ export function createWay(list: "main" | Panel, name: string, only?: string) {
   const ways = waysTo(table.commands, name, only);
   const starts = startsOf(ways);
   /** The start of a command, the right one or another. */
-  let held: readonly string[] = [];
+  let held: string[] = [];
+  /** Whether the last keys did something else, or nothing. */
+  let astray = false;
   return {
     ids: ways.map((keys) => screenId(list, keys)),
     /** Whether the next key belongs to a command that has begun, even if it is Tab. */
     holding: () => held.length > 0,
-    /** Takes a key. `astray` says that the last keys did something else, or nothing. */
+    /** Takes a key. You see what a wrong one does, and `again` says that the exercise has to start again before this one. */
     press(token: string) {
-      const keys = [...held, token];
+      const longer = [...held, token].join("");
+      const wrong = held.length > 0 && !starts.has(held.join(""));
+      const again = astray || (wrong && !table.starts.has(longer) && !(longer in table.commands));
+      const keys = again ? [token] : [...held, token];
       const typed = keys.join("");
       const done = ways.includes(typed);
       const begun = table.starts.has(typed);
-      held = begun ? [...keys] : [];
-      return { right: done || starts.has(typed) ? keys : [], astray: !done && !begun };
+      held = begun ? keys : [];
+      astray = !done && !begun;
+      return { right: done || starts.has(typed) ? [...keys] : [], again };
     },
   };
 }

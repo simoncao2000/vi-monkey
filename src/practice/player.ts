@@ -115,8 +115,6 @@ export function createPlayer(options: Options) {
   let moveOn: (() => void) | null = null;
   /** The way through the exercise, when a program runs it. */
   let way: ReturnType<typeof createWay> | undefined;
-  /** The last key was wrong and has taken the program elsewhere. */
-  let astray = false;
   const live = createLive(
     {
       draw(picture) {
@@ -254,7 +252,6 @@ export function createPlayer(options: Options) {
     const id = recordingId(drill);
     const { panel = "main" } = lessonById.get(drill.lessonId)!;
     way = undefined;
-    astray = false;
     if (enter && id && live.runs(id) && drill.goal.kind === "command")
       way = createWay(panel, drill.goal.name, drill.only && drill.keys);
     // A program that runs already shows its next screen at once.
@@ -268,9 +265,9 @@ export function createPlayer(options: Options) {
   }
   function pressLive(token: string) {
     if (phase !== "typing") return true;
-    // You see what a wrong key does. The next one begins again.
-    if (astray) live.start(recordingId(drill)!);
-    ({ right: kept, astray } = way!.press(token));
+    const { right, again } = way!.press(token);
+    if (again) live.start(recordingId(drill)!);
+    kept = right;
     if (!kept.length) message.textContent = "Not that key";
     // Most of the time a program waits already. The first one has to be downloaded.
     window.setTimeout(() => {
