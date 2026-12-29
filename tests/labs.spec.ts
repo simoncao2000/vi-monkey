@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { press } from "../scripts/play.ts";
+import { tokens } from "../src/keys.ts";
 import { tasks } from "../src/lab/lazyvim/tasks.ts";
 
 const stage = (page: Page) => page.locator(".stage");
@@ -99,10 +100,17 @@ test("doing what the hints say finishes every task in LazyVim", async ({ page })
   expect(steps).toHaveLength(tasks.length);
   /** LazyVim goes on for a moment after a change on the screen. Nobody presses the next key sooner than this. */
   const react = () => page.waitForTimeout(200);
+  /** With no time at all between them, LazyVim sometimes takes `gcc` for `gc` and `c`. Nobody types that fast. */
+  const type = async (keys: string) => {
+    for (const key of tokens(keys)) {
+      await press(page, key);
+      await page.waitForTimeout(50);
+    }
+  };
   for (const [i, parts] of steps.entries()) {
     await test.step(tasks[i]!.prompt, async () => {
       for (const part of parts)
-        if (typeof part === "string") await press(page, part);
+        if (typeof part === "string") await type(part);
         else {
           await expect(stage(page)).toContainText(part.see);
           await react();
