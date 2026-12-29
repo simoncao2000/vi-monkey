@@ -17,8 +17,18 @@ addEventListener("activate", (event) => {
 // Some hosts answer with "Vary: Origin". The browser asks for scripts and fonts with an origin, and addAll did not.
 const saved = (request) => caches.match(request, { ignoreVary: true });
 
+/** Saves the assets that FILES leaves out once they are used. */
+async function fetchAndSave(request) {
+  const response = await fetch(request);
+  if (response.ok) {
+    const cache = await caches.open(NAME + CACHE);
+    // Without room for it, the page still gets the asset.
+    cache.put(request, response.clone()).catch(() => {});
+  }
+  return response;
+}
 /** A build gives a changed asset another name, so a saved one is never out of date. */
-const asset = async (request) => (await saved(request)) ?? fetch(request);
+const asset = async (request) => (await saved(request)) ?? fetchAndSave(request);
 
 /**
  * The newest page, or without a network the empty one, which the app then fills.

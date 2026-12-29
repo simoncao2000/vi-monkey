@@ -4,7 +4,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSyn
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
-import { answers, changes, commits, ignored, manuals, serverLog, settings, stash } from "./project.ts";
+import { answers, changes, commits, ignored, manuals, serverLog, settings, stash } from "../../src/lab/project.ts";
 
 const FILES = "scripts/terminal/files";
 const run = promisify(execFile);
@@ -112,6 +112,7 @@ export function prepare(base: string) {
   mkdirSync(join(base, "config/lazygit"), { recursive: true });
   write(join(base, "config/nvim"), settings);
   copyFileSync(`${FILES}/init.lua`, join(base, "config/nvim/lua/config/lazy.lua"));
+  copyFileSync("src/lab/lazyvim/nvim/lua/config/look.lua", join(base, "config/nvim/lua/config/look.lua"));
   write(join(base, "home/projects"), { "blog/package.json": "{}\n", "game/package.json": "{}\n" });
   copyFileSync("scripts/drills/clipboard.lua", join(base, "config/clipboard.lua"));
   copyFileSync(`${FILES}/lazygit.yml`, join(base, "config/lazygit/config.yml"));

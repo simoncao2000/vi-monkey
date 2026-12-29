@@ -5,6 +5,7 @@ import { titles } from "./titles.ts";
 import { overview } from "./views/course.ts";
 import { feedback } from "./views/feedback.ts";
 import { keys, tmuxKeys, vimKeys } from "./views/keys.ts";
+import { lab } from "./views/lab.ts";
 import { lesson } from "./views/lesson.ts";
 import { review } from "./views/review.ts";
 import { run } from "./views/run.ts";
@@ -80,6 +81,26 @@ export const pages = new Map<string, Page>([
       section: "/tmux/",
       show: course("tmux"),
       description: `Learn tmux key bindings with ${courses.tmux.length} free lessons. Split and move between panes, manage windows and sessions, and copy text without the mouse.`,
+    },
+  ],
+  [
+    "/lazyvim/lab/",
+    {
+      title: "Try LazyVim online: the real one, in your browser",
+      section: "/lazyvim/",
+      show: (root, signal) => lab(root, signal, "lazyvim"),
+      description:
+        "Try LazyVim online without installing it. The real LazyVim runs in your browser, with small tasks for the file tree, search, windows and more.",
+    },
+  ],
+  [
+    "/tmux/lab/",
+    {
+      title: "Try tmux online: a playground in your browser",
+      section: "/tmux/",
+      show: (root, signal) => lab(root, signal, "tmux"),
+      description:
+        "Try tmux online without installing it. Split panes, open windows, copy text and leave a session in your browser, one small task at a time.",
     },
   ],
   [

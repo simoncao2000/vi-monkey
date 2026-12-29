@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { themed } from "../scripts/terminal/paint.ts";
+import { themed } from "../src/terminal/themed.ts";
 import { contrast, mix } from "../src/colour.ts";
 import { COLOURS, themes } from "../src/themes.ts";
 

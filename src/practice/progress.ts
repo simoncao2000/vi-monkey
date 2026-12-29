@@ -17,7 +17,12 @@ export type LessonProgress = {
   due: string | null;
 };
 export type Run = { at: string; seconds: number; group: string; solved: number; clean: number };
-export type Data = { lessons: Record<string, LessonProgress>; runs: Run[] };
+export type Data = {
+  lessons: Record<string, LessonProgress>;
+  runs: Run[];
+  /** How many tasks of each lab are done. Older saves do not have it. */
+  labs?: Record<string, number>;
+};
 /** `typed` is every key pressed on the drill, in order. `ms` counts from when the drill appears. */
 export type Result = { drill: Drill; typed: string[]; ms: number; clean: boolean };
 

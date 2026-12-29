@@ -33,10 +33,13 @@ const finds = (typed: string, { keys, title, section }: Lesson) =>
   ` ${keys}`.includes(` ${typed}`) ||
   (typed.length > 1 && `${title} ${section}`.toLowerCase().includes(typed.toLowerCase()));
 
+/** What is next to the list. */
+type Current = Lesson | "lab" | null;
+
 /** Where the reader left the list, so it does not jump when another lesson opens. */
 let scrolled = 0;
 
-function chapterList(name: keyof typeof courses, current: Lesson | null) {
+function chapterList(name: keyof typeof courses, current: Current) {
   const lessons = courses[name];
   const data = getData();
   const due = dueLessons(data, new Date()).filter((id) => lessons.some((l) => l.id === id)).length;
@@ -65,6 +68,15 @@ function chapterList(name: keyof typeof courses, current: Lesson | null) {
     };
     return { chapter, filter };
   });
+  if (name !== "vim") {
+    const link = el(
+      "a",
+      { href: `/${name}/lab/`, "aria-current": current === "lab" && "page" },
+      el("span", { class: "title" }, `Try ${name === "tmux" ? "tmux" : "LazyVim"} yourself`),
+    );
+    const lab = el("section", {}, el("h2", {}, "Lab"), el("ul", {}, el("li", {}, link)));
+    chapters.unshift({ chapter: lab, filter: (typed) => (lab.hidden = !"lab".startsWith(typed.toLowerCase())) });
+  }
   const none = el("p", { class: "note", role: "status" });
   const search = el("input", {
     type: "search",
@@ -120,12 +132,7 @@ function scrollToRow(list: HTMLElement) {
  * Shows a lesson, or what a course is about, with the list of every chapter beside it. The list can be closed. Where the
  * window has no room for both, it starts closed above a lesson, and is always open below what a course is about. Returns what brings the list up to date with the progress.
  */
-export function withChapters(
-  root: HTMLElement,
-  name: keyof typeof courses,
-  current: Lesson | null,
-  ...content: Node[]
-) {
+export function withChapters(root: HTMLElement, name: keyof typeof courses, current: Current, ...content: Node[]) {
   // As in chapters.css.
   const roomy = () => window.matchMedia("(min-width: 80rem)").matches;
   let list = chapterList(name, current);

@@ -2,11 +2,8 @@
 // Each command gets a new LazyVim in its own copy of a sample project, inside tmux. Your own setup is only read.
 // It also makes src/terminal/icons.woff2, the characters in those screens that the page's font lacks.
 // Run it with keys to record only those again: node scripts/terminal/record.ts " e" "tree a"
-import { execFile } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, hostname, userInfo } from "node:os";
-import { join } from "node:path";
-import { promisify } from "node:util";
 import { lessonById } from "../../src/lessons/index.ts";
 import type { Drill } from "../../src/lessons/types.ts";
 import { tokens } from "../../src/keys.ts";
@@ -14,11 +11,10 @@ import keymap from "../../src/data/lazyvim.json" with { type: "json" };
 import { startsOf } from "../../src/vim/commands.ts";
 import { keysOf, MENU, MENUS_FROM, panelOf, screenId, type Cursor, type Screens } from "../../src/terminal/screens.ts";
 import { scenes } from "./scenes.ts";
+import { saveIcons } from "./icons.ts";
 import { cursorOf, paint, type Shot } from "./paint.ts";
 import { openStage } from "./stage.ts";
 
-const run = promisify(execFile);
-const ICON_FONT = join(homedir(), "Library/Fonts/FiraCodeNerdFontMono-Regular.ttf");
 const AT_ONCE = 6;
 
 // ---- What to record
@@ -184,19 +180,7 @@ try {
   for (const secret of [userInfo().username, homedir(), hostname().split(".")[0]!])
     if (json.includes(secret)) throw new Error(`A recording shows "${secret}"`);
   writeFileSync(file, `${json}\n`);
-  // The page's own font has no icons or box lines, so the characters of this one that the screens use come along.
-  const special = [...new Set(out.rows.flat().join(""))].filter((c) => c > "~").join("");
-  await run("uvx", [
-    "--from",
-    "fonttools[woff]",
-    "pyftsubset",
-    ICON_FONT,
-    `--text=${special}`,
-    "--flavor=woff2",
-    "--layout-features=",
-    "--name-IDs=*",
-    "--output-file=src/terminal/icons.woff2",
-  ]);
+  saveIcons(out.rows.flat().join(""), "src/terminal/icons.woff2");
   console.log(
     `Recorded ${Object.keys(commands).length} commands in ${Math.round((Date.now() - began) / 1000)}s: ${out.screens.length} screens, ${out.rows.length} rows, ${Math.round(json.length / 1024)} KB`,
   );

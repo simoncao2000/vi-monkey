@@ -62,10 +62,10 @@ export function screenAfter(id: string, typed: string): Picture | undefined {
   return menu === undefined ? undefined : withMenu(pictures[start]!, pictures[menu]!);
 }
 
-/** Draws recorded screens of LazyVim and tmux. */
-export function createScreen() {
+/** Draws the screens of LazyVim and tmux, recorded ones or a lab's. */
+export function createScreen(name = "Recorded terminal") {
   const cursor = el("i");
-  const root = el("pre", { class: "screen", role: "img", "aria-label": "Recorded terminal" }, cursor);
+  const root = el("pre", { class: "screen", role: "img", "aria-label": name }, cursor);
   const lines: HTMLElement[] = [];
   const shown: string[][] = [];
   return {

@@ -35,6 +35,7 @@ Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives yo
 
 - **Read, watch, press.** Each lesson explains a few keys, plays an example of each, and has up to 10 exercises right below.
 - **Real screens.** The LazyVim and tmux exercises show what the real programs do after every key, such as the menu that `space` opens. A wrong key shows what it opens too.
+- **Labs.** Try [the real LazyVim](https://vimonkey.app/lazyvim/lab/) in your browser, with nothing to install, and [a tmux to play with](https://vimonkey.app/tmux/lab/). Each has small tasks to do.
 - **Any correct route counts.** Vim exercises check the result, not the exact keys. Every exercise has a par, like a hole in golf.
 - **The shortest solution, afterwards.** You see your own keys next to the shortest ones known.
 - **Your own keymap.** In the settings, leave Insert mode with `jk`, `jj` or `kj`, use `H` and `L` for the ends of the line, `Y` for `y$` or `;` for `:`. They work in the Vim exercises.
@@ -85,7 +86,11 @@ Open the address it prints.
 
 ## LazyVim and tmux
 
-You need neither of them to practise. Their screens are recordings of the real programs, one for every key of every exercise, so they also work on the published site.
+You need neither of them to practise. In the exercises, their screens are recordings of the real programs, one for every key.
+
+The labs are live. LazyVim runs on [Neovim built for the browser](https://github.com/MuNeNiCK/nvim-wasm), without git, language servers and the terminal. The tmux lab is a copy of tmux written for this site. [How the labs work](docs/lab.md) explains both, and how to add a task.
+
+![The LazyVim lab: a task above a live LazyVim, with the menu of the space key open](docs/lab.png)
 
 The tmux lessons use tmux's own keys and a few popular extra ones. To use the extra ones outside Vi-monkey, copy [`public/tmux.conf`](public/tmux.conf) to `~/.tmux.conf`.
 
@@ -133,6 +138,7 @@ Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every pag
 | `pnpm build`        | Checks types and writes a static site to `dist/`, with a file for every page                                                         |
 | `pnpm drills`       | Makes the exercises and key lists again. Needs Neovim, LazyVim, tmux and Chrome                                                      |
 | `pnpm screens`      | Records the LazyVim and tmux screens again, in about 6 minutes. Name keys to record only those, such as `pnpm screens " e" "tree a"` |
+| `pnpm lab`          | Packs Neovim and the plugins of your LazyVim for the lab. Needs LazyVim and uv                                                       |
 | `pnpm themes`       | Downloads the themes and reads their colours again. Needs Neovim                                                                     |
 
 <details>
@@ -143,13 +149,15 @@ Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every pag
 | `src/lessons/`      | The lessons, and how each makes its exercises                                   |
 | `src/vim/`          | The editor in the page: Vim, LazyVim's own keys, and when an exercise is solved |
 | `src/practice/`     | The exercise on the page, your progress and the review plan                     |
-| `src/terminal/`     | Shows the recorded LazyVim and tmux screens in the page                         |
+| `src/lab/`          | The live LazyVim and tmux. See [how the labs work](docs/lab.md)                 |
+| `src/terminal/`     | Draws the screens of LazyVim and tmux in the page                               |
 | `src/views/`        | One file for each kind of page                                                  |
 | `src/data/`         | Exercises, key lists, recorded screens and themes. Scripts write the JSON files |
 | `functions/`        | Sends the feedback form by email, on Cloudflare Pages                           |
 | `scripts/drills/`   | Makes the exercises with Neovim and Chrome                                      |
 | `scripts/keymaps/`  | Reads the keys from LazyVim and tmux                                            |
 | `scripts/terminal/` | Runs LazyVim and tmux in a closed-off folder to record their screens            |
+| `scripts/lab/`      | Packs Neovim and LazyVim for the lab                                            |
 | `scripts/sw.js`     | The service worker, for use without a network                                   |
 | `scripts/themes.ts` | The list of themes, and what reads their colours                                |
 
@@ -159,7 +167,7 @@ Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every pag
 <summary><b>Change a lesson, a screen or a theme</b></summary>
 
 - After you change a lesson, run `pnpm drills`. After you add a LazyVim or tmux command, also run `pnpm screens` with its keys. Recording needs a Mac with tmux, lazygit, git, uv, the FiraCode Nerd Font Mono, and LazyVim with the vtsls language server.
-- LazyVim and tmux always run in Vi-monkey's own colours, set in `scripts/terminal/files/`. `scripts/terminal/paint.ts` turns those into the colours of the theme on the page. Record the screens again after you change either.
+- LazyVim and tmux always run in Vi-monkey's own colours, set in `scripts/terminal/files/` and `src/lab/lazyvim/nvim/lua/config/look.lua`. `src/terminal/themed.ts` turns those into the colours of the theme on the page. Record the screens again after you change either.
 - To add a theme, add it to the list in `scripts/themes.ts` and run `pnpm themes`.
 - The titles of the lessons in search results are in `src/titles.ts`. The other titles and descriptions are in `src/pages.ts`.
 
@@ -181,6 +189,7 @@ The feedback form needs Cloudflare Pages, which runs `functions/`, and a Gmail a
 - **[Monkeytype](https://monkeytype.com)** is where the calm look, the timed runs and the theme settings come from.
 - The theme colours belong to their authors. Each project is named in [`scripts/themes.ts`](scripts/themes.ts), and on its button in the settings.
 - The extra tmux keys follow [Oh my tmux!](https://github.com/gpakosz/.tmux) and [tmux-pain-control](https://github.com/tmux-plugins/tmux-pain-control).
+- The LazyVim lab runs [Neovim](https://neovim.io), [nvim-wasm](https://github.com/MuNeNiCK/nvim-wasm), [LazyVim](https://www.lazyvim.org) and its plugins. Their licences are in [`src/lab/lazyvim/files/licenses.txt`](src/lab/lazyvim/files/licenses.txt).
 - The icons on the LazyVim screens are a small part of [FiraCode Nerd Font Mono](https://github.com/ryanoasis/nerd-fonts), under the SIL Open Font License 1.1.
 
 Vi-monkey is not connected to any of these projects. Its lessons, exercises and code are its own.
