@@ -352,14 +352,14 @@ test("leaving during a run stops its clock", async ({ page }) => {
 test("review serves due lessons, then schedules them later", async ({ page }) => {
   await seed(page, { "change-words": passed("2020-01-01"), "whole-lines": passed("2099-01-01") });
   await page.goto("/");
-  await page.getByRole("link", { name: "1 due for review" }).click();
+  await page.getByRole("link", { name: "review", exact: true }).click();
   for (let i = 1; i <= 4; i++) {
     await expect(page.locator(".status")).toContainText(`${i}/4`);
     await press(page, await answer(page));
   }
   await expect(page.locator("h1")).toHaveText("4 of 4 clean");
-  await page.goto("/");
-  await expect(page.getByText("due for review")).toHaveCount(0);
+  await page.goto("/review/");
+  await expect(page.locator("h1")).toHaveText("Nothing to review today");
 });
 
 test("unreadable saved data does not break the app", async ({ page }) => {
@@ -808,6 +808,17 @@ test("only the open lesson's chapter stands out, until the list is used", async 
   await expect(other).toHaveCSS("opacity", "0.45");
   await page.locator(".chapters input").focus();
   await expect(other).toHaveCSS("opacity", "1");
+});
+
+test("the link to every key stays at the bottom of the chapters", async ({ page }) => {
+  await page.goto("/lesson/words/");
+  const link = page.locator(".chapters").getByRole("link", { name: "See every key on one page" });
+  await expect(link).toBeInViewport();
+  await page.locator(".chapters").evaluate((list) => list.scrollTo(0, list.scrollHeight));
+  await expect(link).toBeInViewport();
+  // The last lesson ends above it.
+  const last = (await page.locator(".chapters li").last().boundingBox())!;
+  expect(last.y + last.height).toBeLessThan((await link.boundingBox())!.y);
 });
 
 test("the chapters list finds a lesson by its key or its name, also during a drill", async ({ page }) => {

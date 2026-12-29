@@ -14,12 +14,9 @@
 .side {
   transition: opacity 200ms var(--ease-out);
 }
-.chapters .note + .note {
-  margin-top: 0.4rem;
-}
 /* The search box stays at the top while the list scrolls under it. */
 .chapters {
-  scroll-padding-top: 4.5rem;
+  scroll-padding: 4.5rem 0 4rem;
 }
 .find {
   position: sticky;
@@ -27,6 +24,15 @@
   z-index: 1;
   margin: 0 -0.6rem 0 -1.1rem;
   padding: 1rem 0.6rem 0.5rem 1.1rem;
+  background: var(--bg);
+}
+/* It stays at the bottom while the list scrolls under it. */
+.chapters .every-key {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 1rem -0.6rem 0 -1.1rem;
+  padding: 0.75rem 0.6rem 1rem 1.1rem;
   background: var(--bg);
 }
 .find input {
@@ -166,6 +172,9 @@
   .overview .toggle {
     display: none;
   }
+  .overview .every-key {
+    position: static;
+  }
   .overview .toggle + .chapters {
     display: block;
     max-height: none;
@@ -233,7 +242,6 @@
     width: 25.85rem;
     flex: 1;
     min-height: 0;
-    padding-bottom: 1rem;
     overflow-y: auto;
     transition:
       opacity 220ms var(--ease-out) 100ms,

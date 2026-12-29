@@ -1,7 +1,7 @@
 import { el, keyList } from "../dom.ts";
 import { courses } from "../lessons/index.ts";
 import type { Lesson } from "../lessons/types.ts";
-import { dueLessons, progressOf } from "../practice/progress.ts";
+import { progressOf } from "../practice/progress.ts";
 import { getData } from "../practice/store.ts";
 import { getSettings, setSettings } from "../settings.ts";
 import { tmuxSettings } from "./keys.ts";
@@ -42,7 +42,6 @@ let scrolled = 0;
 function chapterList(name: keyof typeof courses, current: Current) {
   const lessons = courses[name];
   const data = getData();
-  const due = dueLessons(data, new Date()).filter((id) => lessons.some((l) => l.id === id)).length;
 
   const row = (l: Lesson) => {
     const done = progressOf(data, l.id).passed;
@@ -94,38 +93,31 @@ function chapterList(name: keyof typeof courses, current: Current) {
   const list = el(
     "nav",
     { class: "chapters", "aria-label": "Chapters", onscroll: () => (scrolled = list.scrollTop) },
-    due > 0 && el("p", { class: "note" }, el("a", { href: "/review/" }, `${due} due for review`)),
-    name === "vim" && el("p", { class: "note" }, el("a", { href: "/vim-keys/" }, "See every key on one page")),
     name === "lazyvim" &&
-      el(
-        "p",
-        { class: "note" },
-        "These are LazyVim's default keys. Chapters 1 to 6 are the everyday ones. ",
-        el("a", { href: "/lazyvim-keys/" }, "See every key on one page"),
-      ),
+      el("p", { class: "note" }, "These are LazyVim's default keys. Chapters 1 to 6 are the everyday ones."),
     name === "tmux" &&
       el(
         "p",
         { class: "note" },
         "tmux's own keys, and the most used extra ones. Those need ",
         tmuxSettings("these settings"),
-        ". ",
-        el("a", { href: "/tmux-keys/" }, "See every key on one page"),
+        ".",
       ),
     el("div", { class: "find" }, search),
     none,
     ...chapters.map((c) => c.chapter),
+    el("p", { class: "note every-key" }, el("a", { href: `/${name}-keys/` }, "See every key on one page")),
   );
 
   return list;
 }
 
-/** Keeps the current row in view, below the search box and with room for its chapter heading. */
+/** Keeps the current row in view, between the search box, with room for its chapter heading, and the link at the bottom. */
 function scrollToRow(list: HTMLElement) {
   const row = list.querySelector<HTMLElement>("[aria-current]");
   if (!row) return;
   const { offsetTop, offsetHeight } = row;
-  list.scrollTop = Math.min(Math.max(scrolled, offsetTop + offsetHeight + 48 - list.clientHeight), offsetTop - 112);
+  list.scrollTop = Math.min(Math.max(scrolled, offsetTop + offsetHeight + 96 - list.clientHeight), offsetTop - 112);
 }
 
 /**
