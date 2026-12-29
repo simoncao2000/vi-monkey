@@ -126,7 +126,7 @@ test("doing what the hints say finishes every task in LazyVim", async ({ page })
 
 test("LazyVim says so when you close it, and starts again with fresh files", async ({ page }) => {
   await open(page, "lazyvim");
-  await press(page, "dd");
+  await press(page, "ggdd");
   await expect(stage(page)).not.toContainText("./api/orders");
   await press(page, ":qa!<CR>");
   await expect(page.locator(".resume")).toHaveText("Neovim was closed. Start over to go on.");

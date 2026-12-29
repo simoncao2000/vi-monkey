@@ -44,21 +44,23 @@ export const commandNamed = (id: string) => TABLES[panelOf(id)].commands[keysOf(
 
 /** Follows the keys of one command while the program itself runs them. */
 export function createWay(list: "main" | Panel, name: string, only?: string) {
-  const ways = waysTo(TABLES[list].commands, name, only);
+  const table = TABLES[list];
+  const ways = waysTo(table.commands, name, only);
   const starts = startsOf(ways);
-  let way: string[] = [];
-  const typed = () => way.join("");
+  /** The start of a command, the right one or another. */
+  let held: readonly string[] = [];
   return {
     ids: ways.map((keys) => screenId(list, keys)),
     /** Whether the next key belongs to a command that has begun, even if it is Tab. */
-    holding: () => way.length > 0,
-    /** Takes a key. Returns the part of the command that the last keys are. */
+    holding: () => held.length > 0,
+    /** Takes a key. `astray` says that the last keys did something else, or nothing. */
     press(token: string) {
-      way = [...way, token];
-      while (way.length && !starts.has(typed()) && !ways.includes(typed())) way.shift();
-      const now = way;
-      if (ways.includes(typed())) way = [];
-      return now;
+      const keys = [...held, token];
+      const typed = keys.join("");
+      const done = ways.includes(typed);
+      const begun = table.starts.has(typed);
+      held = begun ? [...keys] : [];
+      return { right: done || starts.has(typed) ? keys : [], astray: !done && !begun };
     },
   };
 }

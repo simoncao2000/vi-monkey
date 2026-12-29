@@ -6,8 +6,7 @@ import { openScene } from "../src/lab/tmux/index.ts";
 import type { Tmux } from "../src/lab/tmux/tmux.ts";
 import { commandNamed } from "../src/vim/commands.ts";
 import { screenAfter, type Picture } from "../src/terminal/recording.ts";
-import { inTmux } from "../src/terminal/scenes.ts";
-import { keysOf } from "../src/terminal/screens.ts";
+import { inTmux, keysOf } from "../src/terminal/screens.ts";
 import recorded from "../src/data/screens.json" with { type: "json" };
 
 /** What our tmux shows in another way, and why that is fine. */

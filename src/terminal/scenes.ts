@@ -171,5 +171,4 @@ export const scenes: Record<string, Scene> = {
   "menu <C-b>": { before: [...DOCS, "<C-f>"] },
 };
 
-export const inTmux = (id: string) => /^(tmux|copy) /.test(id);
 export const sceneOf = (id: string): Scene => scenes[id] ?? scenes[panelOf(id)] ?? {};

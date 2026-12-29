@@ -1015,25 +1015,22 @@ test("a LazyVim command says what a wrong key is for, then takes the right one",
   await expect(page.locator(".message")).toHaveText("That key is for: Lazy");
   await expect(page.locator(".status")).toContainText(/^1\//);
   await press(page, keys);
-  // The first space still counts, so for space space one more is enough.
-  await expect(page.locator(".message")).toContainText(`Solved, ${keys === "  " ? 1 : 2} over par: `);
+  await expect(page.locator(".message")).toContainText("Solved, 2 over par: ");
   expect(goal.kind).toBe("command");
 });
 
-test("a wrong key shows its menu but does not move a LazyVim command on, and esc begins it again", async ({ page }) => {
+test("a wrong key in LazyVim shows its menu, and the next key begins again", async ({ page }) => {
   await openLesson(page, "lazyvim-tabs");
   const { keys, par } = await drillOn(page);
   const typed = page.locator(".slots .hit, .slots .over");
   const screen = page.locator(".screen");
   await press(page, " x");
   await expect(screen).toContainText("Quickfix List");
-  await expect(page.locator(".message")).toHaveText("Not that key. Go on from here, or press esc to begin again.");
-  await expect(typed).toHaveText(["space"]);
-  await press(page, "<Esc>");
+  await expect(page.locator(".message")).toHaveText("Not that key");
   await expect(typed).toHaveCount(0);
-  await expect(screen).not.toContainText("➜");
   await press(page, keys);
-  await expect(page.locator(".message")).toContainText("Solved, 3 over par: ");
+  await expect(page.locator(".message")).toContainText("Solved, 2 over par: ");
+  await expect(screen).not.toContainText("Quickfix List");
   expect(par).toBe(3);
 });
 

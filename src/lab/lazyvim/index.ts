@@ -13,10 +13,9 @@ const keysOfAll = {
 };
 type Window = keyof typeof keysOfAll;
 
-/** A Neovim that waits for the next exercise, so the next one starts at once. */
+/** A Neovim that waits for the next exercise, so that one starts at once. */
 let spare: Neovim | undefined;
-/** Closes it, when the exercises are over. */
-export function closeSpare() {
+function closeSpare() {
   spare?.stop();
   spare = undefined;
 }
@@ -30,16 +29,21 @@ async function prepare(neovim: Neovim, id: string) {
   }
 }
 
-export const startExercise: StartExercise = async (id, events) => {
+export const startExercise: StartExercise = async (id, events, signal) => {
   const neovim = spare ?? startNeovim();
   spare = undefined;
+  signal.addEventListener("abort", closeSpare);
   await neovim.ready;
   await neovim.still(30, 500);
   await prepare(neovim, id);
   neovim.heard.ran = (window, keys) => events.ran?.(screenId(window as Window, keys!));
   await neovim.lua(`require("lab.commands").watch(...)`, keysOfAll);
   neovim.show(events);
-  spare = startNeovim();
+  if (!signal.aborted && !spare) {
+    spare = startNeovim();
+    // If it fails, the next exercise finds out.
+    spare.ready.catch(() => {});
+  }
   return neovim;
 };
 

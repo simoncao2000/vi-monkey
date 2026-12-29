@@ -17,8 +17,11 @@ export type Program = {
   stop(): void;
 };
 
-/** Starts a program where the exercise with this id begins. Resolves when it can take keys. */
-export type StartExercise = (id: string, events: Events) => Promise<Program>;
+/**
+ * Starts a program where the exercise with this id begins. Resolves when it can take keys. The signal says that no more
+ * exercises follow.
+ */
+export type StartExercise = (id: string, events: Events, signal: AbortSignal) => Promise<Program>;
 
 /** A thing to try in a lab. It is done when its goal was not met at first, and then is. */
 export type Task<Goal> = {
