@@ -43,7 +43,7 @@ export type CommandEvents = {
 export function createCommandKeys(events: CommandEvents) {
   let table = TABLES.main;
   let goal = "";
-  /** Every way to type the command. */
+  /** Every way to type the command, or the one that the drill asks for. */
   let ways: string[] = [];
   /** How much of one way is there. */
   let way = "";
@@ -60,10 +60,12 @@ export function createCommandKeys(events: CommandEvents) {
   };
 
   return {
-    reset(list: "main" | Panel, name: string) {
+    reset(list: "main" | Panel, name: string, only?: string) {
       table = TABLES[list];
       goal = name;
-      ways = Object.keys(table.commands).filter((keys) => table.commands[keys] === name);
+      ways = Object.keys(table.commands).filter(
+        (keys) => table.commands[keys] === name && (!only || keys.replace(/^<C-a>/, "<C-b>") === only),
+      );
       held = way = "";
     },
     /** Whether a longer command has begun, so even Tab belongs to it. */
@@ -83,7 +85,8 @@ export function createCommandKeys(events: CommandEvents) {
       }
       events.onStep(right, way, tried);
       const name = done ? goal : named;
-      if (name) events.onCommand(name);
+      // Another way to do the same is still a wrong key, when the drill asks for one way only.
+      if (name && (name !== goal || done || ways.includes(tried))) events.onCommand(name);
       return true;
     },
   };

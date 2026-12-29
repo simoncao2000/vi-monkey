@@ -133,14 +133,14 @@ export function createEditor(parent: HTMLElement, events: EditorEvents) {
 
   return {
     load(
-      drill: Pick<Drill, "doc" | "cursor" | "goal" | "keys" | "setup" | "top" | "spots">,
+      drill: Pick<Drill, "doc" | "cursor" | "goal" | "keys" | "only" | "setup" | "top" | "spots">,
       lesson: Partial<Pick<Lesson, "relative" | "course" | "panel" | "keys">> = {},
     ) {
       panel = lesson.panel;
       lazyvim.reset();
       first = lesson.course ? lazyvim : null;
       if (lesson.course && drill.goal.kind === "command") {
-        commands.reset(panel ?? "main", drill.goal.name);
+        commands.reset(panel ?? "main", drill.goal.name, drill.only && drill.keys);
         first = commands;
       }
       command = null;

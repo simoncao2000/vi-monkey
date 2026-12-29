@@ -28,11 +28,12 @@ const symbols = (doc: string) => {
  */
 export const commandOn =
   (name: string) =>
-  (keys: string, prompt: string): Family =>
+  (keys: string, prompt: string, only?: true): Family =>
     on((rng, doc) => ({
       prompt: prompt.replace("NAME", name),
       cursor: pick(rng, symbols(doc)).start,
       keys,
+      ...(only && { only }),
     }));
 export const command = commandOn("total");
 

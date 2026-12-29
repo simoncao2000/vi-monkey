@@ -18,8 +18,8 @@ const leave = [
 const split = [
   command("<C-b>|", "Open a pane on the right"),
   command("<C-b>-", "Open a pane below"),
-  command("<C-b>%", "Open a pane on the right with tmux's own key"),
-  command('<C-b>"', "Open a pane below with tmux's own key"),
+  command("<C-b>%", "Open a pane on the right with tmux's own key", true),
+  command('<C-b>"', "Open a pane below with tmux's own key", true),
   command("<C-b>x", "Close this pane"),
 ];
 const between = [
