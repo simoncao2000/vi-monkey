@@ -1,9 +1,11 @@
-/* The feedback form */
+/* The feedback form. The page is as wide as the form, so its title and the form are in the middle together. */
+main:has(> .feedback) {
+  max-width: 44rem;
+}
 .feedback {
   display: grid;
   justify-items: start;
   gap: 1.25rem;
-  max-width: 44rem;
   padding: 0.75rem 0 2rem;
 }
 .feedback label {
