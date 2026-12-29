@@ -33,8 +33,6 @@ Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives yo
 | **[LazyVim](https://vimonkey.app/lazyvim/)** |      46 | The default keys for files, search, buffers, windows, code, git, toggles and the file tree |
 | **[tmux](https://vimonkey.app/tmux/)**       |      13 | Panes, windows, sessions and copy mode                                                     |
 
-Each course has a cheat sheet to print: [Vim commands](https://vimonkey.app/vim-keys/), [LazyVim keymaps](https://vimonkey.app/lazyvim-keys/) and [tmux key bindings](https://vimonkey.app/tmux-keys/).
-
 - **Read, watch, press.** Each lesson explains a few keys, plays an example of each, and has up to 10 exercises right below.
 - **Real screens.** The LazyVim and tmux exercises show what the real programs do after every key, such as the menu that `space` opens. A wrong key shows what it opens too.
 - **Any correct route counts.** Vim exercises check the result, not the exact keys. Every exercise has a par, like a hole in golf.
@@ -43,7 +41,7 @@ Each course has a cheat sheet to print: [Vim commands](https://vimonkey.app/vim-
 - **Best times.** Each lesson shows your time and keeps your best one.
 - **Timed runs.** Solve as many exercises as you can in 30 or 60 seconds.
 - **Spaced review.** A lesson you passed comes back after a day, then after longer and longer breaks.
-- **Cheat sheets.** Every key from the lessons, on three pages you can print.
+- **Cheat sheets.** Every key from the lessons, on three pages you can print: [Vim commands](https://vimonkey.app/vim-keys/), [LazyVim keymaps](https://vimonkey.app/lazyvim-keys/) and [tmux key bindings](https://vimonkey.app/tmux-keys/).
 - **An app, if you want.** Install it from your browser. After the first visit it also works without a network.
 - **Private.** Your progress stays in your browser. There is no account and there are no cookies.
 
