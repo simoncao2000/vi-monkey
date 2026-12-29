@@ -106,6 +106,7 @@ async function start(ours: Record<string, string>) {
   const disk = new Disk(files);
   disk.folder(["tmp"]);
   disk.folder(["home", ".local", "state", "nvim"]);
+  disk.openProject(PROJECT.split("/").filter(Boolean));
 
   const messages = new TransformStream<Uint8Array, Uint8Array>(undefined, undefined, { highWaterMark: Infinity });
   const output = messages.writable.getWriter();

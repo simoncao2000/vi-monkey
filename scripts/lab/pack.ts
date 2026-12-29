@@ -51,14 +51,23 @@ const PLUGINS = [
 ];
 /** What a plugin needs to run. */
 const PLUGIN_PARTS = /^(?:lua|plugin|autoload|after|ftplugin|syntax|queries|colors)$/;
-/** The parts of Neovim's own files that the lab uses. Help and the spelling lists are the biggest of the others. */
-const RUNTIME_PARTS = ["autoload", "filetype.lua", "ftplugin.vim", "indent.vim", "lua", "plugin", "scripts.vim"];
+/** The parts of Neovim's own files that the lab uses. The help is the biggest of the others. */
+const RUNTIME_PARTS = [
+  "autoload",
+  "filetype.lua",
+  "ftplugin.vim",
+  "indent.vim",
+  "lua",
+  "plugin",
+  "scripts.vim",
+  "spell/en.utf-8.spl",
+];
 /** The languages of the project, and those that their files load: HTML has VBScript in it, XML has DTD, and Markdown has YAML. */
 const LANGUAGES =
   "dtd|vb|yaml|typescript|typescriptreact|typescriptcommon|javascript|json|markdown|html|css|xml|lua|sh|conf|gitignore";
 const LANGUAGE_FILES = new RegExp(`^(?:${LANGUAGES})\\.(?:vim|lua)$|^(?:syntax|synload|syncolor|nosyntax|shared)\\b`);
-/** Types for editors, and word lists for languages that the project does not have. */
-const UNUSED = /\/_meta(?:\/|\.lua$)|^runtime\/autoload\/\w+complete\.vim$/;
+/** Types for editors, and word lists for completion. Markdown and HTML do not open without the one for HTML. */
+const UNUSED = /\/_meta(?:\/|\.lua$)|^runtime\/autoload\/(?!html)\w+complete\.vim$/;
 
 const plugins = join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local/share"), "nvim/lazy");
 const work = mkdtempSync(join(tmpdir(), "lab-"));

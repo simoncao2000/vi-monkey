@@ -41,4 +41,5 @@ require("lazy").setup({
   },
 })
 require("lab.plugins")
+require("lab.checks")
 require("lab.commands")

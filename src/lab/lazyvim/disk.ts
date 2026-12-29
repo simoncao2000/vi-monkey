@@ -15,6 +15,33 @@ export function unpack(tar: Uint8Array<ArrayBuffer>) {
   return files;
 }
 
+/**
+ * What is in "/". Neovim takes that for the open folder and cannot go to another, so `:e README.md` looks here. Any name
+ * that the system does not use is therefore one in the project.
+ */
+class Top extends Map<string, Inode> {
+  readonly #project: Map<string, Inode>;
+
+  constructor(system: Map<string, Inode>, project: Directory) {
+    super();
+    for (const [name, item] of system) super.set(name, item);
+    this.#project = project.contents;
+  }
+  override get(name: string) {
+    return super.get(name) ?? this.#project.get(name);
+  }
+  override has(name: string) {
+    return this.get(name) !== undefined;
+  }
+  override set(name: string, item: Inode) {
+    this.#project.set(name, item);
+    return this;
+  }
+  override delete(name: string) {
+    return this.#project.delete(name);
+  }
+}
+
 /** The folder "/" that Neovim sees. It is in memory, so every start has fresh files. */
 export class Disk extends PreopenDirectory {
   constructor(files: Map<string, Uint8Array<ArrayBuffer>>) {
@@ -24,6 +51,11 @@ export class Disk extends PreopenDirectory {
       const name = parts.pop()!;
       this.folder(parts).contents.set(name, new File(bytes));
     }
+  }
+
+  /** Names that are not in "/" now lead to this folder. */
+  openProject(parts: string[]) {
+    this.dir.contents = new Top(this.dir.contents, this.folder(parts));
   }
 
   /** Finds a folder, or makes it. */
