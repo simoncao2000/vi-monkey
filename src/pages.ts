@@ -58,10 +58,10 @@ export const pages = new Map<string, Page>([
   [
     "/",
     {
-      title: "Learn Vim: free interactive tutorial and practice",
+      title: "Learn Vim online: free interactive tutorial and practice",
       section: "/",
       show: course("vim"),
-      description: `Learn Vim for free with ${courses.vim.length} interactive lessons. Practice motions, text objects, visual mode and macros in short exercises that count your keystrokes.`,
+      description: `Learn Vim online for free with Vi-monkey (Vim Monkey): ${courses.vim.length} interactive lessons on motions, text objects, visual mode and macros. Exercises count your keystrokes.`,
     },
   ],
   [
@@ -186,6 +186,6 @@ export function show(path: string, signal: AbortSignal) {
     if (link.getAttribute("href") === page.section) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  document.title = `${page.title} | Vi-monkey`;
+  document.title = page.title;
   return page;
 }

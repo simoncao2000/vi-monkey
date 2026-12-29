@@ -42,7 +42,7 @@ test("every listed page has its own title, description, heading, address and tex
     const html = read(`${path}index.html`);
     const title = one(html, /<title>(.*?)<\/title>/g);
     titles.add(title);
-    expect(title, path).toMatch(/^.{5,49} \| Vi-monkey$/);
+    expect(title, path).toMatch(/^.{5,60}$/);
     expect(title, path).not.toContain("undefined");
     const description = one(html, /<meta name="description" content="(.*?)">/g);
     descriptions.add(description);
