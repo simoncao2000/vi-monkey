@@ -264,7 +264,7 @@ export const tmux: Lesson[] = [
     "scroll",
     "Scroll back and search",
     "ctrl+u ?",
-    "With the settings from this course, you move in copy mode with the same keys as in Vim. For example, `ctrl+u` goes up half a page, and `ctrl+d` goes down half a page.\n\nTo find text, press `?`, type the text and press `enter`. This searches up, because the older text is above. Press `q` to leave copy mode. These drills start in copy mode.",
+    "With the settings from this course, you move in copy mode with the same keys as in Vim. For example, `ctrl+u` goes up half a page, and `ctrl+d` goes down half a page.\n\nTo find text, press `?`, type the text and press `enter`. This searches up, because the older text is above. Press `q` to leave copy mode. These exercises start in copy mode.",
     [
       ["ctrl+u", "go up half a page"],
       ["ctrl+d", "go down half a page"],
@@ -284,7 +284,7 @@ export const tmux: Lesson[] = [
     "select",
     "Select and copy",
     "v y",
-    "You copy text in the same way as in Vim's visual mode. Press `v` to start selecting, move to the end of the text and press `y` to copy it. After that, tmux leaves copy mode, so you can paste right away.\n\n`v` and `y` need the settings from this course. These drills start in copy mode.",
+    "You copy text in the same way as in Vim's visual mode. Press `v` to start selecting, move to the end of the text and press `y` to copy it. After that, tmux leaves copy mode, so you can paste right away.\n\n`v` and `y` need the settings from this course. These exercises start in copy mode.",
     [
       ["v", "start selecting"],
       ["V", "select the whole line"],

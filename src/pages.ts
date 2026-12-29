@@ -46,7 +46,7 @@ const lessonPage = (l: Lesson): [string, Page] => [
     title: titles[l.id]!,
     description: summary(
       l.intro,
-      `Learn it in free ${{ vim: "Vim", lazyvim: "LazyVim", tmux: "tmux" }[l.course ?? "vim"]} drills.`,
+      `Learn it in free ${{ vim: "Vim", lazyvim: "LazyVim", tmux: "tmux" }[l.course ?? "vim"]} exercises.`,
     ),
     section: l.course ? `/${l.course}/` : "/",
     show: (root, signal) => lesson(root, signal, l.id),
@@ -61,7 +61,7 @@ export const pages = new Map<string, Page>([
       title: "Learn Vim: free interactive tutorial and practice",
       section: "/",
       show: course("vim"),
-      description: `Learn Vim for free with ${courses.vim.length} interactive lessons. Practice motions, text objects, visual mode and macros in short drills that count your keystrokes.`,
+      description: `Learn Vim for free with ${courses.vim.length} interactive lessons. Practice motions, text objects, visual mode and macros in short exercises that count your keystrokes.`,
     },
   ],
   [
@@ -89,7 +89,7 @@ export const pages = new Map<string, Page>([
       section: "/",
       show: vimKeys,
       description:
-        "A printable Vim cheat sheet: motions, operators, text objects, visual mode, registers, marks and macros. Each key links to a free lesson that drills it.",
+        "A printable Vim cheat sheet: motions, operators, text objects, visual mode, registers, marks and macros. Each key links to its free lesson.",
     },
   ],
   [
@@ -119,14 +119,14 @@ export const pages = new Map<string, Page>([
       section: "/run/",
       show: run,
       description:
-        "Test your Vim speed. Solve as many small edits as you can in 30 or 60 seconds, then see your drills per minute, your accuracy and the shortest solutions.",
+        "Test your Vim speed. Solve as many small edits as you can in 30 or 60 seconds, then see your exercises per minute, your accuracy and the shortest solutions.",
     },
   ],
   [
     "/review/",
     {
       title: "Review",
-      description: "Drills from the lessons that are due today.",
+      description: "Exercises from the lessons that are due today.",
       section: "/review/",
       personal: true,
       show: review,

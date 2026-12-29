@@ -55,7 +55,7 @@ export function stats(root: HTMLElement) {
       el("h1", {}, "Stats"),
       table(
         "Lessons, weakest first",
-        ["lesson", "drills", "clean", "best time", "next review"],
+        ["lesson", "exercises", "clean", "best time", "next review"],
         practised.map((l) => [
           l.title,
           String(l.attempts),
@@ -67,7 +67,7 @@ export function stats(root: HTMLElement) {
       data.runs.length > 0 &&
         table(
           "Latest runs",
-          ["group", "length", "drills per minute", "clean", "date"],
+          ["group", "length", "exercises per minute", "clean", "date"],
           data.runs
             .slice(-10)
             .toReversed()

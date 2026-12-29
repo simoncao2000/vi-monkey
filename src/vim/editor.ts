@@ -121,7 +121,7 @@ export function createEditor(parent: HTMLElement, events: EditorEvents) {
     flashes,
     keymap.of(standardKeymap),
     EditorView.contentAttributes.of({
-      "aria-label": "Drill editor, Vim keys",
+      "aria-label": "Exercise editor, Vim keys",
       spellcheck: "false",
       autocorrect: "off",
       autocapitalize: "off",

@@ -54,11 +54,11 @@ const TMUX_GROUPS: [title: string, keys: RegExp][] = [
 ];
 const TMUX_EXTRA: [title: string, rows: Table][] = [
   [
-    "Not in the drills",
+    "Not in the exercises",
     [
       ["ctrl+b arrow", "go to the pane on that side. Arrow keys are off here."],
       ["ctrl+b ctrl+arrow", "resize the pane"],
-      ["ctrl+a", "a second prefix, in place of ctrl+b. The drills take it too."],
+      ["ctrl+a", "a second prefix, in place of ctrl+b. The exercises take it too."],
     ],
   ],
   [
@@ -164,7 +164,7 @@ export function keys(root: HTMLElement) {
     "Every LazyVim key",
     "/lazyvim/",
     [
-      `LazyVim's default keys, read from its version of ${keymap.date}. ${known} of its ${total} commands have a drill. The names are LazyVim's own, so they match its menus. Click one to open its lesson. LazyVim's optional extras are not included.`,
+      `LazyVim's default keys, read from its version of ${keymap.date}. ${known} of its ${total} commands have an exercise. The names are LazyVim's own, so they match its menus. Click one to open its lesson. LazyVim's optional extras are not included.`,
     ],
     ...GROUPS.map(([title, re]) =>
       commands(
@@ -176,7 +176,7 @@ export function keys(root: HTMLElement) {
       table(l.title, l.table, l.id),
     ),
     ...PANELS.map(([title, panel]) => commands(title, sorted(keymap.panels[panel]), panel)),
-    table("Not in the drills", NOT_DRILLED),
+    table("Not in the exercises", NOT_DRILLED),
   );
 }
 
@@ -192,7 +192,7 @@ export function tmuxKeys(root: HTMLElement) {
     [
       `The keys of tmux ${tmux.version} with `,
       tmuxSettings("the settings from this course"),
-      `. ${known} of the ${total} commands have a drill. Save the file as ~/.tmux.conf, or copy the lines you want into your own. The keys it adds follow `,
+      `. ${known} of the ${total} commands have an exercise. Save the file as ~/.tmux.conf, or copy the lines you want into your own. The keys it adds follow `,
       el("a", { href: "https://github.com/gpakosz/.tmux", target: "_blank", rel: "noopener" }, "Oh my tmux!"),
       " and ",
       el(

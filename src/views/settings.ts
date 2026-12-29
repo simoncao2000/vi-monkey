@@ -170,7 +170,7 @@ export function settings(root: HTMLElement, signal: AbortSignal) {
       el("h1", {}, "Settings"),
       section(
         "vim keymap",
-        "Keys that many people change in their own Vim. They work in the Vim drills, not in LazyVim or tmux. `esc` always works too, and a lesson that teaches one of these keys keeps Vim's own.",
+        "Keys that many people change in their own Vim. They work in the Vim exercises, not in LazyVim or tmux. `esc` always works too, and a lesson that teaches one of these keys keeps Vim's own.",
         keymap(
           "leave insert mode with",
           "leave insert mode",
@@ -191,7 +191,7 @@ export function settings(root: HTMLElement, signal: AbortSignal) {
           ),
         ),
       ),
-      section("font", "For the whole site, the drills and the LazyVim and tmux screens too.", fonts),
+      section("font", "For the whole site, the exercises and the LazyVim and tmux screens too.", fonts),
       section(
         "auto switch theme",
         "Switches between a light and a dark theme when your computer does.",

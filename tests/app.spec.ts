@@ -87,7 +87,7 @@ test("showing the keys or starting over means the drill is not clean", async ({ 
 
 test("the reset icon starts the drill again, also right after it is solved", async ({ page }) => {
   await openLesson(page, "lazyvim-files");
-  const reset = page.getByRole("button", { name: "reset this drill" });
+  const reset = page.getByRole("button", { name: "reset this exercise" });
   const keys = await shownKeys(page);
   await page.keyboard.press(keys[0] === " " ? "Space" : keys[0]!);
   await expect(page.locator(".count")).toContainText(/^1 \//);
@@ -154,7 +154,7 @@ test("the logo stands still for those who asked for less motion", async ({ page 
 
 test("the header stays in view, and the drills start below it", async ({ page }) => {
   await page.goto("/lesson/till-char/");
-  await page.getByRole("button", { name: "start the drills" }).click();
+  await page.getByRole("button", { name: "start the exercises" }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
   const header = (await page.locator(".top").boundingBox())!;
   expect(header.y).toBe(0);
@@ -181,7 +181,7 @@ test("a theme saved under the site's first name is still the picked one", async 
 
 test("a timed run has one set for each course and part of Vim", async ({ page }) => {
   await page.goto("/run/");
-  const sets = page.getByRole("group", { name: "Drills" }).getByRole("button");
+  const sets = page.getByRole("group", { name: "Exercises" }).getByRole("button");
   await expect(sets).toHaveText([
     "basics",
     "motions",
@@ -206,7 +206,7 @@ test("the reset icon in a timed run resets the drill, not the run", async ({ pag
   const prompt = await page.locator(".prompt").textContent();
   await page.keyboard.press("l");
   await page.clock.runFor(5000);
-  await page.getByRole("button", { name: "reset this drill" }).click();
+  await page.getByRole("button", { name: "reset this exercise" }).click();
   await expect(page.locator(".count")).toContainText(/^0 \//);
   await expect(page.locator(".prompt")).toHaveText(prompt!);
   await page.clock.runFor(1000);
@@ -308,7 +308,7 @@ test("a timed run counts down from the first key, reports results and restarts",
   await expect(clock).toHaveText(/^(19|20)$/);
   await page.clock.runFor(25_000);
   await expect(page.locator("h1")).toHaveText("Run finished");
-  await expect(page.locator(".figures")).toContainText("drills per minute6clean0%");
+  await expect(page.locator(".figures")).toContainText("exercises per minute6clean0%");
   await page.keyboard.press("Control+Enter");
   await expect(clock).toHaveText("30");
   await page.goto("/stats/");
@@ -321,7 +321,7 @@ test("a run with nothing solved is not saved", async ({ page }) => {
   await expect(page.locator(".prompt")).not.toBeEmpty();
   await page.keyboard.press("z");
   await page.clock.runFor(31_000);
-  await expect(page.locator("h1")).toHaveText("No drills solved this time");
+  await expect(page.locator("h1")).toHaveText("No exercises solved this time");
   expect(await page.evaluate(() => localStorage.getItem("vimmonkey.v1"))).toBeNull();
 });
 
@@ -535,7 +535,7 @@ test("an example plays its keys by itself, one at a time, until the drills start
   await page.getByRole("button", { name: "show example: T", exact: true }).click();
   await expect(page.locator(".example:visible")).toHaveCount(1);
   await expect(page.getByRole("button", { name: /^hide example/ })).toHaveCount(1);
-  await page.getByRole("button", { name: "start the drills" }).click();
+  await page.getByRole("button", { name: "start the exercises" }).click();
   await expect(page.locator(".example:visible")).toHaveCount(0);
   await page.waitForTimeout(1200);
   await expect(page.locator(".count")).toContainText(/^0 \//);
@@ -707,7 +707,7 @@ test("the open lesson's own row leads out of its drills", async ({ page }) => {
   await openLesson(page, "change-words");
   await page.locator(".chapters [aria-current]").click();
   await expect(page.locator("h1")).toHaveText("Change words");
-  await expect(page.getByRole("button", { name: "start the drills" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "start the exercises" })).toBeVisible();
   await expect(page.locator("main")).toBeFocused();
 });
 
@@ -1073,7 +1073,7 @@ test("every LazyVim key is on the reference page once, with a link to its lesson
   await page.goto("/lazyvim/");
   await page.getByRole("link", { name: "See every key on one page" }).click();
   await expect(page.locator("h1")).toHaveText("Every LazyVim key");
-  await expect(page.getByText("191 of its 191 commands have a drill")).toBeVisible();
+  await expect(page.getByText("191 of its 191 commands have an exercise")).toBeVisible();
   const { keys, panels } = keymap;
   const listed = await page
     .locator(".reference section")

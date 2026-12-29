@@ -1022,7 +1022,7 @@ export const lazyvimMore: Lesson[] = [
     "review-all",
     "Everything, mixed",
     "mixed",
-    "This lesson mixes the keys from all the LazyVim lessons. It leaves out the keys that only work in the file tree, the search window or the completion menu. You get different drills each time.\n\nIf you forget a key, press `space` and read the menu.",
+    "This lesson mixes the keys from all the LazyVim lessons. It leaves out the keys that only work in the file tree, the search window or the completion menu. You get different exercises each time.\n\nIf you forget a key, press `space` and read the menu.",
     [
       ["space", "start most commands"],
       ["capital letter", "often: only this folder, or the whole file"],

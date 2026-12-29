@@ -81,7 +81,7 @@ export function review(root: HTMLElement, signal: AbortSignal) {
           "p",
           {},
           more > 0
-            ? "Lessons with a missed drill stay due today."
+            ? "Lessons with a missed exercise stay due today."
             : "All clean. These lessons now wait longer before they come back.",
         ),
         el("div", { class: "actions" }, action),
