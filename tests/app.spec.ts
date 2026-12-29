@@ -464,6 +464,21 @@ test("stats fit a phone without sideways scrolling", async ({ page }) => {
   await expect(page.getByText("Jan 5")).toBeInViewport();
 });
 
+test("the results of a run fit a phone without sideways scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.clock.install();
+  await page.goto("/run/");
+  await page.getByRole("button", { name: "operators" }).click();
+  for (let i = 0; i < 12; i++) {
+    await press(page, (await shownKeys(page)).join(""));
+    await page.clock.runFor(200);
+  }
+  await page.clock.runFor(31_000);
+  const table = page.locator(".scroll");
+  await expect(table).toBeVisible();
+  expect(await table.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+});
+
 test("a marked block of lines has no gap at blank lines", async ({ page }) => {
   await page.goto("/tests/harness/index.html");
   await page.waitForFunction(() => "load" in window);

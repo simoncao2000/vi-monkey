@@ -148,6 +148,10 @@
   td {
     padding-left: 1rem;
   }
+  /* A long name takes a second line, so the numbers after it stay in view. */
+  th:first-child {
+    white-space: normal;
+  }
   .figures dd {
     font-size: 1.75rem;
     text-align: right;
