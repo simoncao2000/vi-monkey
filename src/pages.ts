@@ -21,6 +21,8 @@ export type Page = {
   section: string;
   /** Search engines should skip it: it shows the reader's own progress, or has nothing to find. */
   personal?: true;
+  /** It has the list of chapters, which stays while the reader goes from one lesson to the next. */
+  chapters?: true;
   show: Show;
 };
 
@@ -50,6 +52,7 @@ const lessonPage = (l: Lesson): [string, Page] => [
       `Learn it in free ${{ vim: "Vim", lazyvim: "LazyVim", tmux: "tmux" }[l.course ?? "vim"]} exercises.`,
     ),
     section: l.course ? `/${l.course}/` : "/",
+    chapters: true,
     show: (root, signal) => lesson(root, signal, l.id),
   },
 ];
@@ -61,6 +64,7 @@ export const pages = new Map<string, Page>([
     {
       title: "Learn Vim online: free interactive tutorial and practice",
       section: "/",
+      chapters: true,
       show: course("vim"),
       description: `Learn Vim online for free with Vi-monkey (Vim Monkey): ${courses.vim.length} interactive lessons on motions, text objects, visual mode and macros. Exercises count your keystrokes.`,
     },
@@ -70,6 +74,7 @@ export const pages = new Map<string, Page>([
     {
       title: "Learn LazyVim keymaps online: free interactive practice",
       section: "/lazyvim/",
+      chapters: true,
       show: course("lazyvim"),
       description: `Learn LazyVim's default keymaps with ${courses.lazyvim.length} free lessons. Press the keys for files, search, buffers, windows, code and git, and see what each one opens.`,
     },
@@ -79,6 +84,7 @@ export const pages = new Map<string, Page>([
     {
       title: "Learn tmux online: free key bindings tutorial and practice",
       section: "/tmux/",
+      chapters: true,
       show: course("tmux"),
       description: `Learn tmux key bindings with ${courses.tmux.length} free lessons. Split and move between panes, manage windows and sessions, and copy text without the mouse.`,
     },
@@ -88,6 +94,7 @@ export const pages = new Map<string, Page>([
     {
       title: "Try LazyVim online: the real one, in your browser",
       section: "/lazyvim/",
+      chapters: true,
       show: (root, signal) => lab(root, signal, "lazyvim"),
       description:
         "Try LazyVim online without installing it. The real LazyVim runs in your browser. Find the bug in a small shop, fix it, and tidy up.",
@@ -98,6 +105,7 @@ export const pages = new Map<string, Page>([
     {
       title: "Try tmux online: a playground in your browser",
       section: "/tmux/",
+      chapters: true,
       show: (root, signal) => lab(root, signal, "tmux"),
       description:
         "Try tmux online without installing it. Look after a small shop in your browser: read its log, split panes, restart the server and switch sessions.",
@@ -201,7 +209,7 @@ export const missing: Page = {
 export function show(path: string, signal: AbortSignal) {
   const main = document.querySelector<HTMLElement>("#main")!;
   const page = pages.get(path.replace(/\/*$/, "/")) ?? missing;
-  main.replaceChildren();
+  if (!page.chapters) main.replaceChildren();
   page.show(main, signal);
   for (const link of document.querySelectorAll(".top a:not(.brand)")) {
     if (link.getAttribute("href") === page.section) link.setAttribute("aria-current", "page");

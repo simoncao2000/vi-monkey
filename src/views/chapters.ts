@@ -39,23 +39,15 @@ type Current = Lesson | "lab" | null;
 /** Where the reader left the list, so it does not jump when another lesson opens. */
 let scrolled = 0;
 
-function chapterList(name: keyof typeof courses, current: Current) {
+/** The list of a course. `update` marks the current row and the lessons that are passed by now. */
+function chapterList(name: keyof typeof courses) {
   const lessons = courses[name];
-  const data = getData();
 
+  const links = new Map<Current, HTMLElement>();
   const row = (l: Lesson) => {
-    const done = progressOf(data, l.id).passed;
-    return el(
-      "li",
-      {},
-      el(
-        "a",
-        { href: `/lesson/${l.id}/`, class: done && "done", "aria-current": l === current && "page" },
-        done && tick(),
-        el("span", { class: "title" }, l.title),
-        keyList(l.keys),
-      ),
-    );
+    const link = el("a", { href: `/lesson/${l.id}/` }, el("span", { class: "title" }, l.title), keyList(l.keys));
+    links.set(l, link);
+    return el("li", {}, link);
   };
   const chapters = [...new Set(lessons.map((l) => l.section))].map((section, i) => {
     const own = lessons.filter((l) => l.section === section);
@@ -68,11 +60,8 @@ function chapterList(name: keyof typeof courses, current: Current) {
     return { chapter, filter };
   });
   if (name !== "vim") {
-    const link = el(
-      "a",
-      { href: `/${name}/lab/`, "aria-current": current === "lab" && "page" },
-      el("span", { class: "title" }, "Real-world practice"),
-    );
+    const link = el("a", { href: `/${name}/lab/` }, el("span", { class: "title" }, "Real-world practice"));
+    links.set("lab", link);
     const lab = el("section", {}, el("h2", {}, "Lab"), el("ul", {}, el("li", {}, link)));
     chapters.unshift({ chapter: lab, filter: (typed) => (lab.hidden = !"lab".startsWith(typed.toLowerCase())) });
   }
@@ -84,12 +73,15 @@ function chapterList(name: keyof typeof courses, current: Current) {
     autocomplete: "off",
     spellcheck: "false",
     oninput() {
-      const typed = search.value.trim();
-      for (const { filter } of chapters) filter(typed);
-      none.textContent = chapters.every((c) => c.chapter.hidden) ? "No lesson has that key or name." : "";
+      find();
       list.scrollTop = 0;
     },
   });
+  const find = () => {
+    const typed = search.value.trim();
+    for (const { filter } of chapters) filter(typed);
+    none.textContent = chapters.every((c) => c.chapter.hidden) ? "No lesson has that key or name." : "";
+  };
   const list = el(
     "nav",
     { class: "chapters", "aria-label": "Chapters", onscroll: () => (scrolled = list.scrollTop) },
@@ -109,7 +101,20 @@ function chapterList(name: keyof typeof courses, current: Current) {
     el("p", { class: "note every-key" }, el("a", { href: `/${name}-keys/` }, "See every key on one page")),
   );
 
-  return list;
+  const update = (current: Current) => {
+    search.value = "";
+    find();
+    const data = getData();
+    for (const [of, link] of links) {
+      if (of === current) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+      if (typeof of !== "object" || !of || !progressOf(data, of.id).passed || link.classList.contains("done")) continue;
+      link.classList.add("done");
+      link.prepend(tick());
+    }
+    scrollToRow(list);
+  };
+  return { list, update };
 }
 
 /** Keeps the current row in view, between the search box, with room for its chapter heading, and the link at the bottom. */
@@ -120,15 +125,13 @@ function scrollToRow(list: HTMLElement) {
   list.scrollTop = Math.min(Math.max(scrolled, offsetTop + offsetHeight + 96 - list.clientHeight), offsetTop - 112);
 }
 
-/**
- * Shows a lesson, or what a course is about, with the list of every chapter beside it. The list can be closed. Where the
- * window has no room for both, it starts closed above a lesson, and is always open below what a course is about. Returns what brings the list up to date with the progress.
- */
-export function withChapters(root: HTMLElement, name: keyof typeof courses, current: Current, ...content: Node[]) {
-  // As in chapters.css.
-  const roomy = () => window.matchMedia("(min-width: 80rem)").matches;
-  let list = chapterList(name, current);
-  let open = roomy() ? getSettings().chapters : current === null;
+// As in chapters.css.
+const roomy = () => window.matchMedia("(min-width: 80rem)").matches;
+
+/** The page for a course: room for a lesson, and the list beside it, which can be closed. */
+function createFrame(name: keyof typeof courses) {
+  const { list, update } = chapterList(name);
+  let open = false;
   const toggle = el("button", {
     type: "button",
     class: "toggle button second small",
@@ -144,25 +147,40 @@ export function withChapters(root: HTMLElement, name: keyof typeof courses, curr
   });
   toggle.innerHTML =
     '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3.5" width="16" height="13" rx="2"/><path d="M7.500 3.500v13"/></svg><span>chapters</span>';
-  const lesson = el("div", { class: "lesson" }, ...content);
+  const lesson = el("div", { class: "lesson" });
   // The lesson comes first, so Tab reaches it before a long list of links.
-  const frame = el(
-    "div",
-    { class: current ? "with-chapters" : "with-chapters overview" },
-    lesson,
-    el("div", { class: "side" }, toggle, list),
-  );
+  const root = el("div", { class: "with-chapters" }, lesson, el("div", { class: "side" }, toggle, list));
   const draw = () => {
-    frame.classList.toggle("closed", !open);
+    root.classList.toggle("closed", !open);
     toggle.setAttribute("aria-expanded", String(open));
     scrollToRow(list);
   };
-  root.replaceChildren(frame);
-  draw();
-  return () => {
-    const next = chapterList(name, current);
-    list.replaceWith(next);
-    list = next;
-    scrollToRow(list);
+  return {
+    name,
+    root,
+    update,
+    show(current: Current, content: Node[]) {
+      lesson.replaceChildren(...content);
+      root.classList.toggle("overview", current === null);
+      open = roomy() ? getSettings().chapters : current === null;
+      update(current);
+      draw();
+    },
   };
+}
+let frame: ReturnType<typeof createFrame> | undefined;
+
+/**
+ * Shows a lesson, or what a course is about, with the list of every chapter beside it. Where the window has no room for
+ * both, the list starts closed above a lesson, and is always open below what a course is about. Another lesson of the
+ * same course keeps the list, so nothing flashes under the mouse. Returns what brings the list up to date with the progress.
+ */
+export function withChapters(root: HTMLElement, name: keyof typeof courses, current: Current, ...content: Node[]) {
+  if (frame?.name !== name || !root.contains(frame.root)) {
+    frame = createFrame(name);
+    root.replaceChildren(frame.root);
+  }
+  const { update } = frame;
+  frame.show(current, content);
+  return () => update(current);
 }
