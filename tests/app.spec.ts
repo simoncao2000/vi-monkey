@@ -637,7 +637,12 @@ test("the chapters list closes, and stays closed", async ({ page }) => {
   const before = await width();
   await toggle.click();
   await expect(list).toBeHidden();
-  expect(await width()).toBeGreaterThan(before + 200);
+  expect(await width()).toBeGreaterThan(before);
+  // The lesson is in the middle then, and its text, its drill and the footer have the same edges.
+  await page.setViewportSize({ width: 1700, height: 900 });
+  const edges = (part: string) =>
+    page.locator(part).evaluate((e) => [e.getBoundingClientRect().left, innerWidth - e.getBoundingClientRect().right]);
+  for (const part of [".intro", ".practice", ".foot"]) await expect.poll(() => edges(part)).toEqual([338, 338]);
   await page.getByRole("link", { name: /^next:/ }).click();
   await expect(page.locator("h1")).toHaveText("Whole lines");
   await page.reload();
