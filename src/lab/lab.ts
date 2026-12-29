@@ -31,8 +31,8 @@ export type Task<Goal> = {
   goal: Goal;
 };
 
-/** Does the slow part of a start ahead of time. The signal says that no start follows. */
-export type WarmUp = (signal: AbortSignal) => void;
+/** Does the slow part of a start ahead of time, and resolves when it is done. The signal says that no start follows. */
+export type WarmUp = (signal: AbortSignal) => Promise<void>;
 
 export type Lab<Goal> = {
   tasks: Task<Goal>[];

@@ -30,6 +30,20 @@ const openLesson = async (page: Page, id: string) => {
   await page.keyboard.press("Enter");
   await expect(page.locator(".status")).toContainText(/^1\//);
 };
+/** Opens a lesson and waits until LazyVim itself runs the exercises, not the recordings. */
+const openLive = async (page: Page, id: string) => {
+  await page.goto(`/lesson/${id}/`);
+  await expect(page.locator(".door")).toBeVisible();
+  const runs = () =>
+    page.evaluate(async () => {
+      // The name is in a variable, because this is a file for the browser and not for the test.
+      const path = "/src/practice/live.ts";
+      return ((await import(path)) as typeof import("../src/practice/live.ts")).runsNow(" e");
+    });
+  await expect.poll(runs, { timeout: 15_000 }).toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".status")).toContainText(/^1\//);
+};
 const seed = (page: Page, lessons: object, runs: object[] = []) =>
   page.addInitScript((d) => {
     if (!localStorage.getItem("vimmonkey.v1")) localStorage.setItem("vimmonkey.v1", d);
@@ -1009,7 +1023,7 @@ test("a LazyVim example shows the screen after each of its keys", async ({ page 
 });
 
 test("a LazyVim command says what a wrong key is for, then takes the right one", async ({ page }) => {
-  await openLesson(page, "lazyvim-files");
+  await openLive(page, "lazyvim-files");
   const { goal, keys } = await drillOn(page);
   await press(page, " l");
   await expect(page.locator(".message")).toHaveText("That key is for: Lazy");
@@ -1020,7 +1034,7 @@ test("a LazyVim command says what a wrong key is for, then takes the right one",
 });
 
 test("a wrong key in LazyVim shows its menu, and the next key begins again", async ({ page }) => {
-  await openLesson(page, "lazyvim-tabs");
+  await openLive(page, "lazyvim-tabs");
   const { keys, par } = await drillOn(page);
   const typed = page.locator(".slots .hit, .slots .over");
   const screen = page.locator(".screen");
@@ -1034,18 +1048,18 @@ test("a wrong key in LazyVim shows its menu, and the next key begins again", asy
   expect(par).toBe(3);
 });
 
-test("without Neovim the exercise goes on with recorded screens, and the lost keys do not count", async ({ page }) => {
-  // Slow enough that the keys come before the failure.
+test("exercises for LazyVim start at once with recorded screens, also if Neovim never comes", async ({ page }) => {
   await page.route("**/*.gzip*", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 1500));
     await route.abort();
   });
   await openLesson(page, "lazyvim-files");
-  const { keys } = await drillOn(page);
-  await press(page, keys);
-  await expect(page.locator(".message")).toContainText("Type the keys again.");
-  await press(page, keys);
-  await expect(page.locator(".message")).toContainText("Clean");
+  for (let i = 1; i <= 4; i++) {
+    const { keys } = await drillOn(page);
+    await press(page, keys);
+    await expect(page.locator(".message")).toContainText("Clean");
+    if (i < 4) await expect(page.locator(".status")).toContainText(`${i + 1}/4`);
+  }
 });
 
 test("any key for the same LazyVim command counts", async ({ page }) => {

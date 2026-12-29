@@ -6,7 +6,7 @@ import { isModifier, tokens } from "../keys.ts";
 import { lessonById } from "../lessons/index.ts";
 import type { Drill, Panel } from "../lessons/types.ts";
 import { getSettings } from "../settings.ts";
-import { createLive } from "./live.ts";
+import { createLive, runsNow } from "./live.ts";
 import type { Result } from "./progress.ts";
 import { createDimmer } from "./dim.ts";
 import { createSlots } from "./slots.ts";
@@ -130,16 +130,7 @@ export function createPlayer(options: Options) {
           message.textContent = `That key is for: ${name}`;
       },
       // Without the program, the exercise starts again, with recorded screens if it has to.
-      ended() {
-        if (phase === "solved") return;
-        const lost = pressed.length > 0;
-        const before = retried;
-        reset();
-        if (way || !lost) return;
-        // It never started, and the keys that waited for it are gone. That does not count as a try.
-        retried = before;
-        message.textContent = "The program could not start, so these are recorded screens. Type the keys again.";
-      },
+      ended: () => phase !== "solved" && reset(),
     },
     signal,
   );
@@ -261,8 +252,9 @@ export function createPlayer(options: Options) {
     const id = recordingId(drill);
     const { panel = "main" } = lessonById.get(drill.lessonId)!;
     way = undefined;
-    if (enter && id && live.runs(id) && drill.goal.kind === "command")
+    if (enter && id && runsNow(id) && drill.goal.kind === "command")
       way = createWay(panel, drill.goal.name, drill.only && drill.keys);
+    else live.warmUp(id);
     // A program that runs already shows its next screen at once.
     if (!way || !live.ready()) showAfter("");
     if (way) live.start(id!);
@@ -278,7 +270,7 @@ export function createPlayer(options: Options) {
     if (again) live.start(recordingId(drill)!);
     kept = right;
     if (!kept.length) message.textContent = "Not that key";
-    // Most of the time a program waits already. The first one has to be downloaded.
+    // Most of the time a program waits already.
     window.setTimeout(() => {
       if (way && phase === "typing" && !live.ready() && !message.textContent) message.textContent = STARTING;
     }, 500);
@@ -351,7 +343,6 @@ export function createPlayer(options: Options) {
       box.inert = true;
       stage.append(options.door!);
       start(first, false);
-      live.warmUp(recordingId(first));
     },
     /** The same drill from its start, and not as another try. */
     reload: () => start(drill),

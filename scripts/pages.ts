@@ -64,6 +64,8 @@ function write(file: string, path: string) {
   // Whether the chapters list is open depends on the window, so until the app runs the styles decide.
   document.querySelector(".with-chapters")?.classList.remove("closed");
   document.querySelector(".toggle")?.removeAttribute("aria-expanded");
+  // Until the app runs, this button would do nothing.
+  document.querySelector(".door")?.remove();
   const graph = site && !personal ? facts(path) : [];
   const head = [
     el("title", {}, document.title),

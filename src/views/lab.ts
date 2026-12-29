@@ -12,6 +12,7 @@ const LABS = {
     name: "LazyVim",
     about: "This is the real LazyVim, running in your browser. You work on a small shop, and its checkout is broken.",
     note: "It is a download of 4 MB. Git, language servers and the terminal do not work in a browser, so they are left out.",
+    starting: "Starting LazyVim… The first time, this downloads 4 MB.",
     preview: " e",
     load: async () => (await import("../lab/lazyvim/index.ts")).lab as Lab<unknown>,
   },
@@ -20,6 +21,7 @@ const LABS = {
     about:
       "This is our own copy of tmux, made for the browser. You look after a small shop, and its checkout is broken.",
     note: "It has the keys of the lessons, and a small shell with a few commands.",
+    starting: "Starting tmux…",
     preview: "tmux <C-b>c",
     load: async () => (await import("../lab/tmux/index.ts")).lab as Lab<unknown>,
   },
@@ -27,7 +29,7 @@ const LABS = {
 
 /** A live terminal, and tasks that are done when the terminal shows what they ask for. */
 export function lab(root: HTMLElement, signal: AbortSignal, id: keyof typeof LABS) {
-  const { name, about, note, preview, load } = LABS[id];
+  const { name, about, note, starting, preview, load } = LABS[id];
   const status = el("p", { class: "status" });
   const prompt = el("h2", { class: "prompt" });
   const message = el("p", { class: "message", role: "status" });
@@ -139,7 +141,7 @@ export function lab(root: HTMLElement, signal: AbortSignal, id: keyof typeof LAB
     drill.classList.remove("shut");
     stage.tabIndex = 0;
     message.textContent = "";
-    hold(`Starting ${name}…`);
+    hold(starting);
     try {
       found ??= await load();
       if (done >= found.tasks.length) done = 0;
@@ -194,10 +196,9 @@ export function lab(root: HTMLElement, signal: AbortSignal, id: keyof typeof LAB
   );
   // If it fails, the start tells the reader.
   if (mayWarmUp())
-    load().then(
-      ({ warmUp }) => warmUp?.(signal),
-      () => {},
-    );
+    load()
+      .then(({ warmUp }) => warmUp?.(signal))
+      .catch(() => {});
   signal.addEventListener("abort", () => {
     turn++;
     program?.stop();

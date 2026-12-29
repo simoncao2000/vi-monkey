@@ -2,20 +2,24 @@ import type { Events, Program, StartExercise, WarmUp } from "../lab/lab.ts";
 import { runsInBrowser } from "../lab/lazyvim/recorded.ts";
 import { inTmux } from "../terminal/screens.ts";
 
-/** The programs that run exercises. The first exercise that needs one loads it. */
+/** The programs that run exercises. */
 const PROGRAMS = {
   lazyvim: () => import("../lab/lazyvim/index.ts"),
   tmux: () => import("../lab/tmux/index.ts"),
 } satisfies Record<string, () => Promise<{ startExercise: StartExercise; warmUp?: WarmUp }>>;
 type Name = keyof typeof PROGRAMS;
-/** Those that could not start, because the page is offline or the browser is too old. */
-const broken = new Set<Name>();
+/**
+ * Those that exercises can use now. tmux is small, so an exercise waits for it. LazyVim is a big download, so exercises
+ * show recorded screens until it has started once. That also covers a page without a network and an old browser.
+ */
+const usable = new Set<Name>(["tmux"]);
 
-/** The program that runs the exercise with this id. The others only have recorded screens. */
+/** The program that runs the exercise with this id now. The others show recorded screens. */
 function programOf(id: string): Name | undefined {
   const name = inTmux(id) ? "tmux" : runsInBrowser(id) ? "lazyvim" : undefined;
-  return name && !broken.has(name) ? name : undefined;
+  return name && usable.has(name) ? name : undefined;
 }
+export const runsNow = (id: string) => programOf(id) !== undefined;
 
 /**
  * Whether to load a program before anyone asks for it. Not without a keyboard, not when the reader saves data, and not
@@ -59,21 +63,19 @@ export function createLive(events: Required<Events>, signal: AbortSignal) {
       next = undefined;
       for (const key of early.splice(0)) program.press(key);
     } catch (error) {
-      broken.add(name);
+      usable.delete(name);
       if (now === turn) events.ended(error instanceof Error ? error.message : String(error));
     }
   }
 
   return {
-    runs: (id: string | undefined) => id !== undefined && programOf(id) !== undefined,
-    /** Loads the program for this exercise while the reader is still busy with something else. */
+    /** Gets LazyVim ready for the next exercises, if this one could use it. */
     warmUp(id: string | undefined) {
-      if (!id || programOf(id) !== "lazyvim" || !mayWarmUp()) return;
-      // If it fails, the exercise finds out.
-      PROGRAMS.lazyvim().then(
-        ({ warmUp }) => warmUp(signal),
-        () => {},
-      );
+      if (!id || inTmux(id) || !runsInBrowser(id) || !mayWarmUp()) return;
+      PROGRAMS.lazyvim()
+        .then(({ warmUp }) => warmUp(signal))
+        .then(() => usable.add("lazyvim"))
+        .catch(() => {});
     },
     start(id: string) {
       if (next === id) return void (early = []);

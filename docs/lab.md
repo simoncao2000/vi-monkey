@@ -27,7 +27,7 @@ A picture is 26 rows of text with a style after each piece, and a cursor. `src/t
 
 `src/terminal/scenes.ts` says which keys to press before an exercise starts. The recordings and the live programs both use it. After that, the program tells the page which command every key ran, and the exercise is solved when that is the right one.
 
-Some exercises need what a browser does not have, such as git or a language server. `src/lab/lazyvim/recorded.ts` lists them with the reason, and they show recorded screens. To make one of them live, take it off that list. The test in `tests/lazyvim-exercises.spec.ts` then checks that it works.
+Some exercises need what a browser does not have, such as git or a language server. `src/lab/lazyvim/recorded.ts` lists them with the reason, and they show recorded screens. The others do too until LazyVim has started once, so a slow connection holds nobody up. To make one of them live, take it off that list. The test in `tests/lazyvim-exercises.spec.ts` then checks that it works.
 
 ## Add a task to a lab
 

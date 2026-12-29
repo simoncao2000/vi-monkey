@@ -19,13 +19,18 @@ function closeSpare() {
   spare?.stop();
   spare = undefined;
 }
-/** Starts the spare one. It closes when the signal says that nothing follows. */
-export function warmUp(signal: AbortSignal) {
-  if (spare || signal.aborted) return;
-  const neovim = (spare = startNeovim());
+/** Starts the spare one, and resolves when it is ready. It closes when the signal says that nothing follows. */
+export async function warmUp(signal: AbortSignal) {
+  if (signal.aborted) return;
+  const neovim = (spare ??= startNeovim());
   signal.addEventListener("abort", closeSpare);
-  // One that failed is no use. The next start tries again and tells the reader.
-  neovim.ready.catch(() => spare === neovim && closeSpare());
+  try {
+    await neovim.ready;
+  } catch (error) {
+    // One that failed is no use. The next start tries again.
+    if (spare === neovim) closeSpare();
+    throw error;
+  }
 }
 function takeNeovim() {
   const neovim = spare ?? startNeovim();
@@ -50,7 +55,8 @@ export const startExercise: StartExercise = async (id, events, signal) => {
   neovim.heard.ran = (window, keys) => events.ran?.(screenId(window as Window, keys));
   await neovim.lua(`require("lab.commands").watch(...)`, keysOfAll);
   neovim.show(events);
-  warmUp(signal);
+  // If it fails, the next exercise finds out.
+  warmUp(signal).catch(() => {});
   return neovim;
 };
 
