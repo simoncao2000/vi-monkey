@@ -165,10 +165,14 @@
   body:has(.with-chapters) {
     overflow-x: clip;
   }
-  /* The width of the button without its text. */
+  /* Without the list the lesson is in the middle. The button has no text then, and the last column is as wide as it. */
   .with-chapters.closed {
-    grid-template-columns: 2.5rem 1fr;
+    grid-template-columns: 2.5rem minmax(0, 64rem) 2.5rem;
+    justify-content: space-between;
     gap: 1.5rem;
+  }
+  .closed :is(.intro, .summary) {
+    max-width: none;
   }
   .lesson {
     grid-column: 2;
@@ -181,7 +185,8 @@
     margin: -3.5rem var(--beside) 0 calc(var(--beside) + 27rem);
   }
   body:has(.with-chapters.closed) .foot {
-    margin-left: calc(var(--beside) + 4rem);
+    max-width: 64rem;
+    margin-inline: auto;
   }
   /* The list scrolls on its own, down to the end of the window. 5rem is the header and the page's padding. */
   .side {
