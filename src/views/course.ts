@@ -48,7 +48,7 @@ export function overview(root: HTMLElement, name: keyof typeof courses) {
         { class: "note" },
         passed > 0
           ? `You have passed ${passed} of ${course.length} lessons.`
-          : "Free, with no account. Your progress stays in this browser. Start anywhere: no lesson is locked.",
+          : "Vi-monkey, the Vim monkey, is free, with no account. Your progress stays in this browser. Start anywhere: no lesson is locked.",
       ),
     ),
   );

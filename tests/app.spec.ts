@@ -360,7 +360,12 @@ test("each course has a start page, which goes on where you left", async ({ page
   for (const [address, heading, next, count] of [
     ["/", "Learn Vim by pressing the keys", "continue: left, down, up, right", "You have passed 1 of 69 lessons."],
     ["/lazyvim/", "Learn LazyVim's keymaps", "continue: search the project", "You have passed 1 of 46 lessons."],
-    ["/tmux/", "Learn tmux's key bindings", "start: leave and come back", "Free, with no account."],
+    [
+      "/tmux/",
+      "Learn tmux's key bindings",
+      "start: leave and come back",
+      "Vi-monkey, the Vim monkey, is free, with no account.",
+    ],
   ] as const) {
     await page.goto(address);
     await expect(page.locator("h1")).toHaveText(heading);
@@ -379,7 +384,7 @@ test("each page has its own address and title, and the back button and old links
   await page.getByRole("link", { name: "start: modes" }).press("Enter");
   await expect(page).toHaveURL("/lesson/modes/");
   await page.getByRole("link", { name: "next: left, down, up, right" }).click();
-  await expect(page).toHaveTitle("Vim hjkl: move left, down, up and right | Vi-monkey");
+  await expect(page).toHaveTitle("Vim hjkl: move left, down, up and right");
   await page.goBack();
   await expect(page.locator("h1")).toHaveText("Modes");
   await page.goBack();
@@ -806,7 +811,7 @@ test("a picked theme is there before the app runs, on every page", async ({ page
   const bg = await colour(page, "bg");
   expect(bg).not.toBe("#2b2d31");
   // The logo in the browser's tab has the theme's colours too.
-  const icon = await page.locator('link[rel="icon"]').getAttribute("href");
+  const icon = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute("href");
   expect(decodeURIComponent(icon!)).toContain(`--bg:${bg};`);
   await page.route("**/src/main.ts", (route) => route.abort());
   await page.goto("/lesson/words/");
@@ -1178,7 +1183,7 @@ test("a shell command can be typed again after a mistake", async ({ page }) => {
 test("the Vim cheat sheet links each key to its lesson", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "See every key on one page" }).click();
-  await expect(page).toHaveTitle("Vim cheat sheet: commands and motions to print | Vi-monkey");
+  await expect(page).toHaveTitle("Vim cheat sheet: commands and motions to print");
   await page.getByRole("link", { name: "every a in the file" }).click();
   await expect(page.locator("h1")).toHaveText("Replace in the file");
 });

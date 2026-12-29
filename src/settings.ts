@@ -108,7 +108,7 @@ export function showTheme() {
   const theme = shownTheme();
   document.documentElement.style.cssText = paint(theme);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.colours[0]!);
-  document.querySelector('link[rel="icon"]')?.setAttribute("href", icon(theme));
+  document.querySelector('link[rel="icon"][type="image/svg+xml"]')?.setAttribute("href", icon(theme));
   localStorage.setItem(PAINT, JSON.stringify(pair().map(paint)));
 }
 
