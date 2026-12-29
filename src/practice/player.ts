@@ -6,6 +6,7 @@ import { lessonById } from "../lessons/index.ts";
 import type { Drill, Panel } from "../lessons/types.ts";
 import { getSettings } from "../settings.ts";
 import type { Result } from "./progress.ts";
+import { createDimmer } from "./dim.ts";
 import { createSlots } from "./slots.ts";
 import { createScreen, recordingId, screenAfter } from "../terminal/recording.ts";
 
@@ -52,6 +53,7 @@ const BLOCKED = {
 
 export function createPlayer(options: Options) {
   const { signal } = options;
+  const dimmer = createDimmer(signal);
   const status = el("p", { class: "status" });
   const prompt = el(options.heading ?? "h1", { class: "prompt" });
   const slots = createSlots();
@@ -129,7 +131,7 @@ export function createPlayer(options: Options) {
         phase = "typing";
         options.onFirstKey?.();
       }
-      document.body.classList.add("typing");
+      dimmer.start();
       pressed.push(token);
       kept.push(token);
       message.textContent = "";
@@ -190,7 +192,7 @@ export function createPlayer(options: Options) {
     onFocus(focused) {
       root.classList.toggle("away", !focused);
       if (focused) options.onEnter?.();
-      else document.body.classList.remove("typing");
+      else dimmer.stop();
     },
   });
 
@@ -274,10 +276,8 @@ export function createPlayer(options: Options) {
     },
     { capture: true, signal },
   );
-  document.addEventListener("mousemove", () => document.body.classList.remove("typing"), { signal });
   signal.addEventListener("abort", () => {
     clearTimeout(timer);
-    document.body.classList.remove("typing");
     editor.destroy();
   });
 
