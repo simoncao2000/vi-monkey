@@ -1034,6 +1034,20 @@ test("a wrong key in LazyVim shows its menu, and the next key begins again", asy
   expect(par).toBe(3);
 });
 
+test("without Neovim the exercise goes on with recorded screens, and the lost keys do not count", async ({ page }) => {
+  // Slow enough that the keys come before the failure.
+  await page.route("**/*.gzip*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.abort();
+  });
+  await openLesson(page, "lazyvim-files");
+  const { keys } = await drillOn(page);
+  await press(page, keys);
+  await expect(page.locator(".message")).toContainText("Type the keys again.");
+  await press(page, keys);
+  await expect(page.locator(".message")).toContainText("Clean");
+});
+
 test("any key for the same LazyVim command counts", async ({ page }) => {
   await openLesson(page, "lazyvim-buffers");
   const names = new Set<string>();

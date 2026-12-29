@@ -130,7 +130,16 @@ export function createPlayer(options: Options) {
           message.textContent = `That key is for: ${name}`;
       },
       // Without the program, the exercise starts again, with recorded screens if it has to.
-      ended: () => phase !== "solved" && reset(),
+      ended() {
+        if (phase === "solved") return;
+        const lost = pressed.length > 0;
+        const before = retried;
+        reset();
+        if (way || !lost) return;
+        // It never started, and the keys that waited for it are gone. That does not count as a try.
+        retried = before;
+        message.textContent = "The program could not start, so these are recorded screens. Type the keys again.";
+      },
     },
     signal,
   );
