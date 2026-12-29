@@ -132,7 +132,7 @@ export const visual: Lesson[] = [
     keys: "mixed",
     source,
     intro:
-      "This lesson mixes all the visual mode commands. Use `v` to select a part of a line, and `V` to select whole lines.\n\nIn some drills, you only select text. In others, you also delete, replace, copy or indent it. The prompt tells you what to do.",
+      "This lesson mixes all the visual mode commands. Use `v` to select a part of a line, and `V` to select whole lines.\n\nIn some exercises, you only select text. In others, you also delete, replace, copy or indent it. The prompt tells you what to do.",
     table: [
       ["v V", "select text, or whole lines"],
       ["o", "jump to the other end of the selection"],

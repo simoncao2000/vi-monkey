@@ -25,7 +25,7 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
   const after = course[course.indexOf(found) + 1];
 
   const table = keyTable(found, signal);
-  const practice = el("section", { class: "practice", "aria-label": "Drills" });
+  const practice = el("section", { class: "practice", "aria-label": "Exercises" });
   const updateChapters = withChapters(
     root,
     name,
@@ -86,7 +86,7 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
     const door = el(
       "button",
       { type: "button", class: "door", onclick: start },
-      el("span", { class: "button" }, "start the drills", el("kbd", {}, "enter")),
+      el("span", { class: "button" }, "start the exercises", el("kbd", {}, "enter")),
     );
     const player = createPlayer({
       pause: 450,

@@ -10,7 +10,7 @@ Short interactive lessons in your browser. Free, with no account.
 **[Try it: vimonkey.app](https://vimonkey.app)**
 
 ![Lessons: 128](https://img.shields.io/badge/lessons-128-e7b43c?style=flat-square&labelColor=2b2d31)
-![Drills: 2,560](https://img.shields.io/badge/drills-2%2C560-e7b43c?style=flat-square&labelColor=2b2d31)
+![Exercises: 1,891](https://img.shields.io/badge/exercises-1%2C891-e7b43c?style=flat-square&labelColor=2b2d31)
 ![Themes: 92](https://img.shields.io/badge/themes-92-e7b43c?style=flat-square&labelColor=2b2d31)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-8fbbdc?style=flat-square&labelColor=2b2d31)
 ![Node.js 22.18 or newer](https://img.shields.io/badge/Node.js-22.18%2B-a9c795?style=flat-square&labelColor=2b2d31)
@@ -19,11 +19,11 @@ Short interactive lessons in your browser. Free, with no account.
 
 <br>
 
-<img src="docs/demo.gif" width="100%" alt="Vi-monkey in use: a Vim drill solved with c w, the real LazyVim file tree in several colour themes, and a tmux window split into two panes">
+<img src="docs/demo.gif" width="100%" alt="Vi-monkey in use: a Vim exercise solved with c w, the real LazyVim file tree in several colour themes, and a tmux window split into two panes">
 
 </div>
 
-Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives you a small piece of code and one thing to change. You press the keys, it counts them, and the next drill starts as soon as you are done.
+Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives you a small piece of code and one thing to change. You press the keys, it counts them, and the next exercise starts as soon as you are done.
 
 ## Features
 
@@ -33,23 +33,23 @@ Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives yo
 | **LazyVim** |      46 | The default keys for files, search, buffers, windows, code, git, toggles and the file tree |
 | **tmux**    |      13 | Panes, windows, sessions and copy mode                                                     |
 
-- **Read, watch, press.** Each lesson explains a few keys, plays an example of each, and has up to 10 drills right below.
-- **Real screens.** The LazyVim and tmux drills show what the real programs do after every key, such as the menu that `space` opens. A wrong key shows what it opens too.
-- **Any correct route counts.** Vim drills check the result, not the exact keys. Every drill has a par, like a hole in golf.
+- **Read, watch, press.** Each lesson explains a few keys, plays an example of each, and has up to 10 exercises right below.
+- **Real screens.** The LazyVim and tmux exercises show what the real programs do after every key, such as the menu that `space` opens. A wrong key shows what it opens too.
+- **Any correct route counts.** Vim exercises check the result, not the exact keys. Every exercise has a par, like a hole in golf.
 - **The shortest solution, afterwards.** You see your own keys next to the shortest ones known.
-- **Your own keymap.** In the settings, leave Insert mode with `jk`, `jj` or `kj`, use `H` and `L` for the ends of the line, `Y` for `y$` or `;` for `:`. They work in the Vim drills.
+- **Your own keymap.** In the settings, leave Insert mode with `jk`, `jj` or `kj`, use `H` and `L` for the ends of the line, `Y` for `y$` or `;` for `:`. They work in the Vim exercises.
 - **Best times.** Each lesson shows your time and keeps your best one.
-- **Timed runs.** Solve as many drills as you can in 30 or 60 seconds.
+- **Timed runs.** Solve as many exercises as you can in 30 or 60 seconds.
 - **Spaced review.** A lesson you passed comes back after a day, then after longer and longer breaks.
 - **Cheat sheets.** Every key from the lessons, on three pages you can print.
 - **An app, if you want.** Install it from your browser. After the first visit it also works without a network.
 - **Private.** Your progress stays in your browser. There is no account and there are no cookies.
 
-|                                         A lesson, with its drills below                                         |                                                 A timed run                                                  |
-| :-------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------: |
-| ![The lesson on changing words, with the list of chapters beside it and the first drill below](docs/lesson.png) | ![The results of a timed run: drills per minute, how many were clean, and the weakest lessons](docs/run.png) |
-|                                                **A tmux drill**                                                 |                                                 **Settings**                                                 |
-|                      ![A tmux drill that splits the window into two panes](docs/tmux.png)                       |            ![The settings page with a grid of themes, each in its own colours](docs/settings.png)            |
+|                                         A lesson, with its exercises below                                         |                                                   A timed run                                                   |
+| :----------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------: |
+| ![The lesson on changing words, with the list of chapters beside it and the first exercise below](docs/lesson.png) | ![The results of a timed run: exercises per minute, how many were clean, and the weakest lessons](docs/run.png) |
+|                                                **A tmux exercise**                                                 |                                                  **Settings**                                                   |
+|                      ![A tmux exercise that splits the window into two panes](docs/tmux.png)                       |             ![The settings page with a grid of themes, each in its own colours](docs/settings.png)              |
 
 ## Themes
 
@@ -74,18 +74,18 @@ pnpm dev
 
 Open the address it prints.
 
-| Key          | What it does                                   |
-| ------------ | ---------------------------------------------- |
-| `enter`      | Starts the drills of a lesson                  |
-| `ctrl+enter` | Starts the drill over, or restarts a timed run |
-| `ctrl+/`     | Shows the keys that solve the drill            |
+| Key          | What it does                                      |
+| ------------ | ------------------------------------------------- |
+| `enter`      | Starts the exercises of a lesson                  |
+| `ctrl+enter` | Starts the exercise over, or restarts a timed run |
+| `ctrl+/`     | Shows the keys that solve the exercise            |
 
 > [!NOTE]
 > On Windows and Linux the browser keeps `ctrl+t` and `ctrl+n` for itself, so three of the LazyVim keys cannot be pressed there. On a Mac they work.
 
 ## LazyVim and tmux
 
-You need neither of them to practise. Their screens are recordings of the real programs, one for every key of every drill, so they also work on the published site.
+You need neither of them to practise. Their screens are recordings of the real programs, one for every key of every exercise, so they also work on the published site.
 
 The tmux lessons use tmux's own keys and a few popular extra ones. To use the extra ones outside Vi-monkey, copy [`public/tmux.conf`](public/tmux.conf) to `~/.tmux.conf`.
 
@@ -95,11 +95,11 @@ The answers do not come from guesses:
 
 ```mermaid
 flowchart LR
-  A[A lesson makes<br>a drill] --> B[Neovim works out<br>the goal]
+  A[A lesson makes<br>an exercise] --> B[Neovim works out<br>the goal]
   B --> C{Chrome reaches it with<br>real key presses?}
   C -- no --> D[Thrown away]
   C -- yes --> E[A search looks for<br>shorter solutions]
-  E --> F[Drill with a par]
+  E --> F[Exercise with a par]
 ```
 
 LazyVim's and tmux's keys are read from the programs themselves.
@@ -115,7 +115,7 @@ Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every pag
 | Build         | [Vite](https://vite.dev), and [happy-dom](https://github.com/capricorn86/happy-dom) to write each page to HTML           |
 | Offline       | A service worker and a web app manifest, both written by hand                                                            |
 | Your progress | `localStorage` in your browser                                                                                           |
-| Drills        | [Neovim](https://neovim.io) works out the goals, and Chrome checks them                                                  |
+| Exercises     | [Neovim](https://neovim.io) works out the goals, and Chrome checks them                                                  |
 | Tests         | [Vitest](https://vitest.dev) and [Playwright](https://playwright.dev)                                                    |
 | Code style    | [oxlint](https://oxc.rs) and [Prettier](https://prettier.io)                                                             |
 | Feedback      | A Cloudflare Pages Function with [Nodemailer](https://nodemailer.com)                                                    |
@@ -129,29 +129,29 @@ Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every pag
 | `pnpm lint`         | Checks the code with oxlint and Prettier                                                                                             |
 | `pnpm format`       | Formats the code with Prettier                                                                                                       |
 | `pnpm test`         | Unit tests                                                                                                                           |
-| `pnpm test:browser` | Plays every drill and the app itself in Chrome                                                                                       |
+| `pnpm test:browser` | Plays every exercise and the app itself in Chrome                                                                                    |
 | `pnpm build`        | Checks types and writes a static site to `dist/`, with a file for every page                                                         |
-| `pnpm drills`       | Makes the drills and key lists again. Needs Neovim, LazyVim, tmux and Chrome                                                         |
+| `pnpm drills`       | Makes the exercises and key lists again. Needs Neovim, LazyVim, tmux and Chrome                                                      |
 | `pnpm screens`      | Records the LazyVim and tmux screens again, in about 6 minutes. Name keys to record only those, such as `pnpm screens " e" "tree a"` |
 | `pnpm themes`       | Downloads the themes and reads their colours again. Needs Neovim                                                                     |
 
 <details>
 <summary><b>What is in each folder</b></summary>
 
-| Folder              | What is in it                                                                |
-| ------------------- | ---------------------------------------------------------------------------- |
-| `src/lessons/`      | The lessons, and how each makes its drills                                   |
-| `src/vim/`          | The editor in the page: Vim, LazyVim's own keys, and when a drill is solved  |
-| `src/practice/`     | The drill on the page, your progress and the review plan                     |
-| `src/terminal/`     | Shows the recorded LazyVim and tmux screens in the page                      |
-| `src/views/`        | One file for each kind of page                                               |
-| `src/data/`         | Drills, key lists, recorded screens and themes. Scripts write the JSON files |
-| `functions/`        | Sends the feedback form by email, on Cloudflare Pages                        |
-| `scripts/drills/`   | Makes the drills with Neovim and Chrome                                      |
-| `scripts/keymaps/`  | Reads the keys from LazyVim and tmux                                         |
-| `scripts/terminal/` | Runs LazyVim and tmux in a closed-off folder to record their screens         |
-| `scripts/sw.js`     | The service worker, for use without a network                                |
-| `scripts/themes.ts` | The list of themes, and what reads their colours                             |
+| Folder              | What is in it                                                                   |
+| ------------------- | ------------------------------------------------------------------------------- |
+| `src/lessons/`      | The lessons, and how each makes its exercises                                   |
+| `src/vim/`          | The editor in the page: Vim, LazyVim's own keys, and when an exercise is solved |
+| `src/practice/`     | The exercise on the page, your progress and the review plan                     |
+| `src/terminal/`     | Shows the recorded LazyVim and tmux screens in the page                         |
+| `src/views/`        | One file for each kind of page                                                  |
+| `src/data/`         | Exercises, key lists, recorded screens and themes. Scripts write the JSON files |
+| `functions/`        | Sends the feedback form by email, on Cloudflare Pages                           |
+| `scripts/drills/`   | Makes the exercises with Neovim and Chrome                                      |
+| `scripts/keymaps/`  | Reads the keys from LazyVim and tmux                                            |
+| `scripts/terminal/` | Runs LazyVim and tmux in a closed-off folder to record their screens            |
+| `scripts/sw.js`     | The service worker, for use without a network                                   |
+| `scripts/themes.ts` | The list of themes, and what reads their colours                                |
 
 </details>
 
@@ -183,4 +183,4 @@ The feedback form needs Cloudflare Pages, which runs `functions/`, and a Gmail a
 - The extra tmux keys follow [Oh my tmux!](https://github.com/gpakosz/.tmux) and [tmux-pain-control](https://github.com/tmux-plugins/tmux-pain-control).
 - The icons on the LazyVim screens are a small part of [FiraCode Nerd Font Mono](https://github.com/ryanoasis/nerd-fonts), under the SIL Open Font License 1.1.
 
-Vi-monkey is not connected to any of these projects. Its lessons, drills and code are its own.
+Vi-monkey is not connected to any of these projects. Its lessons, exercises and code are its own.

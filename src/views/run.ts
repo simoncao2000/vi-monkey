@@ -51,7 +51,7 @@ export function run(root: HTMLElement, outer: AbortSignal) {
       { class: "modes" },
       el(
         "div",
-        { role: "group", "aria-label": "Drills" },
+        { role: "group", "aria-label": "Exercises" },
         ...Object.keys(GROUPS).map((g) => option(g, choice.group === g, () => (choice.group = g))),
       ),
       el(
@@ -134,7 +134,7 @@ export function run(root: HTMLElement, outer: AbortSignal) {
           "h1",
           {},
           results.length === 0
-            ? "No drills solved this time"
+            ? "No exercises solved this time"
             : same.length > 0 && results.length > best
               ? "New best"
               : "Run finished",
@@ -143,7 +143,7 @@ export function run(root: HTMLElement, outer: AbortSignal) {
           el(
             "dl",
             { class: "figures" },
-            el("dt", {}, "drills per minute"),
+            el("dt", {}, "exercises per minute"),
             el("dd", {}, String(Math.round((results.length * 60) / seconds))),
             el("dt", {}, "clean"),
             el("dd", {}, `${Math.round((100 * clean) / results.length)}%`),

@@ -675,7 +675,7 @@ export const power: Lesson[] = [
     "System clipboard",
     '"+y "+p',
     "change",
-    'Text that you copy in Vim stays in Vim. To use it in another app, copy it to the `+` register. That register is the clipboard of your computer.\n\nFor example, `"+yy` copies the line to the clipboard, and `"+p` pastes from it. In LazyVim, `y` and `p` use the clipboard on their own. These drills do not change your real clipboard.',
+    'Text that you copy in Vim stays in Vim. To use it in another app, copy it to the `+` register. That register is the clipboard of your computer.\n\nFor example, `"+yy` copies the line to the clipboard, and `"+p` pastes from it. In LazyVim, `y` and `p` use the clipboard on their own. These exercises do not change your real clipboard.',
     [
       ['" + y y', "copy the line to the clipboard"],
       ['" + y i w', "copy the word to the clipboard"],

@@ -44,7 +44,7 @@
 .status strong {
   display: inline-block;
   min-width: 3ch;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 500;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
@@ -52,13 +52,17 @@
 }
 .prompt {
   color: var(--text);
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   padding: 0.15rem 0 1rem;
   min-height: 3.1rem;
   text-wrap: pretty;
 }
 .stage {
   position: relative;
+  padding: 0.75rem 0;
+  border-radius: 8px;
+  background: var(--bg-deep);
+  overflow: hidden;
 }
 .editor .cm-editor {
   height: calc(var(--rows, 14) * var(--row));
@@ -74,6 +78,19 @@
 .editor .cm-content {
   padding: 0;
   caret-color: transparent;
+}
+.stage .editor .cm-line {
+  padding: 0 1rem 0 0.5rem;
+}
+.stage .editor .cm-gutters {
+  background: var(--bg-deep);
+}
+.stage .editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 3.25rem;
+  padding: 0 1rem 0 0.75rem;
+}
+.stage .editor .cm-activeLineGutter {
+  background: var(--bg-line);
 }
 .editor .cm-line {
   padding: 0 0.5rem;
@@ -207,6 +224,10 @@
   width: 100%;
   display: grid;
   place-items: center;
+}
+.door:focus-visible {
+  outline-offset: -2px;
+  border-radius: 8px;
 }
 .door kbd {
   margin-left: 0.75rem;

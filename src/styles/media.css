@@ -123,6 +123,16 @@
   h1 {
     font-size: 1.75rem;
   }
+  .stage {
+    padding: 0.45rem 0;
+  }
+  .stage .editor .cm-line {
+    padding: 0 0.5rem 0 0.35rem;
+  }
+  .stage .editor .cm-lineNumbers .cm-gutterElement {
+    min-width: 2rem;
+    padding: 0 0.5rem 0 0.35rem;
+  }
   .editor .cm-scroller {
     font-size: 0.875rem;
   }
@@ -147,6 +157,10 @@
   th,
   td {
     padding-left: 1rem;
+  }
+  /* A long name takes a second line, so the numbers after it stay in view. */
+  th:first-child {
+    white-space: normal;
   }
   .figures dd {
     font-size: 1.75rem;
