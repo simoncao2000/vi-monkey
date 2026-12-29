@@ -67,7 +67,7 @@ export const pages = new Map<string, Page>([
   [
     "/lazyvim/",
     {
-      title: "Learn LazyVim: free interactive keymap tutorial",
+      title: "Learn LazyVim keymaps online: free interactive practice",
       section: "/lazyvim/",
       show: course("lazyvim"),
       description: `Learn LazyVim's default keymaps with ${courses.lazyvim.length} free lessons. Press the keys for files, search, buffers, windows, code and git, and see what each one opens.`,
@@ -76,7 +76,7 @@ export const pages = new Map<string, Page>([
   [
     "/tmux/",
     {
-      title: "Learn tmux: interactive key bindings tutorial",
+      title: "Learn tmux online: free key bindings tutorial and practice",
       section: "/tmux/",
       show: course("tmux"),
       description: `Learn tmux key bindings with ${courses.tmux.length} free lessons. Split and move between panes, manage windows and sessions, and copy text without the mouse.`,

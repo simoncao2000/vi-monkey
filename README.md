@@ -27,11 +27,13 @@ Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives yo
 
 ## Features
 
-| Course      | Lessons | What you learn                                                                             |
-| ----------- | ------: | ------------------------------------------------------------------------------------------ |
-| **Vim**     |      69 | Motions, operators, text objects, visual mode, search, registers and macros                |
-| **LazyVim** |      46 | The default keys for files, search, buffers, windows, code, git, toggles and the file tree |
-| **tmux**    |      13 | Panes, windows, sessions and copy mode                                                     |
+| Course                                       | Lessons | What you learn                                                                             |
+| -------------------------------------------- | ------: | ------------------------------------------------------------------------------------------ |
+| **[Vim](https://vimonkey.app/)**             |      69 | Motions, operators, text objects, visual mode, search, registers and macros                |
+| **[LazyVim](https://vimonkey.app/lazyvim/)** |      46 | The default keys for files, search, buffers, windows, code, git, toggles and the file tree |
+| **[tmux](https://vimonkey.app/tmux/)**       |      13 | Panes, windows, sessions and copy mode                                                     |
+
+Each course has a cheat sheet to print: [Vim commands](https://vimonkey.app/vim-keys/), [LazyVim keymaps](https://vimonkey.app/lazyvim-keys/) and [tmux key bindings](https://vimonkey.app/tmux-keys/).
 
 - **Read, watch, press.** Each lesson explains a few keys, plays an example of each, and has up to 10 exercises right below.
 - **Real screens.** The LazyVim and tmux exercises show what the real programs do after every key, such as the menu that `space` opens. A wrong key shows what it opens too.
