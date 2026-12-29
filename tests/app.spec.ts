@@ -534,6 +534,11 @@ test("an example goes one key at a time, or at a lower speed", async ({ page }) 
   await page.getByRole("button", { name: "show example: t", exact: true }).click();
   const hit = page.locator(".example:visible .slots .hit");
   const button = (name: string) => page.locator(".example:visible").getByRole("button", { name, exact: true });
+  const opened = () =>
+    expect
+      .poll(() => page.locator(".example").evaluateAll((all) => all.flatMap((e) => e.getAnimations()).length))
+      .toBe(0);
+  await opened();
   await button("next key").click();
   await expect(hit).toHaveCount(1);
   await page.waitForTimeout(1200);
@@ -563,8 +568,45 @@ test("an example goes one key at a time, or at a lower speed", async ({ page }) 
   await expect(hit).toHaveCount(2);
   // The next example keeps the speed.
   await page.getByRole("button", { name: "show example: T", exact: true }).click();
+  await opened();
   await button("playback speed 0.25x").click();
   await expect(button("playback speed 1x")).toBeVisible();
+});
+
+test("an example opens and closes over a moment, also when you change your mind", async ({ page }) => {
+  await page.goto("/lesson/till-char/");
+  const button = page.getByRole("button", { name: / example: t$/ });
+  const box = page.locator(".example").first();
+  /** The height of the box on every frame until it rests. */
+  const heights = () =>
+    box.evaluate(async (e: HTMLElement) => {
+      const seen = [e.offsetHeight];
+      while (e.getAnimations().length > 0) {
+        await new Promise(requestAnimationFrame);
+        seen.push(e.offsetHeight);
+      }
+      return seen;
+    });
+  const click = () => button.evaluate((e) => (e as HTMLElement).click());
+  await expect(page.locator(".door")).toBeVisible();
+  await click();
+  const opening = await heights();
+  const full = opening.at(-1)!;
+  expect(full).toBeGreaterThan(200);
+  expect(opening.some((h) => h > 0 && h < full)).toBe(true);
+  expect(opening).toEqual(opening.toSorted((a, b) => a - b));
+  await click();
+  const closing = await heights();
+  expect(closing.some((h) => h > 0 && h < full)).toBe(true);
+  await expect(box).toBeHidden();
+  // Opened again before it is closed, it stays open.
+  await click();
+  await click();
+  await click();
+  await heights();
+  await expect(button).toHaveText("hide example");
+  await expect(box.locator(".slots .hit").first()).toBeVisible();
+  expect(await box.evaluate((e: HTMLElement) => e.offsetHeight)).toBe(full);
 });
 
 test("an example during the drills starts the drill again when you come back to it", async ({ page }) => {
@@ -579,6 +621,15 @@ test("an example during the drills starts the drill again when you come back to 
   await expect(page.locator(".example:visible .slots .hit").first()).toBeVisible();
   await page.locator(".drill .stage").click();
   await expect(page.locator(".example:visible")).toHaveCount(0);
+  await expect(page.locator(".count")).toContainText(/^0 \//);
+  // Also one that you closed yourself, because its text is still in the registers.
+  await press(page, keys[0]!);
+  const button = page.getByRole("button", { name: / example/ }).first();
+  await button.click();
+  await expect(page.locator(".example:visible .slots .hit").first()).toBeVisible();
+  await button.click();
+  await expect(page.locator(".example:visible")).toHaveCount(0);
+  await page.locator(".drill .stage").click();
   await expect(page.locator(".count")).toContainText(/^0 \//);
   await press(page, keys);
   await expect(page.locator(".message")).toHaveText("Clean");

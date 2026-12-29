@@ -40,6 +40,8 @@
   grid-column: 1 / -1;
   min-width: 0;
   padding: 0.25rem 0 1rem;
+  /* While it opens or closes. The sides leave room for a focus ring. */
+  clip-path: inset(0 -1rem);
 }
 .example .editor .cm-scroller {
   font-size: 1rem;
