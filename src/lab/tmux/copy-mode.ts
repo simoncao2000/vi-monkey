@@ -30,8 +30,7 @@ export class CopyMode implements Mode {
     this.#height = height;
     this.#around = around;
     this.cursor = cursor;
-    this.#top = this.#lastTop;
-    this.#goTo(cursor.x, cursor.y);
+    this.#top = Math.min(this.#lastTop, cursor.y);
   }
 
   /** The first row on the screen when it shows the end of the text. */
@@ -52,17 +51,28 @@ export class CopyMode implements Mode {
 
   // ---- Moving
 
+  /** Spaces at the end of a row do not count. */
+  #lengthOf(row: number) {
+    return this.#rows[row]!.trimEnd().length;
+  }
+  /** Goes to a place in a row. As in tmux, the place after the last character is one too. */
   #goTo(x: number, y: number) {
     const row = Math.min(Math.max(y, 0), this.#rows.length - 1);
-    this.cursor = { x: Math.min(Math.max(x, 0), Math.max(this.#rows[row]!.length - 1, 0)), y: row };
+    this.cursor = { x: Math.min(Math.max(x, 0), this.#lengthOf(row)), y: row };
     this.#top = Math.min(Math.max(this.#top, row - this.#height + 1), row);
   }
-  #move(x: number, y: number) {
-    this.#goTo(this.cursor.x + x, this.cursor.y + y);
+  #moveInRow(by: number) {
+    const { x, y } = this.cursor;
+    if (by < 0 || x + by < this.#lengthOf(y)) this.#goTo(x + by, y);
+  }
+  /** At the end of a row, it goes to the end of the other one. */
+  #moveRows(by: number) {
+    const { x, y } = this.cursor;
+    this.#goTo(x >= this.#lengthOf(y) ? Infinity : x, y + by);
   }
   #scroll(rows: number) {
     this.#top = Math.min(Math.max(this.#top + rows, 0), this.#lastTop);
-    this.#move(0, rows);
+    this.#moveRows(rows);
   }
   /** Goes to the next place where this fits, or to the one before. A search goes on at the other end. */
   #find(what: RegExp, back: boolean, { end = false, around = false } = {}) {
@@ -86,7 +96,7 @@ export class CopyMode implements Mode {
     return new RegExp(text.replace(/[^\w\s]/g, "\\$&"), /[A-Z]/.test(text) ? "g" : "gi");
   }
   #ask(back: boolean) {
-    this.#around.ask(back ? "(search up)" : "(search down)", (text) => {
+    this.#around.ask(back ? "(search up) " : "(search down) ", (text) => {
       this.#search = { text, back };
       if (text) this.#searchOn(back);
     });
@@ -118,14 +128,14 @@ export class CopyMode implements Mode {
   }
 
   readonly #keys: Record<string, () => void> = {
-    h: () => this.#move(-1, 0),
-    "<Left>": () => this.#move(-1, 0),
-    l: () => this.#move(1, 0),
-    "<Right>": () => this.#move(1, 0),
-    j: () => this.#move(0, 1),
-    "<Down>": () => this.#move(0, 1),
-    k: () => this.#move(0, -1),
-    "<Up>": () => this.#move(0, -1),
+    h: () => this.#moveInRow(-1),
+    "<Left>": () => this.#moveInRow(-1),
+    l: () => this.#moveInRow(1),
+    "<Right>": () => this.#moveInRow(1),
+    j: () => this.#moveRows(1),
+    "<Down>": () => this.#moveRows(1),
+    k: () => this.#moveRows(-1),
+    "<Up>": () => this.#moveRows(-1),
     "0": () => this.#goTo(0, this.cursor.y),
     "^": () => this.#goTo(this.#rows[this.cursor.y]!.search(/\S|$/), this.cursor.y),
     $: () => this.#goTo(Infinity, this.cursor.y),
@@ -133,7 +143,7 @@ export class CopyMode implements Mode {
     b: () => this.#find(/\w+|[^\w\s]+/g, true),
     e: () => this.#find(/\w+|[^\w\s]+/g, false, { end: true }),
     g: () => this.#goTo(0, 0),
-    G: () => this.#goTo(0, this.#rows.length - 1),
+    G: () => this.#goTo(Infinity, this.#rows.length - 1),
     H: () => this.#goTo(0, this.#top),
     M: () => this.#goTo(0, this.#top + Math.floor((this.#height - 1) / 2)),
     L: () => this.#goTo(0, this.#top + this.#height - 1),
@@ -176,7 +186,8 @@ export class CopyMode implements Mode {
       const columns = this.#rows[y] === undefined ? undefined : this.#selected(y);
       if (columns) canvas.colour(box.x + columns[0], box.y + row, columns[1] - columns[0], "selected");
     }
-    const scrolled = `[${this.scrolled}/${this.#lastTop}]`;
+    const found = this.#search?.text ? this.#rows.join("\n").match(this.#searched)?.length : undefined;
+    const scrolled = `[${this.scrolled}/${this.#lastTop}]${found ? ` (${found} results)` : ""}`;
     canvas.text(box.x + box.width - scrolled.length, box.y, scrolled, "selected");
     canvas.cursor = [box.x + this.cursor.x, box.y + this.cursor.y - this.#top, 0];
   }

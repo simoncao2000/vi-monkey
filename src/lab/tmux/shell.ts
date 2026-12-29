@@ -1,9 +1,13 @@
+import { serverLog } from "../project.ts";
 import { namesIn, resolve, textOf } from "./files.ts";
+import git from "./git.json" with { type: "json" };
 
 const PROMPT = "$ ";
 const HELP = [
   "This is a small shell with a sample project. It knows:",
   "  ls  cd  cat  pwd  echo  seq  history  clear  exit",
+  "  git status, log, log --oneline, diff, branch and stash list",
+  "  npm start, which goes on until ctrl+c",
   "  tmux ls, tmux new -s name, tmux attach -t name, and other tmux commands",
 ];
 
@@ -25,6 +29,8 @@ export class Shell {
   past: string[] = [];
   /** How far back the arrows went in them. */
   #back = 0;
+  /** A command goes on until ctrl+c, so there is no prompt. */
+  #running = false;
   readonly #host: Host;
 
   constructor(host: Host, lines: string[] = [], folder = "") {
@@ -35,6 +41,10 @@ export class Shell {
 
   /** Everything on the screen and above it, in rows of this width, and where the cursor is in them. */
   rows(width: number) {
+    if (this.#running) {
+      const rows = [...wrap(this.lines, width), ""];
+      return { rows, x: 0, y: rows.length - 1 };
+    }
     const rows = wrap([...this.lines, PROMPT + this.typed], width);
     const typedRows = wrap([PROMPT + this.typed], width).length;
     const cursor = PROMPT.length + this.at;
@@ -44,8 +54,19 @@ export class Shell {
   }
 
   press(key: string) {
+    if (this.#running) {
+      if (key !== "<C-c>") return;
+      this.lines.push("^C");
+      this.#running = false;
+      return;
+    }
     if (key.length === 1) return this.#insert(key);
     this.#editing[key]?.();
+  }
+  /** Starts the server of the project. */
+  serve() {
+    this.#running = true;
+    return serverLog.trimEnd().split("\n");
   }
   /** Types a text, such as a pasted one. The end of a line runs it. */
   paste(text: string) {
@@ -148,6 +169,9 @@ export class Shell {
       this.#host.exit();
       return [];
     },
+    git: (words) => (git as Record<string, string[]>)[words.join(" ")] ?? [`git ${words.join(" ")}: not in this lab`],
+    serve: () => this.serve(),
+    npm: (words) => (words.join(" ") === "start" ? this.serve() : [`npm ${words.join(" ")}: not in this lab`]),
     tmux: (words) => this.#host.tmux(words.join(" ")),
   };
 }

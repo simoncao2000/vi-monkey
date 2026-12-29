@@ -2,7 +2,7 @@
 // everything runs from a copy, with a home folder and a tmux server of its own.
 import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { inTmux, sceneOf } from "./scenes.ts";
+import { inTmux, sceneOf } from "../../src/terminal/scenes.ts";
 import { remove, start, type Session } from "./session.ts";
 import { copyLazyVim, prepare } from "./workspace.ts";
 

@@ -1060,7 +1060,7 @@ test("a drill that asks for one key does not take another key with the same comm
     if (prompt === "Open a pane on the right with tmux's own key") {
       await press(page, "<C-b>|");
       await expect(page.locator(".message")).toContainText("Not that key");
-      await press(page, "%");
+      await press(page, "<C-b>%");
       await expect(page.locator(".message")).toContainText("Solved");
     } else {
       // Without that wish, tmux's own key is as good as the other one.

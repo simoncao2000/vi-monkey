@@ -18,7 +18,7 @@ export type Screens = {
 };
 
 /** The name of a command's recording. The same keys do something else inside a window, so those start with its name. */
-export const screenId = (panel: Panel | undefined, keys: string) => (panel ? `${panel} ${keys}` : keys);
+export const screenId = (panel: "main" | Panel = "main", keys: string) => (panel === "main" ? keys : `${panel} ${keys}`);
 const PANEL = /^(tree|picker|menu|tmux|copy) /;
 export const panelOf = (id: string) => (PANEL.exec(id)?.[1] ?? "main") as "main" | Panel;
 export const keysOf = (id: string) => id.replace(PANEL, "");

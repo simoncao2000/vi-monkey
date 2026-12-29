@@ -10,7 +10,7 @@
     "format": "prettier --write .",
     "drills": "node scripts/drills/drills.ts",
     "screens": "node scripts/terminal/record.ts",
-    "lab": "node scripts/lab/pack.ts",
+    "lab": "node scripts/lab/pack.ts && node scripts/lab/git.ts",
     "themes": "node scripts/themes.ts",
     "test": "vitest run .test.ts",
     "test:browser": "playwright test"

@@ -10,7 +10,7 @@ import { tokens } from "../../src/keys.ts";
 import keymap from "../../src/data/lazyvim.json" with { type: "json" };
 import { startsOf } from "../../src/vim/commands.ts";
 import { keysOf, MENU, MENUS_FROM, panelOf, screenId, type Cursor, type Screens } from "../../src/terminal/screens.ts";
-import { scenes } from "./scenes.ts";
+import { scenes } from "../../src/terminal/scenes.ts";
 import { saveIcons } from "./icons.ts";
 import { cursorOf, paint, type Shot } from "./paint.ts";
 import { openStage } from "./stage.ts";

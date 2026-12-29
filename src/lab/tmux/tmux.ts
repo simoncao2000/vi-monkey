@@ -25,6 +25,8 @@ export class Tmux {
   /** The session on the screen. If there is none, the screen shows the shell that tmux was started from. */
   attached?: Session;
   readonly outside: Shell;
+  /** Hears of every command that a key ran, with its id as in src/terminal/screens.ts. */
+  ran?: (id: string) => void;
   /** A question or a list, which goes before the mode of a pane. */
   mode?: Mode;
   /** Shown on the bottom line until the next key. */
@@ -39,8 +41,8 @@ export class Tmux {
   /** Until when a key that repeats needs no prefix. */
   #repeatsUntil = 0;
 
-  constructor(started: string) {
-    this.outside = new Shell({ tmux: (command) => this.#runInShell(command, "outside"), exit: () => {} }, [started]);
+  constructor() {
+    this.outside = new Shell({ tmux: (command) => this.#runInShell(command, "outside"), exit: () => {} });
   }
 
   // ---- Keys and commands
@@ -54,13 +56,19 @@ export class Tmux {
     if (this.#prefixed || (binding?.repeats && now < this.#repeatsUntil)) {
       this.#prefixed = false;
       this.#repeatsUntil = binding?.repeats ? now + REPEAT_TIME : 0;
-      if (binding) this.run(binding.command);
-      else if (aboutKey(key)) this.message = `This lab does not have that key. In tmux it does this: ${aboutKey(key)}`;
+      if (binding) {
+        this.run(binding.command);
+        this.ran?.(`tmux ${PREFIXES[0]}${key}`);
+      } else if (aboutKey(key))
+        this.message = `This lab does not have that key. In tmux it does this: ${aboutKey(key)}`;
       return;
     }
     this.#repeatsUntil = 0;
     if (PREFIXES.includes(key)) this.#prefixed = true;
-    else (this.pane.mode ?? this.pane.shell).press(key);
+    else if (this.pane.mode) {
+      this.pane.mode.press(key);
+      this.ran?.(`copy ${key}`);
+    } else this.pane.shell.press(key);
   }
 
   /** Runs a command for a key or for the command line. `answer` takes the place of "%%" in it. */
@@ -75,7 +83,9 @@ export class Tmux {
   /** Runs a command that was typed in a shell. It returns what the shell prints. */
   #runInShell(command: string, from: From) {
     try {
-      return runCommand(this, command || "new-session", from);
+      const printed = runCommand(this, command || "new-session", from);
+      this.ran?.(`tmux tmux ${command}<CR>`);
+      return printed;
     } catch (problem) {
       return [messageOf(problem)];
     }

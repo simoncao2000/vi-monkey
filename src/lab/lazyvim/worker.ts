@@ -10,7 +10,10 @@ export type FromNeovim = { message: unknown[] } | { ended: string };
 
 const HOME = "/home";
 const PROJECT = `${HOME}/shop`;
-const ARGUMENTS = ["nvim", "--embed", "-n", "-i", "NONE", `${PROJECT}/src/cart.ts`];
+/** The files that are open, and the place in them where the recordings of the exercises start too. */
+const FILES = ["src/api/orders.ts", "src/cart.ts", "src/tax.ts"].map((file) => `${PROJECT}/${file}`);
+const START = ["-c", "buffer cart.ts", "-c", "call cursor(21, 22)"];
+const ARGUMENTS = ["nvim", "--embed", "-n", "-i", "NONE", ...FILES, ...START];
 const ENVIRONMENT = { HOME, PROJECT, PWD: PROJECT, VIMRUNTIME: "/runtime", PATH: "/bin", TMPDIR: "/tmp" };
 
 /** What the page sends to Neovim. */

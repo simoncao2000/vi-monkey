@@ -1,4 +1,4 @@
-import { panelOf } from "../../src/terminal/screens.ts";
+import { panelOf } from "./screens.ts";
 
 /**
  * What to do before a recording. Without an entry it starts in src/cart.ts, on `total` in the last function, with the

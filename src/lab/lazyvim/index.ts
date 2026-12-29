@@ -1,17 +1,57 @@
-import type { Lab } from "../lab.ts";
-import { startNeovim } from "./neovim.ts";
+import keymap from "../../data/lazyvim.json" with { type: "json" };
+import { tokens } from "../../keys.ts";
+import { sceneOf } from "../../terminal/scenes.ts";
+import { screenId } from "../../terminal/screens.ts";
+import type { Lab, StartExercise } from "../lab.ts";
+import { startNeovim, type Neovim } from "./neovim.ts";
 import { tasks } from "./tasks.ts";
+
+const keysOfAll = {
+  main: Object.keys(keymap.keys),
+  tree: Object.keys(keymap.panels.tree),
+  picker: Object.keys(keymap.panels.picker),
+};
+type Window = keyof typeof keysOfAll;
+
+/** A Neovim that waits for the next exercise, so the next one starts at once. */
+let spare: Neovim | undefined;
+/** Closes it, when the exercises are over. */
+export function closeSpare() {
+  spare?.stop();
+  spare = undefined;
+}
+
+/** Goes to where the exercise starts. Windows open in steps, so each step waits for the last one. */
+async function prepare(neovim: Neovim, id: string) {
+  for (const step of [sceneOf(id).before ?? []].flat()) {
+    for (const key of tokens(step)) neovim.press(key);
+    await neovim.still(100, 1500);
+  }
+}
+
+export const startExercise: StartExercise = async (id, events) => {
+  const neovim = spare ?? startNeovim();
+  spare = undefined;
+  await neovim.ready;
+  await neovim.still(30, 500);
+  await prepare(neovim, id);
+  neovim.heard.ran = (window, keys) => events.ran?.(screenId(window as Window, keys!));
+  await neovim.lua(`require("lab.commands").watch(...)`, keysOfAll);
+  neovim.show(events);
+  spare = startNeovim();
+  return neovim;
+};
 
 /** The real LazyVim. A goal is a Lua expression, and can use the functions in nvim/lua/lab/goals.lua. */
 export const lab: Lab<string> = {
   tasks,
-  async start(draw, ended) {
-    const neovim = startNeovim(draw, ended);
+  async start(events) {
+    const neovim = startNeovim();
     await neovim.ready;
+    neovim.show(events);
     return {
-      press: (key) => neovim.input(key === "<" ? "<lt>" : key),
-      meets: async (goal) =>
-        (await neovim.lua(`return (require("lab.goals").check(${JSON.stringify(goal)}))`)) === true,
+      press: neovim.press,
+      meets: async (goal) => (await neovim.lua(`return (require("lab.goals").check(...))`, goal)) === true,
       stop: neovim.stop,
     };
   },

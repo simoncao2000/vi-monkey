@@ -78,6 +78,9 @@ export function draw(tmux: Tmux): Picture {
     canvas.cursor = undefined;
     tmux.mode.draw(canvas, ROOM);
   }
-  if (tmux.message) drawMessage(canvas, tmux.message);
+  if (tmux.message) {
+    canvas.cursor = undefined;
+    drawMessage(canvas, tmux.message);
+  }
   return canvas.picture();
 }

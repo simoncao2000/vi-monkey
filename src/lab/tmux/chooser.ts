@@ -11,8 +11,8 @@ export type Choice = {
   open?: boolean;
 };
 
-/** A list to choose from, with a look at the chosen thing below it. */
-export function chooser(choices: Choice[], current: Choice | undefined, close: () => void): Mode {
+/** A list to choose from, with a look at the chosen thing below it. `order` says what it is sorted by. */
+export function chooser(choices: Choice[], current: Choice | undefined, order: string, close: () => void): Mode {
   const rowsOf = () =>
     choices.flatMap((choice) => {
       const inside = (choice.open && choice.inside) || [];
@@ -22,7 +22,7 @@ export function chooser(choices: Choice[], current: Choice | undefined, close: (
         ...inside.map((child, i) => ({
           choice: child,
           parent: choice,
-          text: `${i === inside.length - 1 ? "└" : "├"}─> ${child.name}: ${child.about}`,
+          text: `${i === inside.length - 1 ? "└" : "├"}─> + ${child.name}: ${child.about}`,
         })),
       ];
     });
@@ -64,7 +64,7 @@ export function chooser(choices: Choice[], current: Choice | undefined, close: (
       canvas.colour(0, at - top, width, "selected");
 
       const { name, preview } = rows[at]!.choice;
-      canvas.text(0, listed, `┌ ${name} ${"─".repeat(width)}`, "plain", width - 1);
+      canvas.text(0, listed, `┌ ${name} (sort: ${order}) ${"─".repeat(width)}`, "plain", width - 1);
       canvas.text(width - 1, listed, "┐");
       for (let y = listed + 1; y < height - 1; y++) for (const x of [0, width - 1]) canvas.text(x, y, "│");
       canvas.text(0, height - 1, `└${"─".repeat(width - 2)}┘`);

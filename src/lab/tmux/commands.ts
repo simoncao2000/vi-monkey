@@ -222,7 +222,7 @@ const commands: Record<string, Command> = {
           ),
       );
       if (!found.length) throw new Problem(`no window has: ${text}`);
-      tmux.mode = chooser(found, undefined, tmux.closeMode);
+      tmux.mode = chooser(found, undefined, "index", tmux.closeMode);
     },
   },
 
@@ -281,7 +281,7 @@ const commands: Record<string, Command> = {
       }));
       const current = choices[sessions.indexOf(tmux.session)]!;
       const window = current.inside![tmux.session.windows.indexOf(tmux.window)];
-      tmux.mode = chooser(choices, open ? window : current, tmux.closeMode);
+      tmux.mode = chooser(choices, open ? window : current, "index", tmux.closeMode);
     },
   },
 
@@ -306,11 +306,11 @@ const commands: Record<string, Command> = {
       newestCopy(tmux);
       const choices = tmux.copied.map(({ name, text }) => ({
         name,
-        about: JSON.stringify(text),
+        about: JSON.stringify(text).slice(1, -1),
         preview: text.split("\n"),
         choose: () => tmux.paste(text),
       }));
-      tmux.mode = chooser(choices, undefined, tmux.closeMode);
+      tmux.mode = chooser(choices, undefined, "time", tmux.closeMode);
     },
   },
 

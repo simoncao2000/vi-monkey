@@ -3,6 +3,7 @@ import keymap from "../data/lazyvim.json" with { type: "json" };
 import tmux from "../data/tmux.json" with { type: "json" };
 import { tokens } from "../keys.ts";
 import type { Panel } from "../lessons/types.ts";
+import { keysOf, panelOf, screenId } from "../terminal/screens.ts";
 
 type Commands = Record<string, string>;
 export const LAZYVIM: Commands = keymap.keys;
@@ -32,6 +33,35 @@ const TABLES = {
   tmux: tableOf(TMUX),
   copy: tableOf(tmux.copy),
 } satisfies Record<"main" | Panel, unknown>;
+
+/** Every way to type a command, or only the one that the drill asks for. */
+const waysTo = (commands: Commands, name: string, only?: string) =>
+  Object.keys(commands).filter(
+    (keys) => commands[keys] === name && (!only || keys.replace(/^<C-a>/, "<C-b>") === only),
+  );
+/** The name of the command with this id, such as "tree a". */
+export const commandNamed = (id: string) => TABLES[panelOf(id)].commands[keysOf(id)];
+
+/** Follows the keys of one command while the program itself runs them. */
+export function createWay(list: "main" | Panel, name: string, only?: string) {
+  const ways = waysTo(TABLES[list].commands, name, only);
+  const starts = startsOf(ways);
+  let way: string[] = [];
+  const typed = () => way.join("");
+  return {
+    ids: ways.map((keys) => screenId(list, keys)),
+    /** Whether the next key belongs to a command that has begun, even if it is Tab. */
+    holding: () => way.length > 0,
+    /** Takes a key. Returns the part of the command that the last keys are. */
+    press(token: string) {
+      way = [...way, token];
+      while (way.length && !starts.has(typed()) && !ways.includes(typed())) way.shift();
+      const now = way;
+      if (ways.includes(typed())) way = [];
+      return now;
+    },
+  };
+}
 
 export type CommandEvents = {
   onCommand: (name: string) => void;
@@ -63,9 +93,7 @@ export function createCommandKeys(events: CommandEvents) {
     reset(list: "main" | Panel, name: string, only?: string) {
       table = TABLES[list];
       goal = name;
-      ways = Object.keys(table.commands).filter(
-        (keys) => table.commands[keys] === name && (!only || keys.replace(/^<C-a>/, "<C-b>") === only),
-      );
+      ways = waysTo(table.commands, name, only);
       held = way = "";
     },
     /** Whether a longer command has begun, so even Tab belongs to it. */

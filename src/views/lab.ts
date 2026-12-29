@@ -1,6 +1,6 @@
 import { el, withKeys } from "../dom.ts";
 import { isModifier, labKeyOf } from "../keys.ts";
-import type { Lab, Program } from "../lab/lab.ts";
+import type { Lab } from "../lab/lab.ts";
 import { createDimmer } from "../practice/dim.ts";
 import { getData, setData } from "../practice/store.ts";
 import { createScreen, screenAfter, type Picture } from "../terminal/recording.ts";
@@ -78,7 +78,7 @@ export function lab(root: HTMLElement, signal: AbortSignal, id: keyof typeof LAB
 
   const dimmer = createDimmer(signal);
   let found: Lab<unknown> | undefined;
-  let program: Program<unknown> | undefined;
+  let program: Awaited<ReturnType<Lab<unknown>["start"]>> | undefined;
   /** Goes up with every start, so what an older program still sends is left out. */
   let turn = 0;
   let done = getData().labs?.[id] ?? 0;
@@ -147,7 +147,10 @@ export function lab(root: HTMLElement, signal: AbortSignal, id: keyof typeof LAB
         screen.draw(picture);
         void check();
       };
-      const started = await found.start(draw, (reason) => now === turn && hold(`${reason} Start over to go on.`));
+      const started = await found.start({
+        draw,
+        ended: (reason) => now === turn && hold(`${reason} Start over to go on.`),
+      });
       if (now !== turn) return started.stop();
       program = started;
       hold("Click or press any key to continue");
