@@ -69,12 +69,13 @@ export function createLive(events: Required<Events>, signal: AbortSignal) {
   }
 
   return {
-    /** Gets LazyVim ready for the next exercises, if this one could use it. */
-    warmUp(id: string | undefined) {
+    /** Gets LazyVim ready, if this exercise could use it, and says when it is. */
+    warmUp(id: string | undefined, ready: () => void) {
       if (!id || inTmux(id) || !runsInBrowser(id) || !mayWarmUp()) return;
       PROGRAMS.lazyvim()
         .then(({ warmUp }) => warmUp(signal))
         .then(() => usable.add("lazyvim"))
+        .then(ready)
         .catch(() => {});
     },
     start(id: string) {

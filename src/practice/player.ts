@@ -53,6 +53,7 @@ const BLOCKED = {
   mouse: "The mouse is off here. Move with the keyboard.",
 };
 
+const ELSEWHERE = "Those are the keys, but not in this place. Press esc and try again, or reset the exercise.";
 const STARTING = "Starting. Your keys follow in a moment.";
 
 export function createPlayer(options: Options) {
@@ -125,9 +126,9 @@ export function createPlayer(options: Options) {
         if (phase !== "typing") return;
         const name = commandNamed(id);
         if (way?.ids.includes(id)) solve(name);
-        // Another way to do the same is still a wrong key, when the drill asks for one way only.
-        else if (name && drill.goal.kind === "command" && name !== drill.goal.name)
-          message.textContent = `That key is for: ${name}`;
+        else if (name && drill.goal.kind === "command")
+          message.textContent =
+            name === drill.goal.name ? "That works too, but this one asks for other keys" : `That key is for: ${name}`;
       },
       // Without the program, the exercise starts again, with recorded screens if it has to.
       ended: () => phase !== "solved" && reset(),
@@ -168,7 +169,7 @@ export function createPlayer(options: Options) {
         message.textContent =
           soFar !== "" && !drill.keys.startsWith("tmux")
             ? "Not that key. Go on from here, or press esc to begin again."
-            : "Not that key";
+            : "Not that key. This is a recording, so only the right keys work.";
       // A wrong key shows what it opens too. Without a picture of that, the screen stays with the right keys.
       showAfter(...(right ? [] : [tried]), soFar, "");
       kept.length = tokens(soFar).length;
@@ -199,6 +200,7 @@ export function createPlayer(options: Options) {
   });
 
   function solve(command?: string) {
+    clearTimeout(timer);
     phase = "solved";
     const clean = !helped && !retried && pressed.length <= drill.par;
     const result = { drill, typed: pressed, ms: performance.now() - startedAt, clean };
@@ -254,7 +256,12 @@ export function createPlayer(options: Options) {
     way = undefined;
     if (enter && id && runsNow(id) && drill.goal.kind === "command")
       way = createWay(panel, drill.goal.name, drill.only && drill.keys);
-    else live.warmUp(id);
+    else
+      live.warmUp(id, () => {
+        // The recorded screen looks the same, so between two commands the program can take its place.
+        const idle = phase !== "solved" && kept.length === 0 && !root.classList.contains("away");
+        if (enter && drill === next && idle) reset();
+      });
     // A program that runs already shows its next screen at once.
     if (!way || !live.ready()) showAfter("");
     if (way) live.start(id!);
@@ -266,10 +273,11 @@ export function createPlayer(options: Options) {
   }
   function pressLive(token: string) {
     if (phase !== "typing") return true;
-    const { right, again } = way!.press(token);
-    if (again) live.start(recordingId(drill)!);
+    const { right, done } = way!.press(token);
     kept = right;
-    if (!kept.length) message.textContent = "Not that key";
+    clearTimeout(timer);
+    // Such as in insert mode, or in a window that another key opened.
+    if (done) timer = window.setTimeout(() => live.ready() && (message.textContent = ELSEWHERE), 1000);
     // Most of the time a program waits already.
     window.setTimeout(() => {
       if (way && phase === "typing" && !live.ready() && !message.textContent) message.textContent = STARTING;

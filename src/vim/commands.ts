@@ -42,31 +42,29 @@ const waysTo = (commands: Commands, name: string, only?: string) =>
 /** The name of the command with this id, such as "tree a". */
 export const commandNamed = (id: string) => TABLES[panelOf(id)].commands[keysOf(id)];
 
-/** Follows the keys of one command while the program itself runs them. */
+/**
+ * Follows the keys of one command while the program itself runs them. Every key goes to the program, and only the program
+ * says when the command ran. This is for the slots below it.
+ */
 export function createWay(list: "main" | Panel, name: string, only?: string) {
   const table = TABLES[list];
   const ways = waysTo(table.commands, name, only);
   const starts = startsOf(ways);
   /** The start of a command, the right one or another. */
   let held: string[] = [];
-  /** Whether the last keys did something else, or nothing. */
-  let astray = false;
   return {
     ids: ways.map((keys) => screenId(list, keys)),
     /** Whether the next key belongs to a command that has begun, even if it is Tab. */
     holding: () => held.length > 0,
-    /** Takes a key. You see what a wrong one does, and `again` says that the exercise has to start again before this one. */
+    /** Takes a key. Gives the keys that are right so far, and whether they are the whole command. */
     press(token: string) {
       const longer = [...held, token].join("");
-      const wrong = held.length > 0 && !starts.has(held.join(""));
-      const again = astray || (wrong && !table.starts.has(longer) && !(longer in table.commands));
-      const keys = again ? [token] : [...held, token];
+      // A key that does not go on with the last ones may begin a command of its own, as space after `i`.
+      const keys = table.starts.has(longer) || longer in table.commands ? [...held, token] : [token];
       const typed = keys.join("");
       const done = ways.includes(typed);
-      const begun = table.starts.has(typed);
-      held = begun ? keys : [];
-      astray = !done && !begun;
-      return { right: done || starts.has(typed) ? [...keys] : [], again };
+      held = table.starts.has(typed) ? keys : [];
+      return { right: done || starts.has(typed) ? [...keys] : [], done };
     },
   };
 }
