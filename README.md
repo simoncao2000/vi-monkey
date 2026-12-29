@@ -38,6 +38,7 @@ Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives yo
 - **Any correct route counts.** Vim drills check the result, not the exact keys. Every drill has a par, like a hole in golf.
 - **The shortest solution, afterwards.** You see your own keys next to the shortest ones known.
 - **Your own keymap.** In the settings, leave Insert mode with `jk`, `jj` or `kj`, use `H` and `L` for the ends of the line, `Y` for `y$` or `;` for `:`. They work in the Vim drills.
+- **Best times.** Each lesson shows your time and keeps your best one.
 - **Timed runs.** Solve as many drills as you can in 30 or 60 seconds.
 - **Spaced review.** A lesson you passed comes back after a day, then after longer and longer breaks.
 - **Cheat sheets.** Every key from the lessons, on three pages you can print.

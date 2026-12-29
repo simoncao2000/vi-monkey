@@ -127,7 +127,6 @@ export function createPlayer(options: Options) {
       if (phase === "solved") return;
       if (phase === "waiting") {
         phase = "typing";
-        startedAt = performance.now();
         options.onFirstKey?.();
       }
       document.body.classList.add("typing");
@@ -297,6 +296,7 @@ export function createPlayer(options: Options) {
     play(next: Drill) {
       helped = false;
       retried = false;
+      startedAt = performance.now();
       root.classList.remove("shut");
       box.inert = false;
       options.door?.remove();

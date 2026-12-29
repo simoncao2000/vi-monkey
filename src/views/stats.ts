@@ -60,7 +60,7 @@ export function stats(root: HTMLElement) {
           l.title,
           String(l.attempts),
           `${Math.round((100 * l.clean) / l.attempts)}%`,
-          l.bestMs === null ? "none yet" : seconds(l.bestMs),
+          l.fastestMs === undefined ? "none yet" : seconds(l.fastestMs),
           l.due === null ? "not passed" : l.due <= today ? "today" : short(new Date(`${l.due}T00:00`)),
         ]),
       ),
