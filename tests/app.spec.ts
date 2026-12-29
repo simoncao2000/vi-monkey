@@ -514,6 +514,20 @@ test("a marked selection also marks the blank line inside it", async ({ page }) 
   await expect(page.locator(".cm-line").nth(1).locator(".mark-empty")).toHaveCount(1);
 });
 
+test("the page stays dim when the mouse shakes a little while you type, and comes back when it moves", async ({
+  page,
+}) => {
+  await openLesson(page, "hjkl");
+  const body = page.locator("body");
+  await page.mouse.move(600, 400);
+  await page.keyboard.press("l");
+  await expect(body).toHaveClass("typing");
+  await page.mouse.move(601, 400);
+  await expect(body).toHaveClass("typing");
+  await page.mouse.move(700, 500);
+  await expect(body).not.toHaveClass("typing");
+});
+
 test("each course has its own chapters and progress", async ({ page }) => {
   await seed(page, { "lazyvim-files": passed("2099-01-01") });
   await page.goto("/");
