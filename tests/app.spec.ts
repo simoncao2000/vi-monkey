@@ -823,6 +823,19 @@ test("only the open lesson's chapter stands out, until the list is used", async 
   await expect(other).toHaveCSS("opacity", "1");
 });
 
+test("the chapters stay as they are when you click another lesson", async ({ page }) => {
+  await page.goto("/lesson/words/");
+  const list = await page.locator(".chapters").elementHandle();
+  await page.locator(".chapters a", { hasText: "Fix one letter" }).hover();
+  const other = page.locator(".chapters section").first();
+  await expect(other).toHaveCSS("opacity", "1");
+  await page.locator(".chapters a", { hasText: "Fix one letter" }).click();
+  await expect(page.locator("h1")).toHaveText("Fix one letter");
+  await expect(page.locator(".chapters [aria-current]")).toContainText("Fix one letter");
+  expect(await list.evaluate((old) => old.isConnected)).toBe(true);
+  expect(await other.evaluate((chapter) => getComputedStyle(chapter).opacity)).toBe("1");
+});
+
 test("the link to every key stays at the bottom of the chapters", async ({ page }) => {
   await page.goto("/lesson/words/");
   const link = page.locator(".chapters").getByRole("link", { name: "See every key on one page" });
