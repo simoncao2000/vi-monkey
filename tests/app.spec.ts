@@ -996,6 +996,25 @@ test("any key for the same LazyVim command counts", async ({ page }) => {
   await expect(page.locator("h2", { hasText: "Switch files: passed" })).toBeVisible();
 });
 
+test("a drill that asks for one key does not take another key with the same command", async ({ page }) => {
+  await openLesson(page, "tmux-split");
+  for (let i = 1; i <= 5; i++) {
+    const { prompt, keys } = await drillOn(page);
+    if (prompt === "Open a pane on the right with tmux's own key") {
+      await press(page, "<C-b>|");
+      await expect(page.locator(".message")).toContainText("Not that key");
+      await press(page, "%");
+      await expect(page.locator(".message")).toContainText("Solved");
+    } else {
+      // Without that wish, tmux's own key is as good as the other one.
+      await press(page, prompt === "Open a pane on the right" ? "<C-b>%" : keys);
+      await expect(page.locator(".message")).toContainText("Clean");
+    }
+    if (i < 5) await expect(page.locator(".status")).toContainText(`${i + 1}/5`);
+  }
+  await expect(page.locator(".figures")).toBeVisible();
+});
+
 test("Vim keys that start like a LazyVim key still work", async ({ page }) => {
   await openLesson(page, "lazyvim-move-lines");
   await press(page, "G");

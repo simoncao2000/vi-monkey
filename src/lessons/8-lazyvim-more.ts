@@ -239,8 +239,8 @@ const plain: Lesson[] = [
       command(" su", "Search the changes you can undo"),
       command(" s/", "Search your past searches"),
       command(" sc", "Search your past commands"),
-      command(" sq", "Search the quickfix list"),
-      command(" sl", "Search the location list"),
+      command(" sq", "Search the quickfix list", true),
+      command(" sl", "Search the location list", true),
     ],
   ),
   lesson(
@@ -599,8 +599,8 @@ const plain: Lesson[] = [
     [
       command("]q", "Go to the next item in the open list"),
       command("[q", "Go to the previous item in the open list"),
-      command(" xq", "Open the quickfix list"),
-      command(" xl", "Open the location list"),
+      command(" xq", "Open the quickfix list", true),
+      command(" xl", "Open the location list", true),
       command(" xQ", "Open the quickfix list in Trouble"),
       command(" xL", "Open the location list in Trouble"),
       command(" cs", "Show the outline of this file on the side"),

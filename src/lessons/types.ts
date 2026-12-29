@@ -6,6 +6,8 @@ export type Draft = {
   doc: string;
   cursor: number;
   keys: string;
+  /** Other keys run a command with the same name, but the prompt asks for these. */
+  only?: true;
   /** Keys pressed from the cursor before the drill begins, to fill a register or make a jump. They must leave the text as it was. */
   setup?: string;
   /** The first line on screen, for drills about the screen. */
@@ -60,6 +62,7 @@ export type Drill = {
   top?: number;
   spots?: [from: number, to: number][];
   keys: string;
+  only?: true;
   par: number;
   /** The fewest keys found that solve it. Left out when the lesson's own keys are the shortest. */
   best?: string;
