@@ -40,7 +40,7 @@ export function overview(root: HTMLElement, name: keyof typeof courses) {
       el(
         "p",
         {},
-        `${course.length} short lessons on ${covers}. Read what a key does, watch an example, then press it yourself in drills that count your keystrokes.`,
+        `${course.length} short lessons on ${covers}. Read what a key does, watch an example, then practice with drills.`,
       ),
       el("div", { class: "actions" }, start),
       el(
