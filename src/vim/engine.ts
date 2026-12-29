@@ -26,12 +26,13 @@ CodeMirror.findEnclosingTag = (cm, pos) => {
 export const CLIPBOARD = "z";
 for (const mode of ["normal", "visual"]) Vim.noremap('"+', `"${CLIPBOARD}`, mode);
 
-// How long "j" waits for "k". The engine lets this clock run on when another letter follows, and then loses a later "jk".
-// shortcut: so it never runs out, and "j", a pause and "k" leave Insert mode too. Change it once a drill types "jk".
-Vim.setOption("insertModeEscKeysTimeout", 1e9);
 let mapped: [keys: string, mode: string][] = [];
 /** Turns on the reader's own keymaps. They are for Vim only, and a lesson that teaches such a key keeps Vim's. */
 export function useKeymaps({ course, keys = "" }: Partial<Pick<Lesson, "course" | "keys">>) {
+  // How long "j" waits for "k". The engine lets this clock run on when another letter follows, and then loses a later "jk".
+  // shortcut: so it never runs out, and "j", a pause and "k" leave Insert mode too. Change it once a drill types "jk".
+  // Set for every drill, because the editor resets the engine before each one, and its options with it.
+  Vim.setOption("insertModeEscKeysTimeout", 1e9);
   for (const [from, mode] of mapped) Vim.unmap(from, mode);
   mapped = [];
   if (course) return;

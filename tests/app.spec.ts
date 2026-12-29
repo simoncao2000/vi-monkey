@@ -896,7 +896,10 @@ test("a Vim keymap from the settings works in the drills and counts as the key i
   await openLesson(page, "change-words");
   const { keys, par } = await drillOn(page);
   expect(keys).toMatch(/<Esc>$/);
-  await press(page, keys.replace("<Esc>", "jk"));
+  await press(page, keys.replace("<Esc>", "j"));
+  // Longer than the 200 ms that the engine waits by itself.
+  await page.waitForTimeout(400);
+  await press(page, "k");
   await expect(page.locator(".message")).toHaveText("Clean");
   await expect(page.locator(".count")).toHaveText(`${par} / ${par} keys`);
   await expect(page.locator(".status")).toContainText(/^2\//);
