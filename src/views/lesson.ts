@@ -1,7 +1,15 @@
-import { el, withKeys } from "../dom.ts";
+import { el, seconds, withKeys } from "../dom.ts";
 import { courses, lessonById } from "../lessons/index.ts";
 import { createPlayer } from "../practice/player.ts";
-import { cleanToPass, DRILLS_PER_LESSON, finishLesson, shuffle, type Result } from "../practice/progress.ts";
+import {
+  cleanToPass,
+  DRILLS_PER_LESSON,
+  finishLesson,
+  progressOf,
+  shuffle,
+  timeOf,
+  type Result,
+} from "../practice/progress.ts";
 import { drills, getData, setData } from "../practice/store.ts";
 import { drawTheme } from "../settings.ts";
 import { withChapters } from "./chapters.ts";
@@ -99,6 +107,9 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
   };
 
   const showSummary = (results: Result[]) => {
+    const time = timeOf(results);
+    const { fastestMs: record, passed: already } = progressOf(getData(), id);
+    const faster = record !== undefined && time < record;
     const { data, passed } = finishLesson(getData(), id, results, new Date());
     setData(data);
     updateChapters();
@@ -131,7 +142,16 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
         el(
           "p",
           {},
-          `${clean} of ${results.length} clean. ${passed ? "This lesson comes back for review tomorrow." : `You need ${cleanToPass(results.length)} to pass.`}`,
+          `${clean} of ${results.length} clean. ${!passed ? `You need ${cleanToPass(results.length)} to pass.` : already ? "" : "This lesson comes back for review tomorrow."}`,
+        ),
+        el(
+          "dl",
+          { class: "figures" },
+          el("dt", {}, passed && faster ? "new best time" : "time"),
+          el("dd", {}, seconds(time)),
+          ...(record === undefined
+            ? []
+            : [el("dt", {}, passed && faster ? "best before" : "your best"), el("dd", {}, seconds(record))]),
         ),
         el("div", { class: "actions" }, onward, again),
         solutions(results),

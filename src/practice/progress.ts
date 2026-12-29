@@ -8,7 +8,8 @@ const DAYS = [0, 1, 3, 7, 14] as const;
 export type LessonProgress = {
   attempts: number;
   clean: number;
-  bestMs: number | null;
+  /** The shortest time for a whole round that passed. Older saves have none, only a `bestMs` for a single drill. */
+  fastestMs?: number;
   passed: boolean;
   /** How well the lesson is remembered, 0 to 4. Sets the wait until the next review. */
   box: number;
@@ -17,10 +18,10 @@ export type LessonProgress = {
 };
 export type Run = { at: string; seconds: number; group: string; solved: number; clean: number };
 export type Data = { lessons: Record<string, LessonProgress>; runs: Run[] };
-/** `typed` is every key pressed on the drill, in order. */
+/** `typed` is every key pressed on the drill, in order. `ms` counts from when the drill appears. */
 export type Result = { drill: Drill; typed: string[]; ms: number; clean: boolean };
 
-const FRESH: LessonProgress = { attempts: 0, clean: 0, bestMs: null, passed: false, box: 0, due: null };
+const FRESH: LessonProgress = { attempts: 0, clean: 0, passed: false, box: 0, due: null };
 
 export const dayAfter = (now: Date, days: number) => {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
@@ -31,13 +32,12 @@ export const progressOf = (data: Data, lessonId: string) => data.lessons[lessonI
 
 export function addResults(data: Data, results: Result[]): Data {
   const lessons = { ...data.lessons };
-  for (const { drill, ms, clean } of results) {
+  for (const { drill, clean } of results) {
     const old = lessons[drill.lessonId] ?? FRESH;
     lessons[drill.lessonId] = {
       ...old,
       attempts: old.attempts + 1,
       clean: old.clean + (clean ? 1 : 0),
-      bestMs: clean ? Math.min(old.bestMs ?? Infinity, ms) : old.bestMs,
     };
   }
   return { ...data, lessons };
@@ -48,12 +48,17 @@ const moveTo = (data: Data, id: string, box: number, now: Date): Data => ({
   lessons: { ...data.lessons, [id]: { ...progressOf(data, id), passed: true, box, due: dayAfter(now, DAYS[box]!) } },
 });
 
+/** The time for a round, without the breaks between its drills. */
+export const timeOf = (results: Result[]) => results.reduce((sum, r) => sum + r.ms, 0);
+
 export function finishLesson(data: Data, lessonId: string, results: Result[], now: Date) {
   const next = addResults(data, results);
   const passed = results.filter((r) => r.clean).length >= cleanToPass(results.length);
+  if (!passed) return { data: next, passed };
+  const old = progressOf(next, lessonId);
+  next.lessons[lessonId] = { ...old, fastestMs: Math.min(old.fastestMs ?? Infinity, timeOf(results)) };
   // Passing again does not push back a review that is already scheduled.
-  if (!passed || progressOf(next, lessonId).passed) return { data: next, passed };
-  return { data: moveTo(next, lessonId, 1, now), passed };
+  return { data: old.passed ? next : moveTo(next, lessonId, 1, now), passed };
 }
 
 export function finishReview(data: Data, results: Result[], now: Date): Data {

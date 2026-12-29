@@ -39,7 +39,7 @@ test.beforeEach(({ page }) => {
     throw error;
   });
 });
-const passed = (due: string) => ({ attempts: 10, clean: 9, bestMs: 1500, passed: true, box: 1, due });
+const passed = (due: string) => ({ attempts: 10, clean: 9, fastestMs: 45_000, passed: true, box: 1, due });
 
 test("Enter starts the drills without typing into the first one", async ({ page }) => {
   await openLesson(page, "change-words");
@@ -253,6 +253,7 @@ test("passing a lesson is saved and leads to the next one, in another theme if a
     await press(page, await answer(page));
   }
   await expect(page.locator(".summary > h2")).toHaveText("Change words: passed");
+  await expect(page.locator(".summary")).toContainText("comes back for review tomorrow");
   await expect(page.locator("h1")).toHaveText("Change words");
   await expect(page.getByRole("link", { name: /^passed Change words/ })).toBeVisible();
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
@@ -267,6 +268,25 @@ test("passing a lesson is saved and leads to the next one, in another theme if a
   await expect(page.getByRole("link", { name: /^passed Change words/ })).toBeVisible();
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
   expect(await shown()).toBe(drawn);
+});
+
+test("a lesson shows its time, and a faster round is the new best", async ({ page }) => {
+  await seed(page, { "lazyvim-files": { ...passed("2099-01-01"), fastestMs: 900_000 } });
+  const figures = page.locator(".figures");
+  const best = async () =>
+    (await page.evaluate(() => JSON.parse(localStorage.getItem("vimmonkey.v1")!))).lessons["lazyvim-files"].fastestMs;
+  await openLesson(page, "lazyvim-files");
+  for (let i = 1; i <= 4; i++) {
+    await expect(page.locator(".status")).toContainText(`${i}/4`);
+    // The time to read a drill counts too.
+    if (i === 1) await page.waitForTimeout(1000);
+    await press(page, (await drillOn(page)).keys);
+  }
+  await expect(figures).toContainText(/^new best time\d+\.\dsbest before900\.0s$/);
+  expect(await best()).toBeGreaterThanOrEqual(1000);
+  expect(await best()).toBeLessThan(900_000);
+  // Its review keeps the date it had.
+  await expect(page.locator(".summary")).not.toContainText("tomorrow");
 });
 
 test("a timed run counts down from the first key, reports results and restarts", async ({ page }) => {
@@ -421,7 +441,7 @@ test("the clock note goes away once the clock runs", async ({ page }) => {
 
 test("stats fit a phone without sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await seed(page, { modes: { attempts: 20, clean: 19, bestMs: 1400, passed: true, box: 1, due: "2027-01-05" } }, [
+  await seed(page, { modes: { attempts: 20, clean: 19, fastestMs: 45_000, passed: true, box: 1, due: "2027-01-05" } }, [
     { at: "2026-12-26T09:00:00Z", seconds: 60, group: "operators", solved: 14, clean: 9 },
   ]);
   await page.goto("/stats/");

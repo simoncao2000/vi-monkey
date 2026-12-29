@@ -51,7 +51,7 @@ test("eight clean drills out of ten pass a lesson, seven do not", () => {
   expect(progressOf(data, "words")).toMatchObject({
     attempts: 10,
     clean: 8,
-    bestMs: 1000,
+    fastestMs: 10_045,
     passed: true,
     box: 1,
     due: "2026-12-31",
@@ -79,8 +79,16 @@ test("passing a lesson again keeps its review date", () => {
   expect(progressOf(again, "words").due).toBe("2026-12-31");
 });
 
-test("missed drills never set a best time", () => {
-  expect(progressOf(addResults(none, results("words", 0, 3)), "words").bestMs).toBeNull();
+test("only a whole round that passes sets the best time, and only when it is faster", () => {
+  const took = (ms: number, clean = 10) => results("words", clean, 10 - clean).map((r) => ({ ...r, ms }));
+  const best = (data: Data) => progressOf(data, "words").fastestMs;
+  expect(best(addResults(none, took(10)))).toBeUndefined();
+  expect(best(finishLesson(none, "words", took(10, 7), now).data)).toBeUndefined();
+  const first = finishLesson(none, "words", took(3000), now).data;
+  expect(best(first)).toBe(30_000);
+  expect(best(finishLesson(first, "words", took(4000), now).data)).toBe(30_000);
+  expect(best(finishLesson(first, "words", took(2000), now).data)).toBe(20_000);
+  expect(best(finishReview(first, took(10), later(1)))).toBe(30_000);
 });
 
 test("a lesson with fewer drills takes the same share, rounded up", () => {
