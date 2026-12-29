@@ -1,6 +1,7 @@
 import { el, withKeys } from "../dom.ts";
 import { isModifier, labKeyOf } from "../keys.ts";
 import type { Lab, Program } from "../lab/lab.ts";
+import { createDimmer } from "../practice/dim.ts";
 import { getData, setData } from "../practice/store.ts";
 import { createScreen, screenAfter, type Picture } from "../terminal/recording.ts";
 import { withChapters } from "./chapters.ts";
@@ -75,6 +76,7 @@ export function lab(root: HTMLElement, signal: AbortSignal, id: keyof typeof LAB
     drill,
   );
 
+  const dimmer = createDimmer(signal);
   let found: Lab<unknown> | undefined;
   let program: Program<unknown> | undefined;
   /** Goes up with every start, so what an older program still sends is left out. */
@@ -181,15 +183,13 @@ export function lab(root: HTMLElement, signal: AbortSignal, id: keyof typeof LAB
       if (!program || (e.key === "Tab" && (e.shiftKey || reading))) return;
       if (reading) return take(() => stage.focus());
       take(() => program!.press(labKeyOf(e)));
-      document.body.classList.add("typing");
+      dimmer.start();
     },
     { capture: true, signal },
   );
-  document.addEventListener("mousemove", () => document.body.classList.remove("typing"), { signal });
   signal.addEventListener("abort", () => {
     turn++;
     program?.stop();
-    document.body.classList.remove("typing");
   });
   root.focus({ preventScroll: true });
 }
