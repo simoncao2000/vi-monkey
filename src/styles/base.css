@@ -73,6 +73,12 @@ ol {
 [hidden] {
   display: none !important;
 }
+/* No bounce past the ends of the page. A finger keeps it, because it also pulls to load the page again. */
+@media (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
 body {
   min-height: 100dvh;
   padding: 0 var(--gutter);
