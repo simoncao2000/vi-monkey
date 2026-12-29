@@ -251,6 +251,18 @@
   .closed .toggle span {
     display: none;
   }
+  /* Beside a lesson only its own chapter stands out, until the list is used. */
+  .chapters section {
+    transition: opacity 200ms var(--ease-out);
+  }
+  .chapters:has([aria-current]):not(:hover, :has(:focus-visible)) section:not(:has([aria-current])) {
+    opacity: 0.45;
+  }
+  @media (prefers-contrast: more) {
+    .chapters section {
+      opacity: 1 !important;
+    }
+  }
 }
 
 .lead {

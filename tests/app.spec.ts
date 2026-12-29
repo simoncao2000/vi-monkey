@@ -795,6 +795,21 @@ test("the chapters list closes, and stays closed", async ({ page }) => {
   }
 });
 
+test("only the open lesson's chapter stands out, until the list is used", async ({ page }) => {
+  await page.goto("/lesson/words/");
+  const chapters = page.locator(".chapters section");
+  const own = chapters.filter({ has: page.locator("[aria-current]") });
+  const other = chapters.last();
+  await expect(own).toHaveCSS("opacity", "1");
+  await expect(other).toHaveCSS("opacity", "0.45");
+  await page.locator(".chapters").hover();
+  await expect(other).toHaveCSS("opacity", "1");
+  await page.mouse.move(1200, 400);
+  await expect(other).toHaveCSS("opacity", "0.45");
+  await page.locator(".chapters input").focus();
+  await expect(other).toHaveCSS("opacity", "1");
+});
+
 test("the chapters list finds a lesson by its key or its name, also during a drill", async ({ page }) => {
   await openLesson(page, "words");
   const search = page.getByRole("searchbox", { name: "find a key or a lesson" });
