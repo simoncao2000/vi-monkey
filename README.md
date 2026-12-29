@@ -193,3 +193,7 @@ The feedback form needs Cloudflare Pages, which runs `functions/`, and a Gmail a
 - The icons on the LazyVim screens are a small part of [FiraCode Nerd Font Mono](https://github.com/ryanoasis/nerd-fonts), under the SIL Open Font License 1.1.
 
 Vi-monkey is not connected to any of these projects. Its lessons, exercises and code are its own.
+
+## License
+
+Copyright © 2026 Simon. Vi-monkey is free software under the [GNU General Public License v3.0](LICENSE): you may use, change and share it, and if you publish your own version, its code has to be under the same license. The other projects named above keep their own licenses.
