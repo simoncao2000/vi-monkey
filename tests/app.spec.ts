@@ -1058,19 +1058,55 @@ test("a LazyVim command says what a wrong key is for, then takes the right one",
   expect(goal.kind).toBe("command");
 });
 
-test("a wrong key in LazyVim shows its menu, and the next key begins again", async ({ page }) => {
+test("a wrong key in LazyVim shows its menu, and esc closes it", async ({ page }) => {
   await openLive(page, "lazyvim-tabs");
   const { keys, par } = await drillOn(page);
   const typed = page.locator(".slots .hit, .slots .over");
   const screen = page.locator(".screen");
   await press(page, " x");
   await expect(screen).toContainText("Quickfix List");
-  await expect(page.locator(".message")).toHaveText("Not that key");
   await expect(typed).toHaveCount(0);
+  await press(page, "<Esc>");
+  await expect(screen).not.toContainText("Quickfix List");
   await press(page, keys);
-  await expect(page.locator(".message")).toContainText("Solved, 2 over par: ");
+  await expect(page.locator(".message")).toContainText("Solved, 3 over par: ");
   await expect(screen).not.toContainText("Quickfix List");
   expect(par).toBe(3);
+});
+
+test("in a live exercise you can go anywhere and change anything first", async ({ page }) => {
+  await openLive(page, "lazyvim-files");
+  const { keys } = await drillOn(page);
+  const screen = page.locator(".screen");
+  await press(page, "ggdd");
+  await expect(screen).not.toContainText("./api/orders");
+  await press(page, "jji");
+  await expect(screen).toContainText("INSERT");
+  // Here the right keys are only text.
+  await press(page, keys);
+  await expect(page.locator(".message")).toContainText("not in this place");
+  await press(page, "<Esc>");
+  await expect(screen).toContainText("NORMAL");
+  await expect(screen).not.toContainText("./api/orders");
+  await press(page, keys);
+  await expect(page.locator(".message")).toContainText("Solved, ");
+});
+
+test("an exercise that began with recorded screens goes live once LazyVim is there", async ({ page }) => {
+  let go = () => {};
+  const held = new Promise<void>((resolve) => (go = resolve));
+  await page.route("**/*.gzip*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await openLesson(page, "lazyvim-files");
+  const screen = page.locator(".screen");
+  await press(page, "gg");
+  await expect(page.locator(".message")).toContainText("This is a recording");
+  go();
+  await expect(page.locator(".message")).toHaveText("", { timeout: 15_000 });
+  await press(page, "ggdd");
+  await expect(screen).not.toContainText("./api/orders");
 });
 
 test("exercises for LazyVim start at once with recorded screens, also if Neovim never comes", async ({ page }) => {
@@ -1109,7 +1145,7 @@ test("a drill that asks for one key does not take another key with the same comm
     const { prompt, keys } = await drillOn(page);
     if (prompt === "Open a pane on the right with tmux's own key") {
       await press(page, "<C-b>|");
-      await expect(page.locator(".message")).toContainText("Not that key");
+      await expect(page.locator(".message")).toContainText("That works too");
       await press(page, "<C-b>%");
       await expect(page.locator(".message")).toContainText("Solved");
     } else {
