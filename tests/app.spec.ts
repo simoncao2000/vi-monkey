@@ -616,7 +616,6 @@ test("an example goes one key at a time, or at a lower speed", async ({ page }) 
   // After the last key it starts again.
   await button("next key").click();
   await expect(hit).toHaveCount(0);
-  await button("playback speed 1x").click();
   await button("playback speed 0.5x").click();
   await button("play").click();
   await expect(hit).toHaveCount(1);

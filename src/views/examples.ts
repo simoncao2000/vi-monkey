@@ -111,7 +111,7 @@ const ICONS = {
 
 const SPEEDS = [1, 0.5, 0.25];
 /** How fast examples play. It holds for the next one too. */
-let speed = 1;
+let speed = 0.5;
 
 /**
  * Plays the keys over and over, in a small editor or on recorded screens, or one key forward or back for each click.
@@ -129,7 +129,7 @@ function play({ drill, keys }: Example, lesson: Lesson, box: HTMLElement) {
   const wait = () => {
     clearTimeout(timer);
     if (paused) return;
-    const gap = (pressed === 0 ? 1000 : stage.typing() ? 140 : 700) / speed;
+    const gap = pressed === 0 ? 1000 : (stage.typing() ? 140 : 700) / speed;
     timer = window.setTimeout(step, pressed === keys.length ? (recorded ? 3000 : 2200) : gap);
   };
   /** Shows the example after that many keys. Nothing can be unpressed, so going back starts over and types up to there. */
