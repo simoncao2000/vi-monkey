@@ -17,6 +17,15 @@ export type Exports = {
 /** `waiting` says if there are keys to read, and `arrival` resolves when some come. */
 type Input = { waiting(): boolean; arrival(): Promise<void> };
 
+const { port1, port2 } = new MessageChannel();
+port1.start();
+/** Resolves once the messages that have already arrived are read. `setTimeout` would do too, but takes 4 ms. */
+const settle = () =>
+  new Promise((resolve) => {
+    port1.addEventListener("message", resolve, { once: true });
+    port2.postMessage(undefined);
+  });
+
 const REWINDING = 2;
 const [SUBSCRIPTION, EVENT] = [48, 32];
 
@@ -44,6 +53,8 @@ export class Sleeper {
         if (this.exports.asyncify_get_state() === 0) return 0;
         this.exports.asyncify_stop_unwind();
         await this.#woken;
+        // Neovim gets the keys that came together all at once, as from a terminal. Else it takes `gcc` for `gc` and `c`.
+        await settle();
         this.exports.asyncify_start_rewind(this.#data);
       }
     } catch (error) {

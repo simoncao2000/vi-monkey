@@ -72,7 +72,7 @@ function chapterList(name: keyof typeof courses, current: Current) {
     const link = el(
       "a",
       { href: `/${name}/lab/`, "aria-current": current === "lab" && "page" },
-      el("span", { class: "title" }, `Try ${name === "tmux" ? "tmux" : "LazyVim"} yourself`),
+      el("span", { class: "title" }, "Real-world practice"),
     );
     const lab = el("section", {}, el("h2", {}, "Lab"), el("ul", {}, el("li", {}, link)));
     chapters.unshift({ chapter: lab, filter: (typed) => (lab.hidden = !"lab".startsWith(typed.toLowerCase())) });

@@ -53,23 +53,22 @@ test("the keys of public/tmux.conf run the same command in the lab", () => {
 
 test("doing what the hints say finishes every task", () => {
   const steps = [
+    "<C-b>2",
+    "<C-b>[kkVy",
     "<C-b>|",
-    "ls<CR>",
-    "<C-b>h",
-    "<C-b>-",
+    "cat src/cart.ts<CR>",
     "<C-b>z",
     "<C-b>z",
-    "<C-b>xy<C-b>xy",
-    "<C-b>c",
-    "<C-b>,<C-u>tests<CR>",
-    "<C-b>1",
-    "<C-b>[g",
-    "Vy",
+    "<C-b>h<C-c>npm start<CR>",
+    "<C-b>l<C-b>xy",
+    "<C-b>c<C-b>,<C-u>report<CR>",
     "<C-b>]",
-    "<C-b>d",
-    "tmux attach<CR>",
-    "<C-b>:new -s blog<CR>",
+    "<C-b>3git diff<CR>",
+    "<C-b>sk<CR>",
     "<C-b>sj<CR>",
+    "<C-b>:new -s api<CR>",
+    "<C-b>d",
+    "tmux attach -t shop<CR>",
   ];
   expect(steps).toHaveLength(tasks.length);
   const tmux = openShop();
@@ -83,10 +82,10 @@ test("doing what the hints say finishes every task", () => {
 // ---- tmux
 
 test("the bottom line names the session and its windows", () => {
-  expect(bottom(after())).toBe("[shop] 1:code* 2:server");
-  expect(bottom(after("<C-b>n"))).toBe("[shop] 1:code- 2:server*");
-  expect(bottom(after("<C-b>|<C-b>z"))).toBe("[shop] 1:code*Z 2:server");
-  expect(bottom(after("<C-b>c<C-b>,<C-u>logs<CR>"))).toBe("[shop] 1:code- 2:server  3:logs*");
+  expect(bottom(after())).toBe("[shop] 1:code* 2:server  3:git");
+  expect(bottom(after("<C-b>n"))).toBe("[shop] 1:code- 2:server* 3:git");
+  expect(bottom(after("<C-b>|<C-b>z"))).toBe("[shop] 1:code*Z 2:server  3:git");
+  expect(bottom(after("<C-b>c<C-b>,<C-u>logs<CR>"))).toBe("[shop] 1:code- 2:server  3:git  4:logs*");
 });
 
 test("lines between panes join, and a pane shows the end of its text", () => {
@@ -110,16 +109,16 @@ test("some keys work again without the prefix, for half a second", () => {
 });
 
 test("the last pane takes its window along, and the last window its session", () => {
-  const tmux = after("<C-b>n", "exit<CR>");
-  expect(bottom(tmux)).toBe("[shop] 1:code*");
-  press(tmux, "<C-b>xn");
-  expect(tmux.attached).toBeDefined();
+  const tmux = after("<C-b>3", "exit<CR>");
+  expect(bottom(tmux)).toBe("[shop] 1:code* 2:server");
+  press(tmux, "<C-b>&y<C-b>xn");
+  expect(tmux.attached?.name).toBe("shop");
   press(tmux, "<C-b>xy");
-  expect(tmux.sessions).toEqual([]);
-  press(tmux, "tmux ls<CR>");
-  expect(tmux.outside.lines).toEqual(["$ tmux new -s shop", "[exited]", "$ tmux ls", "no sessions"]);
-  press(tmux, "tmux<CR>");
-  expect(bottom(tmux)).toBe("[0] 1:sh*");
+  expect(tmux.sessions.map(({ name }) => name)).toEqual(["blog"]);
+  press(tmux, "tmux kill-session -t blog<CR>tmux ls<CR>");
+  expect(tmux.outside.lines.slice(-2)).toEqual(["$ tmux ls", "no sessions"]);
+  press(tmux, "tmux new -s next<CR>");
+  expect(bottom(tmux)).toBe("[next] 1:sh*");
 });
 
 test("panes keep their place in the window when the others turn", () => {
@@ -131,7 +130,7 @@ test("panes keep their place in the window when the others turn", () => {
   press(tmux, "<C-b><C-o>");
   expect(tmux.panes).toEqual([first, third, second]);
   press(tmux, "<C-b>!");
-  expect(tmux.session.windows.map(({ name }) => name)).toEqual(["code", "server", "sh"]);
+  expect(tmux.session.windows.map(({ name }) => name)).toEqual(["code", "server", "git", "sh"]);
 });
 
 test("the command line and the shells run the same commands", () => {
@@ -167,12 +166,13 @@ test("the numbers of the panes take you there, and go away by themselves", () =>
 
 test("the lists choose windows, sessions and copies", () => {
   const tmux = after("<C-b>w");
-  expect(rowsOf(tmux).slice(0, 3)).toEqual([
-    "(0) - shop: 2 windows (attached)",
-    "(1) ├─> 1: code*",
-    "(2) └─> 2: server",
+  expect(rowsOf(tmux).slice(2, 6)).toEqual([
+    "(2) - shop: 3 windows (attached)",
+    "(3) ├─> + 1: code*",
+    "(4) ├─> + 2: server",
+    "(5) └─> + 3: git",
   ]);
-  press(tmux, "2");
+  press(tmux, "4");
   expect(tmux.window.name).toBe("server");
   press(tmux, "<C-b>slj<CR>");
   expect(tmux.window.name).toBe("code");

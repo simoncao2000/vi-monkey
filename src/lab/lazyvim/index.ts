@@ -36,7 +36,7 @@ export const startExercise: StartExercise = async (id, events, signal) => {
   await neovim.ready;
   await neovim.still(30, 500);
   await prepare(neovim, id);
-  neovim.heard.ran = (window, keys) => events.ran?.(screenId(window as Window, keys!));
+  neovim.heard.ran = (window, keys) => events.ran?.(screenId(window as Window, keys));
   await neovim.lua(`require("lab.commands").watch(...)`, keysOfAll);
   neovim.show(events);
   if (!signal.aborted && !spare) {
@@ -57,7 +57,7 @@ export const lab: Lab<string> = {
     return {
       press: neovim.press,
       meets: async (goal) => (await neovim.lua(`return (require("lab.goals").check(...))`, goal)) === true,
-      stop: neovim.stop,
+      stop: () => neovim.stop(),
     };
   },
 };

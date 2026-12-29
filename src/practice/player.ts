@@ -164,16 +164,16 @@ export function createPlayer(options: Options) {
       message.textContent = "";
       drawSlots();
     },
-    onStep(right, way, tried) {
+    onStep(right, soFar, tried) {
       if (phase !== "typing") return;
       if (!right)
         message.textContent =
-          way !== "" && !drill.keys.startsWith("tmux")
+          soFar !== "" && !drill.keys.startsWith("tmux")
             ? "Not that key. Go on from here, or press esc to begin again."
             : "Not that key";
       // A wrong key shows what it opens too. Without a picture of that, the screen stays with the right keys.
-      showAfter(...(right ? [] : [tried]), way, "");
-      kept.length = tokens(way).length;
+      showAfter(...(right ? [] : [tried]), soFar, "");
+      kept.length = tokens(soFar).length;
       drawSlots();
     },
     onChange() {

@@ -17,7 +17,7 @@ export function startNeovim() {
   // oxlint-disable-next-line unicorn/require-post-message-target-origin -- a worker takes no origin
   const send = (message: FromPage) => worker.postMessage(message);
   const grid = new Grid();
-  const answers = new Map<number, { resolve(result: unknown): void; reject(error: Error): void }>();
+  const answers = new Map<number, { resolve: (result: unknown) => void; reject: (error: Error) => void }>();
   /** What to do with the messages that our Lua sends. */
   const heard: Record<string, (...values: string[]) => void> = {};
   let calls = 0;

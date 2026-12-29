@@ -3,11 +3,11 @@ import type { Picture } from "../terminal/recording.ts";
 /** What a program tells the page. */
 export type Events = {
   /** Gets every new screen. */
-  draw(picture: Picture): void;
+  draw: (picture: Picture) => void;
   /** Gets every command that a key ran, by its id as in src/terminal/screens.ts, such as "tmux <C-b>z". */
-  ran?(id: string): void;
+  ran?: (id: string) => void;
   /** Gets the reason when the program stops by itself. */
-  ended(reason: string): void;
+  ended: (reason: string) => void;
 };
 
 /** What runs in the terminal of an exercise or a lab. */

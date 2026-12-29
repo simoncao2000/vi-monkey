@@ -1,48 +1,71 @@
 import type { Task } from "../lab.ts";
 
 /**
- * What to try in the LazyVim lab, in this order. To add a task, add a line. Its goal is a Lua expression that is true
- * when the task is done. It can use the functions in nvim/lua/lab/goals.lua. A task must also work right after a start,
- * because the reader can start over at any time.
+ * A day at work in the LazyVim lab, in this order. It starts in src/cart.ts of the project in src/lab/project.ts. To add a
+ * task, add a line. Its goal is a Lua expression that is true when the task is done. It can use the functions in
+ * nvim/lua/lab/goals.lua. A task must also work right after a start, because the reader can start over at any time.
  */
 export const tasks: Task<string>[] = [
-  { prompt: "Open the file tree", hint: "`space` `e`", goal: `picker("explorer")` },
-  { prompt: "Open tax.ts from the tree", hint: "`j` and `k` move, `enter` opens", goal: `file() == "src/tax.ts"` },
-  { prompt: "Go back to cart.ts", hint: "`H` goes to the open file on the left", goal: `file() == "src/cart.ts"` },
   {
-    prompt: "Find header.tsx by its name",
-    hint: "`space` `space`, type a part of the name, then `enter`",
-    goal: `file() == "src/views/header.tsx"`,
+    prompt: "Customers cannot check out. Jump to the error in this file",
+    hint: "`]` `e`",
+    goal: `line():find("save%(user")`,
   },
   {
-    prompt: "Search the whole project for TODO, and go to it",
-    hint: "`space` `/`, type TODO, then `enter`",
-    goal: `line():find("TODO")`,
+    prompt: "Fix the name, then save the file",
+    hint: "`c` `i` `w` on the name, type price, `esc`, then `ctrl+s`",
+    goal: `saved("src/cart.ts"):find("save%(user, price%)")`,
   },
-  { prompt: "Open a second window on the right", hint: "`space` `|`", goal: `windows() == 2` },
   {
-    prompt: "Go to the window on the left",
-    hint: "`ctrl+h`, once there are two windows",
-    goal: `windows() == 2 and in_first_window()`,
+    prompt: "Someone left a FIX note. Find it among the to-dos of the project",
+    hint: "`space` `s` `t` lists them. `ctrl+j` goes down, `enter` opens",
+    goal: `line():find("FIX:")`,
+  },
+  {
+    prompt: "The tax has changed. Search the project for the old rate, 0.25, and go to it",
+    hint: "`space` `/`, type 0.25, then `enter`",
+    goal: `line():find("tax%(sum, 0")`,
+  },
+  {
+    prompt: "Make it 0.27, and save",
+    hint: "`f` `5` goes to the 5, `r` `7` replaces it, `ctrl+s` saves",
+    goal: `saved("src/tax.ts"):find("0.27", 1, true)`,
+  },
+  {
+    prompt: "Show cart.ts next to tax.ts, to compare them",
+    hint: "`space` `|` opens a second window. `H` and `L` go through the open files",
+    goal: `shows("src/cart.ts") and shows("src/tax.ts")`,
   },
   { prompt: "Close one of the two windows", hint: "`space` `w` `d`", goal: `windows() == 1` },
   {
-    prompt: "Jump to the word RATE",
-    hint: "`s`, type RA, then the letter that shows up next to the word",
-    goal: `vim.fn.expand("<cword>") == "RATE"`,
-  },
-  { prompt: "Turn this line into a comment", hint: "`g` `c` `c`", goal: `line():find("^%s*//")` },
-  {
-    prompt: "Change anything, then save the file",
-    hint: "`x` deletes a letter, `ctrl+s` saves",
-    goal: `not vim.bo.modified and file() ~= ""`,
+    prompt: "Find the page that shows the cart, cart-page.tsx, by its name",
+    hint: "`space` `space`, type page, then `enter`",
+    goal: `file() == "src/views/cart-page.tsx"`,
   },
   {
-    prompt: "Make a new file, notes.md, in the tree",
-    hint: "In the tree, `a`, the name and `enter`. `space` `e` opens and closes the tree",
-    goal: `exists("notes.md")`,
+    prompt: "The page needs a footer. Make footer.tsx next to it, in the file tree",
+    hint: "`space` `e`, then `a`, type footer.tsx and `enter`",
+    goal: `exists("src/views/footer.tsx")`,
   },
-  { prompt: "Pick from the files that are open", hint: "`space` `,`", goal: `picker("buffers")` },
-  { prompt: "Close cart.ts", hint: "Go to it, then `space` `b` `d`", goal: `not open("src/cart.ts")` },
-  { prompt: "Look up any key in the list of keymaps", hint: "`space` `s` `k`", goal: `picker("keymaps")` },
+  {
+    prompt: "Open the new file, write a line in it, and save",
+    hint: "`enter` in the tree opens a file. `i` starts to type, `esc` stops, `ctrl+s` saves",
+    goal: `saved("src/views/footer.tsx"):find("%S")`,
+  },
+  {
+    prompt: "Go to main.ts and turn its last line into a comment",
+    hint: "`space` `space`, type main, `enter`, then `G` and `g` `c` `c`",
+    goal: `file() == "src/main.ts" and line():find("^%s*// ?console")`,
+  },
+  {
+    prompt: "Undo that. The line is still needed",
+    hint: "`u`",
+    goal: `file() == "src/main.ts" and line():find("^console")`,
+  },
+  { prompt: "Tidy up. Close every file but this one", hint: "`space` `b` `o`", goal: `open_files() == 1` },
+  {
+    prompt: "Forgot a key? Open the list of all keymaps",
+    hint: "`space` `s` `k`",
+    goal: `picker("keymaps")`,
+  },
 ];

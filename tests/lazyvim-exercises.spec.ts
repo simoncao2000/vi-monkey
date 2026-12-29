@@ -14,9 +14,9 @@ for (let part = 0; part < PARTS; part++)
       async (mine) => {
         // The names are in variables, because these are files for the browser and not for the test.
         const [lab, terminal, keys] = ["/src/lab/lazyvim/index.ts", "/src/terminal/screens.ts", "/src/keys.ts"];
-        const { startExercise } = (await import(lab!)) as typeof import("../src/lab/lazyvim/index.ts");
-        const { keysOf } = (await import(terminal!)) as typeof import("../src/terminal/screens.ts");
-        const { tokens } = (await import(keys!)) as typeof import("../src/keys.ts");
+        const { startExercise } = (await import(lab)) as typeof import("../src/lab/lazyvim/index.ts");
+        const { keysOf } = (await import(terminal)) as typeof import("../src/terminal/screens.ts");
+        const { tokens } = (await import(keys)) as typeof import("../src/keys.ts");
         const { signal } = new AbortController();
         const found: string[] = [];
         const nap = (ms: number) => new Promise((done) => setTimeout(done, ms));

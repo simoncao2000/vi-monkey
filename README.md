@@ -34,8 +34,8 @@ Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives yo
 | **[tmux](https://vimonkey.app/tmux/)**       |      13 | Panes, windows, sessions and copy mode                                                     |
 
 - **Read, watch, press.** Each lesson explains a few keys, plays an example of each, and has up to 10 exercises right below.
-- **Real screens.** The LazyVim and tmux exercises show what the real programs do after every key, such as the menu that `space` opens. A wrong key shows what it opens too.
-- **Labs.** Try [the real LazyVim](https://vimonkey.app/lazyvim/lab/) in your browser, with nothing to install, and [a tmux to play with](https://vimonkey.app/tmux/lab/). Each has small tasks to do.
+- **Real screens.** Most LazyVim exercises run in the real LazyVim, and the tmux ones in a copy of tmux. A wrong key does what it does there too.
+- **Labs.** Try [the real LazyVim](https://vimonkey.app/lazyvim/lab/) and [tmux](https://vimonkey.app/tmux/lab/) on a real job, with nothing to install: the checkout of a small shop is broken, and you find out why.
 - **Any correct route counts.** Vim exercises check the result, not the exact keys. Every exercise has a par, like a hole in golf.
 - **The shortest solution, afterwards.** You see your own keys next to the shortest ones known.
 - **Your own keymap.** In the settings, leave Insert mode with `jk`, `jj` or `kj`, use `H` and `L` for the ends of the line, `Y` for `y$` or `;` for `:`. They work in the Vim exercises.
@@ -86,9 +86,9 @@ Open the address it prints.
 
 ## LazyVim and tmux
 
-You need neither of them to practise. In the exercises, their screens are recordings of the real programs, one for every key.
+You need neither of them to practise. Both run in the browser, in the exercises and in the labs. LazyVim runs on [Neovim built for the browser](https://github.com/MuNeNiCK/nvim-wasm). The tmux is a copy written for this site.
 
-The labs are live. LazyVim runs on [Neovim built for the browser](https://github.com/MuNeNiCK/nvim-wasm), without git, language servers and the terminal. The tmux lab is a copy of tmux written for this site. [How the labs work](docs/lab.md) explains both, and how to add a task.
+Git, language servers and the terminal do not work in a browser. The exercises for them show recordings of the real programs, one screen for every key. [How the live programs work](docs/lab.md) explains all of this, and how to add a task to a lab.
 
 ![The LazyVim lab: a task above a live LazyVim, with the menu of the space key open](docs/lab.png)
 
@@ -149,7 +149,7 @@ Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every pag
 | `src/lessons/`      | The lessons, and how each makes its exercises                                   |
 | `src/vim/`          | The editor in the page: Vim, LazyVim's own keys, and when an exercise is solved |
 | `src/practice/`     | The exercise on the page, your progress and the review plan                     |
-| `src/lab/`          | The live LazyVim and tmux. See [how the labs work](docs/lab.md)                 |
+| `src/lab/`          | The live LazyVim and tmux. See [how they work](docs/lab.md)                     |
 | `src/terminal/`     | Draws the screens of LazyVim and tmux in the page                               |
 | `src/views/`        | One file for each kind of page                                                  |
 | `src/data/`         | Exercises, key lists, recorded screens and themes. Scripts write the JSON files |

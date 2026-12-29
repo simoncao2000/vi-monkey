@@ -90,7 +90,7 @@ export const pages = new Map<string, Page>([
       section: "/lazyvim/",
       show: (root, signal) => lab(root, signal, "lazyvim"),
       description:
-        "Try LazyVim online without installing it. The real LazyVim runs in your browser, with small tasks for the file tree, search, windows and more.",
+        "Try LazyVim online without installing it. The real LazyVim runs in your browser. Find the bug in a small shop, fix it, and tidy up.",
     },
   ],
   [
@@ -100,7 +100,7 @@ export const pages = new Map<string, Page>([
       section: "/tmux/",
       show: (root, signal) => lab(root, signal, "tmux"),
       description:
-        "Try tmux online without installing it. Split panes, open windows, copy text and leave a session in your browser, one small task at a time.",
+        "Try tmux online without installing it. Look after a small shop in your browser: read its log, split panes, restart the server and switch sessions.",
     },
   ],
   [

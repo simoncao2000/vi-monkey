@@ -9,14 +9,15 @@ import { withChapters } from "./chapters.ts";
 const LABS = {
   lazyvim: {
     name: "LazyVim",
-    about: "This is the real LazyVim, running in your browser. Do the tasks, or try any key you like.",
+    about: "This is the real LazyVim, running in your browser. You work on a small shop, and its checkout is broken.",
     note: "It is a download of 4 MB. Git, language servers and the terminal do not work in a browser, so they are left out.",
     preview: " e",
     load: async () => (await import("../lab/lazyvim/index.ts")).lab as Lab<unknown>,
   },
   tmux: {
     name: "tmux",
-    about: "This is our own copy of tmux, made for the browser. Do the tasks, or try any key you like.",
+    about:
+      "This is our own copy of tmux, made for the browser. You look after a small shop, and its checkout is broken.",
     note: "It has the keys of the lessons, and a small shell with a few commands.",
     preview: "tmux <C-b>c",
     load: async () => (await import("../lab/tmux/index.ts")).lab as Lab<unknown>,

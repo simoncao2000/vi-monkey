@@ -65,9 +65,10 @@ export class CopyMode implements Mode {
     const { x, y } = this.cursor;
     if (by < 0 || x + by < this.#lengthOf(y)) this.#goTo(x + by, y);
   }
-  /** At the end of a row, it goes to the end of the other one. */
+  /** At the end of a row, it goes to the end of the other one. With whole lines selected, it goes to their outer end. */
   #moveRows(by: number) {
     const { x, y } = this.cursor;
+    if (this.#from && this.#wholeLines) return this.#goTo(y + by < this.#from.y ? 0 : Infinity, y + by);
     this.#goTo(x >= this.#lengthOf(y) ? Infinity : x, y + by);
   }
   #scroll(rows: number) {

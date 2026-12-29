@@ -32,10 +32,10 @@ class Input extends Fd {
     return new Promise<void>((resolve) => (this.#arrived = resolve));
   }
   override fd_read(size: number) {
-    const chunk = this.#chunks.shift();
-    if (!chunk) return { ret: wasi.ERRNO_AGAIN, data: new Uint8Array() };
-    if (chunk.length > size) this.#chunks.unshift(chunk.subarray(size));
-    return { ret: wasi.ERRNO_SUCCESS, data: chunk.slice(0, size) };
+    if (this.#chunks.length === 0) return { ret: wasi.ERRNO_AGAIN, data: new Uint8Array() };
+    const all = new Uint8Array(this.#chunks.flatMap((chunk) => [...chunk]));
+    this.#chunks = all.length > size ? [all.subarray(size)] : [];
+    return { ret: wasi.ERRNO_SUCCESS, data: all.slice(0, size) };
   }
   override fd_fdstat_get() {
     return status(wasi.RIGHTS_FD_READ);
