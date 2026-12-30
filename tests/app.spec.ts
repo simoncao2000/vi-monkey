@@ -718,8 +718,11 @@ test("the drill waits below the lesson's text and leaves the keys to the page", 
   await page.keyboard.press("w");
   await page.keyboard.press("Control+Enter");
   await expect(door).toBeVisible();
+  // Chrome adds the rest of a scroll that still runs to the jump that Enter makes.
+  const scrolled = page.evaluate(() => new Promise((done) => addEventListener("scrollend", done, { once: true })));
   await page.keyboard.press("Space");
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await scrolled;
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
   await page.keyboard.press("Enter");
   await expect(door).toBeHidden();
   await expect(page.locator(".drill .cm-content")).toBeFocused();
