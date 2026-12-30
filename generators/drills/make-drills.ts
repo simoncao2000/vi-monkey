@@ -19,7 +19,7 @@ const REPORT = process.argv.includes("--long") ? 2000 : 160;
 
 const [lazyvim, fileProblems] = await Promise.all([
   exportKeys(),
-  neovim<string[]>("scripts/drills/check-file-keys.lua", { input: FILE_KEYS }),
+  neovim<string[]>("generators/drills/check-file-keys.lua", { input: FILE_KEYS }),
 ]);
 if (fileProblems.length) throw new Error(`Neovim disagrees with src/data/file-keys.ts: ${fileProblems.join(", ")}`);
 const panels = { ...lazyvim.panels, ...exportTmuxKeys() };

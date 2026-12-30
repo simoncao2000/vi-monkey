@@ -45,13 +45,13 @@ export async function neovim<T>(
       DRILLS_IN: input,
       DRILLS_OUT: output,
     };
-    const args = ["--headless", "--cmd", "luafile scripts/drills/private-clipboard.lua", "-S", script];
+    const args = ["--headless", "--cmd", "luafile generators/drills/private-clipboard.lua", "-S", script];
     if (options.lazyvim) {
       // Only the installed plugins are shared. Settings, state and cache are new and thrown away.
       shareLazyVim(join(dir, "data/nvim"));
       for (const kind of ["config", "data", "state", "cache"]) env[`XDG_${kind.toUpperCase()}_HOME`] = join(dir, kind);
       env.LAZYVIM = "1";
-      args.unshift("-u", "scripts/keymaps/start-lazyvim.lua");
+      args.unshift("-u", "generators/keymaps/start-lazyvim.lua");
     } else args.unshift("--clean");
     await promisify(execFile)("nvim", args, { env, timeout: options.timeout ?? 20_000, maxBuffer: 1e8 });
     return JSON.parse(readFileSync(output, "utf8"));

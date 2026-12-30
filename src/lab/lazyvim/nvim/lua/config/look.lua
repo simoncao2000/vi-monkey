@@ -1,4 +1,4 @@
--- How LazyVim looks on this site, for the lab and for the recorded screens (scripts/screens/files/init.lua).
+-- How LazyVim looks on this site, for the lab and for the recorded screens (generators/screens/files/init.lua).
 -- The page's own colours (src/styles/base.css) in place of LazyVim's theme, so a terminal looks like the rest of the app.
 -- The theme makes its other shades from these. Its light version comes from "night".
 local text, dim, line, page, deep, accent = "#d5d7da", "#9da1a9", "#7d828b", "#2b2d31", "#232529", "#e7b43c"

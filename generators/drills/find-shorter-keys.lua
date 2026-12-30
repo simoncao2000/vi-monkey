@@ -1,4 +1,4 @@
--- Looks for solutions with fewer keys than the lesson's own. Run by scripts/drills/make-drills.ts, which checks every find.
+-- Looks for solutions with fewer keys than the lesson's own. Run by generators/drills/make-drills.ts, which checks every find.
 -- It combines the commands the lessons teach: any number of motions, then at most one edit or selection.
 local drills = vim.json.decode(table.concat(vim.fn.readfile(vim.env.DRILLS_IN), "\n"))
 local part, parts = tonumber(vim.env.BEST_PART), tonumber(vim.env.BEST_PARTS)

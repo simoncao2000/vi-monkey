@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { answers, changes, commits, ignored, manuals, serverLog, settings, stash } from "../../src/lab/project.ts";
 
-const FILES = "scripts/screens/files";
+const FILES = "generators/screens/files";
 const run = promisify(execFile);
 const NVIM = join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local/share"), "nvim");
 
@@ -109,7 +109,7 @@ function addSettings(base: string) {
   write(join(base, "config/nvim"), settings);
   copyFileSync(`${FILES}/init.lua`, join(base, "config/nvim/lua/config/lazy.lua"));
   copyFileSync("src/lab/lazyvim/nvim/lua/config/look.lua", join(base, "config/nvim/lua/config/look.lua"));
-  copyFileSync("scripts/drills/private-clipboard.lua", join(base, "config/clipboard.lua"));
+  copyFileSync("generators/drills/private-clipboard.lua", join(base, "config/clipboard.lua"));
   copyFileSync(`${FILES}/lazygit.yml`, join(base, "config/lazygit/config.yml"));
   // What the learner's settings file has, and what keeps the screen the same on every computer.
   writeFileSync(

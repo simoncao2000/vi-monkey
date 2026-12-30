@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { press } from "../../scripts/drills/press-keys.ts";
+import { press } from "../../generators/drills/press-keys.ts";
 import { tokens } from "../../src/keys.ts";
 import { tasks } from "../../src/lab/lazyvim/tasks.ts";
 

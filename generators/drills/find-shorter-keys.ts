@@ -39,7 +39,7 @@ async function candidatesFor(all: Drill[], commandsFor: CommandsFor): Promise<st
     .filter((d) => ["cursor", "text", "select", "mark"].includes(d.goal.kind));
   const parts = await Promise.all(
     Array.from({ length: PARTS }, (_, part) =>
-      neovim<Record<string, string[]>>("scripts/drills/find-shorter-keys.lua", {
+      neovim<Record<string, string[]>>("generators/drills/find-shorter-keys.lua", {
         input: plain,
         env: { BEST_PART: String(part), BEST_PARTS: String(PARTS) },
         timeout: 90_000,

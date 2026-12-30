@@ -14,7 +14,7 @@ local run = function()
   end
   LazyVim.opts("gitsigns.nvim").on_attach(0)
   for _, map in ipairs(vim.api.nvim_buf_get_keymap(0, "n")) do add(map.lhs, map.desc) end
-  -- scripts/keymaps/start-lazyvim.lua turns Mason off, because it downloads tools.
+  -- generators/keymaps/start-lazyvim.lua turns Mason off, because it downloads tools.
   for _, spec in ipairs(dofile(LazyVim.get_plugin_path("LazyVim", "lua/lazyvim/plugins/lsp/init.lua"))) do
     if spec[1] == "mason-org/mason.nvim" then
       for _, key in ipairs(spec.keys) do add(key[1], key.desc) end

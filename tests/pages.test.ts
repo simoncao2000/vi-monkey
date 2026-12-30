@@ -21,7 +21,7 @@ beforeAll(() => {
     // Vitest sets this to "test", and the build would then leave out what is only for the real site.
     env: { ...process.env, NODE_ENV: "production" },
   });
-  execFileSync("node", ["scripts/site/build-pages.ts", dist], {
+  execFileSync("node", ["generators/site/build-pages.ts", dist], {
     env: { ...process.env, SITE_URL: "https://example.com/" },
   });
 }, 60_000);

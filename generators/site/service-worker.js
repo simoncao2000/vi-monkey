@@ -1,5 +1,5 @@
 /* global CACHE, FILES, SHELL */
-// The service worker: it lets the site open without a network. scripts/site/build-pages.ts puts the values of the three names
+// The service worker: it lets the site open without a network. generators/site/build-pages.ts puts the values of the three names
 // above in front of this file and writes it to dist/sw.js.
 
 const NAME = "vi-monkey-";
