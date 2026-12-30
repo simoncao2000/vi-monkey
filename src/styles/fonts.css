@@ -1,0 +1,91 @@
+/* The fonts of the settings page (src/fonts.ts). The browser loads one when something on the page uses it.
+   A character is 0.6em wide in all of them, or the recorded LazyVim screens would not fit: size-adjust sees to that. */
+@font-face {
+  font-family: "Cascadia Code";
+  font-weight: 200 700;
+  font-display: block;
+  src: url("../../node_modules/@fontsource-variable/cascadia-code/files/cascadia-code-latin-wght-normal.woff2")
+    format("woff2-variations");
+  size-adjust: 102.417%;
+}
+@font-face {
+  font-family: "Commit Mono";
+  font-weight: 200 700;
+  font-display: block;
+  src: url("../../node_modules/@fontsource-variable/commit-mono/files/commit-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+@font-face {
+  font-family: "Fira Code";
+  font-weight: 300 700;
+  font-display: block;
+  src: url("../../node_modules/@fontsource-variable/fira-code/files/fira-code-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-weight: 100 900;
+  font-display: block;
+  src: url("../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+@font-face {
+  font-family: "Inconsolata";
+  font-weight: 200 900;
+  font-display: block;
+  src: url("../../node_modules/@fontsource-variable/inconsolata/files/inconsolata-latin-wght-normal.woff2")
+    format("woff2-variations");
+  size-adjust: 120.02%;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  font-display: block;
+  src: url("../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+@font-face {
+  font-family: "Source Code Pro";
+  font-weight: 200 900;
+  font-display: block;
+  src: url("../../node_modules/@fontsource-variable/source-code-pro/files/source-code-pro-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+@font-face {
+  font-family: "Victor Mono";
+  font-weight: 100 700;
+  font-display: block;
+  src: url("../../node_modules/@fontsource-variable/victor-mono/files/victor-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: block;
+  src: url("../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  font-display: block;
+  src: url("../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 600;
+  font-display: block;
+  src: url("../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Oxygen Mono";
+  font-display: block;
+  src: url("../../node_modules/@fontsource/oxygen-mono/files/oxygen-mono-latin-400-normal.woff2") format("woff2");
+}
+/* The author's equal-width one. Its icons and lines are left to "LazyVim Icons". */
+@font-face {
+  font-family: "OpenDyslexic";
+  font-display: block;
+  src: url("./opendyslexic-mono.woff2") format("woff2");
+  size-adjust: 81.98%;
+  unicode-range: U+0-FF, U+2013-2014, U+2018-201A, U+201C-201E, U+2026;
+}

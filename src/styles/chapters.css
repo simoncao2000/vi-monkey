@@ -1,0 +1,290 @@
+/* Chapters beside a lesson */
+.with-chapters {
+  display: grid;
+  gap: 3rem;
+}
+.lesson {
+  min-width: 0;
+}
+.chapters {
+  position: relative;
+  margin: 0 -0.75rem 0 -1.1rem;
+  padding: 0 0.75rem 0 1.1rem;
+}
+.side {
+  transition: opacity 200ms var(--ease-out);
+}
+/* The search box stays at the top while the list scrolls under it. */
+.chapters {
+  scroll-padding: 4.5rem 0 4rem;
+}
+.find {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -0.6rem 0 -1.1rem;
+  padding: 1rem 0.6rem 0.5rem 1.1rem;
+  background: var(--bg);
+}
+/* It stays at the bottom while the list scrolls under it. */
+.chapters .every-key {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 1rem -0.6rem 0 -1.1rem;
+  padding: 0.75rem 0.6rem 1rem 1.1rem;
+  background: var(--bg);
+}
+.find input {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  border-radius: 6px;
+  background: var(--bg-deep);
+  color: inherit;
+  font: inherit;
+  caret-color: var(--accent);
+}
+.find input:focus-visible {
+  outline-offset: -1px;
+  border-radius: 6px;
+}
+.find input::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+.find input::-webkit-search-cancel-button {
+  display: none;
+}
+.find + .note:not(:empty) {
+  padding-top: 0.5rem;
+}
+.chapters section {
+  padding-top: 1.5rem;
+}
+.find + .note + section {
+  padding-top: 0.75rem;
+}
+.chapters h2 {
+  padding-bottom: 0.4rem;
+}
+.chapters li a {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0.6rem 0.4rem 1.1rem;
+  margin: 0 -0.6rem 0 -1.1rem;
+  border-radius: 5px;
+}
+.chapters li a:focus-visible {
+  outline-offset: -2px;
+}
+.chapters .keys {
+  color: var(--dim);
+  text-align: right;
+  flex: none;
+}
+.chapters .done .title {
+  color: var(--dim);
+}
+.chapters li a[aria-current] {
+  background: var(--bg-deep);
+}
+.chapters li a[aria-current] .title {
+  color: var(--accent);
+}
+.tick {
+  position: absolute;
+  left: 0.35rem;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  align-items: center;
+  color: var(--accent);
+}
+.tick svg {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+.keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+.steps {
+  padding-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 2rem;
+}
+.toggle span::before {
+  content: "hide ";
+}
+.closed .toggle span::before {
+  content: "show ";
+}
+.toggle + .chapters {
+  margin-top: 1rem;
+}
+@media (min-width: 60rem) {
+  .lesson :is(.intro, .summary) {
+    margin: 0;
+  }
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+/* Below this there is no room for both the list and the code, so the list opens above the lesson. */
+@media (width < 80rem) {
+  .with-chapters:has(.toggle) {
+    gap: 1rem;
+  }
+  .side:has(.toggle) {
+    order: -1;
+  }
+  .closed .chapters,
+  .toggle:not([aria-expanded]) + .chapters {
+    display: none;
+  }
+  .toggle[aria-expanded="true"] + .chapters {
+    animation: drop 220ms var(--ease-out);
+  }
+  .toggle:not([aria-expanded]) span::before {
+    content: "show ";
+  }
+  .toggle + .chapters {
+    max-height: 60dvh;
+    overflow-y: auto;
+  }
+  /* On a start page the list is what the page is for, so there it stays open, below the text. */
+  .with-chapters.overview {
+    gap: 3rem;
+  }
+  .overview .side {
+    order: 0;
+  }
+  .overview .toggle {
+    display: none;
+  }
+  .overview .every-key {
+    position: static;
+  }
+  .overview .toggle + .chapters {
+    display: block;
+    max-height: none;
+    margin-top: 0;
+    overflow: visible;
+    animation: none;
+  }
+}
+@media (min-width: 80rem) {
+  .with-chapters {
+    grid-template-columns: 24rem 1fr;
+  }
+  /* The lesson takes its new width at once and slides into place, so for a moment it reaches past the window. */
+  body:has(.with-chapters) {
+    overflow-x: clip;
+  }
+  /* Without the list the lesson is in the middle. The button has no text then, and the last column is as wide as it. */
+  .with-chapters.closed {
+    grid-template-columns: 2.5rem minmax(0, 64rem) 2.5rem;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .closed :is(.intro, .summary) {
+    max-width: none;
+  }
+  .lesson {
+    grid-column: 2;
+    padding-bottom: 3.5rem;
+  }
+  /* The footer is below the lesson only, in the room kept above. Below the list it would move while the list stands still. */
+  body:has(.with-chapters) .foot {
+    --beside: max(0px, (100% - 96rem) / 2);
+    max-width: none;
+    margin: -3.5rem var(--beside) 0 calc(var(--beside) + 27rem);
+  }
+  body:has(.with-chapters.closed) .foot {
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+  /* The list scrolls on its own, down to the end of the window. 5rem is the header and the page's padding. */
+  .side {
+    grid-area: 1 / 1;
+    position: sticky;
+    top: 5rem;
+    height: calc(100dvh - 5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+  /* Between the list and the lesson, up to the line below the header and in its colour. */
+  .side::after {
+    content: "";
+    position: absolute;
+    inset: -1rem auto 0 25.5rem;
+    width: 1px;
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    transition: opacity 220ms var(--ease-out) 100ms;
+  }
+  .closed .side::after {
+    opacity: 0;
+    transition: opacity 130ms;
+  }
+  /* It keeps its width, so the rows do not wrap when the column closes, and it fades before the lesson reaches it. */
+  .side .chapters {
+    width: 25.85rem;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    transition:
+      opacity 220ms var(--ease-out) 100ms,
+      translate 280ms var(--ease-slide),
+      visibility 0s;
+  }
+  /* Hidden only at the end, but shown at once, so the current row can take the focus. */
+  .closed .chapters {
+    visibility: hidden;
+    opacity: 0;
+    translate: -1.5rem 0;
+    transition-duration: 130ms, 280ms, 280ms;
+    transition-delay: 0s;
+  }
+  .closed .toggle span {
+    display: none;
+  }
+  /* Beside a lesson only its own chapter stands out, until the list is used. */
+  .chapters section {
+    transition: opacity 200ms var(--ease-out);
+  }
+  .chapters:has([aria-current]):not(:hover, :has(:focus-visible)) section:not(:has([aria-current])) {
+    opacity: 0.45;
+  }
+  @media (prefers-contrast: more) {
+    .chapters section {
+      opacity: 1 !important;
+    }
+  }
+}
+
+.lead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding-bottom: 2.5rem;
+}
+.about a,
+:is(.chapters, .intro) .note a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.3em;
+}

@@ -1,25 +1,61 @@
 import { expect, test } from "vitest";
-import { reached } from "../src/editor.ts";
+import { reached } from "../src/vim/goals.ts";
 import { label, tokens } from "../src/keys.ts";
 import type { Drill } from "../src/lessons/types.ts";
-import { addResults, dueLessons, finishLesson, finishReview, load, progressOf, reviewDrills, save, type Data, type Result } from "../src/progress.ts";
+import {
+  addResults,
+  dueLessons,
+  finishLesson,
+  finishReview,
+  load,
+  progressOf,
+  reviewDrills,
+  save,
+  type Data,
+  type Result,
+} from "../src/practice/progress.ts";
 
 const now = new Date(2026, 11, 30, 23, 30);
 const later = (days: number) => new Date(2026, 11, 30 + days, 0, 5);
 const none: Data = { lessons: {}, runs: [] };
-const drill = (lessonId: string, n = 0): Drill => ({ id: `${lessonId}-${n}`, lessonId, prompt: "", doc: "ab", cursor: 0, keys: "l", par: 1, goal: { kind: "cursor", pos: 1 } });
+const drill = (lessonId: string, n = 0): Drill => ({
+  id: `${lessonId}-${n}`,
+  lessonId,
+  prompt: "",
+  doc: "ab",
+  cursor: 0,
+  keys: "l",
+  par: 1,
+  goal: { kind: "cursor", pos: 1 },
+});
 const results = (lessonId: string, clean: number, missed: number): Result[] =>
-  Array.from({ length: clean + missed }, (_, i) => ({ drill: drill(lessonId, i), typed: ["x"], ms: 1000 + i, clean: i < clean }));
+  Array.from({ length: clean + missed }, (_, i) => ({
+    drill: drill(lessonId, i),
+    typed: ["x"],
+    ms: 1000 + i,
+    clean: i < clean,
+  }));
 const storage = (start: Record<string, string> = {}) => {
   const map = new Map(Object.entries(start));
-  return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), map } as unknown as Storage & { map: Map<string, string> };
+  return {
+    getItem: (k: string) => map.get(k) ?? null,
+    setItem: (k: string, v: string) => void map.set(k, v),
+    map,
+  } as unknown as Storage & { map: Map<string, string> };
 };
 
 test("eight clean drills out of ten pass a lesson, seven do not", () => {
   expect(finishLesson(none, "words", results("words", 7, 3), now).passed).toBe(false);
   const { data, passed } = finishLesson(none, "words", results("words", 8, 2), now);
   expect(passed).toBe(true);
-  expect(progressOf(data, "words")).toMatchObject({ attempts: 10, clean: 8, bestMs: 1000, passed: true, box: 1, due: "2026-12-31" });
+  expect(progressOf(data, "words")).toMatchObject({
+    attempts: 10,
+    clean: 8,
+    fastestMs: 10_045,
+    passed: true,
+    box: 1,
+    due: "2026-12-31",
+  });
 });
 
 test("a passed lesson is due the next local day, and later after each clean review", () => {
@@ -43,8 +79,37 @@ test("passing a lesson again keeps its review date", () => {
   expect(progressOf(again, "words").due).toBe("2026-12-31");
 });
 
-test("missed drills never set a best time", () => {
-  expect(progressOf(addResults(none, results("words", 0, 3)), "words").bestMs).toBeNull();
+test("only a whole round that passes sets the best time, and only when it is faster", () => {
+  const took = (ms: number, clean = 10) => results("words", clean, 10 - clean).map((r) => ({ ...r, ms }));
+  const best = (data: Data) => progressOf(data, "words").fastestMs;
+  expect(best(addResults(none, took(10)))).toBeUndefined();
+  expect(best(finishLesson(none, "words", took(10, 7), now).data)).toBeUndefined();
+  const first = finishLesson(none, "words", took(3000), now).data;
+  expect(best(first)).toBe(30_000);
+  expect(best(finishLesson(first, "words", took(4000), now).data)).toBe(30_000);
+  expect(best(finishLesson(first, "words", took(2000), now).data)).toBe(20_000);
+  expect(best(finishReview(first, took(10), later(1)))).toBe(30_000);
+});
+
+test("a lesson with fewer drills takes the same share, rounded up", () => {
+  expect(finishLesson(none, "words", results("words", 3, 1), now).passed).toBe(false);
+  expect(finishLesson(none, "words", results("words", 4, 0), now).passed).toBe(true);
+  expect(finishLesson(none, "words", results("words", 5, 2), now).passed).toBe(false);
+  expect(finishLesson(none, "words", results("words", 6, 1), now).passed).toBe(true);
+});
+
+test("a review asks for a command once, also when two lessons share it", () => {
+  const command = (lessonId: string, n: number): Drill => ({
+    ...drill(lessonId, n),
+    keys: ` ${n}`,
+    goal: { kind: "command", name: `Command ${n}` },
+  });
+  const all = ["a", "b"].flatMap((id) => [0, 1, 2].map((n) => command(id, n)));
+  expect(
+    reviewDrills(["a", "b"], all)
+      .map((d) => d.keys)
+      .toSorted(),
+  ).toEqual([" 0", " 1", " 2"]);
 });
 
 test("a review mixes lessons and never repeats one back to back", () => {

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs a command as if it was typed, then leaves the shell.
+printf '$ %s\n' "$*"
+"$@"
+exec sh

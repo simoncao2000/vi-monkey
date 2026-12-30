@@ -1,0 +1,32 @@
+/* Tables */
+.stats > * + * {
+  margin-top: 2.5rem;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  text-align: left;
+  color: var(--accent);
+  font-weight: 500;
+  padding-bottom: 0.5rem;
+}
+th,
+td {
+  text-align: right;
+  font-weight: 400;
+  padding: 0.5rem 0 0.5rem 1.5rem;
+  white-space: nowrap;
+}
+th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+thead th {
+  color: var(--dim);
+}

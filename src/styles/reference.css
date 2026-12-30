@@ -1,0 +1,35 @@
+/* Every key */
+.reference {
+  columns: 22rem 3;
+  column-gap: 2.5rem;
+}
+.reference section {
+  padding-bottom: 1.75rem;
+}
+/* A heading must not end a column. Firefox and Safari ignore "break-after: avoid" here, so instead the heading is
+   too tall to fit without its first keys, which then lie over its empty part. */
+.reference h2 {
+  break-inside: avoid;
+}
+.reference h2::after {
+  content: "";
+  display: block;
+  height: 3.4rem;
+  margin-bottom: -3rem;
+}
+.reference dl {
+  display: grid;
+  grid-template-columns: 8.25rem 1fr;
+  gap: 0.3rem 0.75rem;
+}
+.reference dt {
+  color: var(--accent);
+}
+.reference dt,
+.reference dd {
+  break-inside: avoid;
+}
+.reference dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

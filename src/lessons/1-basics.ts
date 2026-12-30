@@ -7,7 +7,10 @@ const INSERT = "https://vimhelp.org/insert.txt.html";
 const CHANGE = "https://vimhelp.org/change.txt.html";
 
 const missingWord = on((rng, doc) => {
-  const word = pick(rng, names(doc).filter((w) => doc[w.end] === " "));
+  const word = pick(
+    rng,
+    names(doc).filter((w) => doc[w.end] === " "),
+  );
   return {
     prompt: `Type "${word.text} " here, then go back to normal mode`,
     doc: cut(doc, word.start, word.end + 1),
@@ -30,15 +33,33 @@ const REACH = "Move the cursor to the marked spot";
 
 export const basics: Lesson[] = [
   {
-    id: "modes", section: "First steps", title: "Modes", keys: "i esc", source: USR2,
-    intro: "Vim starts in normal mode, where keys are commands and not text. Press `i` to enter insert mode and type. Press `esc` to go back. Most of your time is spent in normal mode, so return to it as soon as you stop typing.",
-    table: [["i", "start typing before the cursor"], ["esc", "back to normal mode"]],
+    id: "modes",
+    section: "First steps",
+    title: "Modes",
+    keys: "i esc",
+    source: USR2,
+    intro:
+      "Vim has several modes. The two you need first are normal mode and insert mode. In normal mode, the keys are commands: they move the cursor and change text. In insert mode, the keys type text, as in any other editor.\n\nVim starts in normal mode. Press `i` to enter insert mode and start typing. When you are done, press `esc` to go back to normal mode.",
+    table: [
+      ["i", "start typing before the cursor"],
+      ["esc", "go back to normal mode"],
+    ],
     families: [missingWord],
   },
   {
-    id: "hjkl", section: "First steps", title: "Left, down, up, right", keys: "h j k l", source: MOTION,
-    intro: "These four keys sit under your right hand, so you never reach for the arrows. `j` has a small tail that points down. `h` is on the left and `l` is on the right.",
-    table: [["h", "left"], ["j", "down"], ["k", "up"], ["l", "right"]],
+    id: "hjkl",
+    section: "First steps",
+    title: "Left, down, up, right",
+    keys: "h j k l",
+    source: MOTION,
+    intro:
+      "In normal mode, you move the cursor with four keys: `h` moves left, `j` moves down, `k` moves up and `l` moves right.\n\nThese keys are under your right hand, so you don't have to reach for the arrow keys. It feels slow at first, but it gets easier with practice.",
+    table: [
+      ["h", "move left"],
+      ["j", "move down"],
+      ["k", "move up"],
+      ["l", "move right"],
+    ],
     families: [
       on((rng, doc) => {
         const all = lines(doc);
@@ -58,9 +79,18 @@ export const basics: Lesson[] = [
     ],
   },
   {
-    id: "words", section: "First steps", title: "Word by word", keys: "w e b", source: MOTION,
-    intro: "Jumping by words is much faster than moving by letters. Punctuation counts as its own word, so user.name is three words.",
-    table: [["w", "start of the next word"], ["e", "end of the word"], ["b", "back to the start of a word"]],
+    id: "words",
+    section: "First steps",
+    title: "Word by word",
+    keys: "w e b",
+    source: MOTION,
+    intro:
+      'Moving one letter at a time is slow. Press `w` to jump to the next word instead. `b` goes back one word, and `e` goes to the end of a word.\n\nIn Vim, a number like `320`, a name like `user_name` and an empty line each count as a word too. So does punctuation, such as `"` or `)`. Punctuation with no space between, such as `=>` or `")`, is one word. For example, `user.name` is three words: `user`, `.` and `name`.',
+    table: [
+      ["w", "move to the start of the next word"],
+      ["e", "move to the end of the word"],
+      ["b", "move back to the start of the word"],
+    ],
     families: [
       hop("b", "w", words, REACH),
       on((rng, doc) => {
@@ -71,9 +101,17 @@ export const basics: Lesson[] = [
     ],
   },
   {
-    id: "insert-append", section: "First steps", title: "Before or after", keys: "i a", source: INSERT,
-    intro: "`i` types before the cursor and `a` types after it. When the cursor sits on the last letter of a word, `a` lets you add to the end of it.",
-    table: [["i", "type before the cursor"], ["a", "type after the cursor"]],
+    id: "insert-append",
+    section: "First steps",
+    title: "Before or after",
+    keys: "i a",
+    source: INSERT,
+    intro:
+      "There are two ways to start typing next to the cursor. `i` types before the cursor, and `a` types after it.\n\nFor example, to change item to items, put the cursor on the m, press `a` and type s. If you press `i`, the s goes before the m.",
+    table: [
+      ["i", "type before the cursor"],
+      ["a", "type after the cursor"],
+    ],
     families: [
       missingWord,
       on((rng, doc) => {
@@ -90,12 +128,23 @@ export const basics: Lesson[] = [
     ],
   },
   {
-    id: "line-ends", section: "Into insert mode", title: "Start and end of the line", keys: "I A", source: INSERT,
-    intro: "The capital versions jump first and then start typing. They work from anywhere on the line, so you don't need to move there yourself.",
-    table: [["I", "type before the first character of the line"], ["A", "type at the end of the line"]],
+    id: "line-ends",
+    section: "Into insert mode",
+    title: "Start and end of the line",
+    keys: "I A",
+    source: INSERT,
+    intro:
+      "You often need to add something at the start or the end of a line, such as a missing semicolon. `I` moves to the start of the line and lets you type there. `A` does the same at the end of the line.\n\nBoth keys work from anywhere on the line, so you don't have to move first.",
+    table: [
+      ["I", "type at the start of the line, after the indentation"],
+      ["A", "type at the end of the line"],
+    ],
     families: [
       on((rng, doc) => {
-        const line = pick(rng, fullLines(doc).filter((l) => /[;,]$/.test(l.text)));
+        const line = pick(
+          rng,
+          fullLines(doc).filter((l) => /[;,]$/.test(l.text)),
+        );
         const end = line.text.at(-1)!;
         return {
           prompt: `Add "${end}" to the end of this line`,
@@ -105,7 +154,10 @@ export const basics: Lesson[] = [
         };
       }),
       on((rng, doc) => {
-        const line = pick(rng, fullLines(doc).filter((l) => l.text.length - l.indent > 8));
+        const line = pick(
+          rng,
+          fullLines(doc).filter((l) => l.text.length - l.indent > 8),
+        );
         return {
           prompt: `Comment out this line with "// "`,
           cursor: line.start + int(rng, line.indent + 3, line.text.length - 2),
@@ -115,14 +167,25 @@ export const basics: Lesson[] = [
     ],
   },
   {
-    id: "open-lines", section: "Into insert mode", title: "Open a new line", keys: "o O", source: INSERT,
-    intro: "Both keys make an empty line and put you straight into insert mode. Lowercase opens below, and the capital opens above.",
-    table: [["o", "new line below"], ["O", "new line above"]],
+    id: "open-lines",
+    section: "Into insert mode",
+    title: "Open a new line",
+    keys: "o O",
+    source: INSERT,
+    intro:
+      "To add a new line of code, press `o`. It opens an empty line below the current one and puts you in insert mode, so you can type right away. `O` opens a line above.\n\nThe cursor can be anywhere on the line. The line itself does not change.",
+    table: [
+      ["o", "open a new line below, and type"],
+      ["O", "open a new line above, and type"],
+    ],
     families: [
       on((rng, doc) => {
         const line = pick(rng, fullLines(doc));
         const text = pick(rng, ["log(id);", "save();", "// todo", "check(it);", "let n = 0;"]);
-        const [key, where] = pick(rng, [["o", "below"], ["O", "above"]] as const);
+        const [key, where] = pick(rng, [
+          ["o", "below"],
+          ["O", "above"],
+        ] as const);
         return {
           prompt: `Add the line "${text}" ${where} this one`,
           cursor: line.start + int(rng, line.indent, line.text.length - 1),
@@ -132,9 +195,17 @@ export const basics: Lesson[] = [
     ],
   },
   {
-    id: "small-fixes", section: "Into insert mode", title: "Fix one letter", keys: "x r", source: CHANGE,
-    intro: "For a single wrong letter you don't need insert mode at all. `x` removes the letter under the cursor, and `r` swaps it for the next key you press.",
-    table: [["x", "delete the letter under the cursor"], ["r", "replace it with the next key"]],
+    id: "small-fixes",
+    section: "Into insert mode",
+    title: "Fix one letter",
+    keys: "x r",
+    source: CHANGE,
+    intro:
+      "To fix one letter, you don't need insert mode. `x` deletes the letter under the cursor. `r` replaces it with the next key you press.\n\nFor example, to change cat to cut, put the cursor on the a, press `r` and then `u`. You stay in normal mode.",
+    table: [
+      ["x", "delete the letter under the cursor"],
+      ["r", "replace the letter with the next key you press"],
+    ],
     families: [
       on((rng, doc) => {
         const word = pick(rng, names(doc, 4));
@@ -149,18 +220,32 @@ export const basics: Lesson[] = [
         if (doc[at] === wrong) return null;
         return {
           prompt: `Replace this letter with "${doc[at]}" to spell "${word.text}"`,
-          doc: cut(doc, at, at + 1, wrong), cursor: at, keys: `r${doc[at]}`,
+          doc: cut(doc, at, at + 1, wrong),
+          cursor: at,
+          keys: `r${doc[at]}`,
         };
       }),
     ],
   },
   {
-    id: "substitute", section: "Into insert mode", title: "Replace and keep typing", keys: "s S C", source: CHANGE,
-    intro: "These delete something and leave you in insert mode, ready to type the new text. The bigger the letter, the more it removes.",
-    table: [["s", "replace one letter"], ["S", "replace the whole line"], ["C", "replace to the end of the line"]],
+    id: "substitute",
+    section: "Into insert mode",
+    title: "Replace and keep typing",
+    keys: "s S C",
+    source: CHANGE,
+    intro:
+      "These keys delete some text and put you in insert mode, so you can type the new text right away. `s` deletes one letter. `S` deletes all the text on the line. `C` deletes from the cursor to the end of the line.\n\nWhen you are done typing, press `esc`.",
+    table: [
+      ["s", "replace one letter with new text"],
+      ["S", "replace the whole line"],
+      ["C", "replace from the cursor to the end of the line"],
+    ],
     families: [
       on((rng, doc) => {
-        const at = pick(rng, words(doc).filter((w) => /^[+\-*/<>=]$/.test(w.text)));
+        const at = pick(
+          rng,
+          words(doc).filter((w) => /^[+\-*/<>=]$/.test(w.text)),
+        );
         if (!at) return null;
         const next = pick(rng, ["===", "<=", ">=", "&&", "||"]);
         return { prompt: `Replace "${at.text}" with "${next}"`, cursor: at.start, keys: `s${next}<Esc>` };
@@ -170,24 +255,38 @@ export const basics: Lesson[] = [
         const text = pick(rng, ["return null;", "skip();", "// removed", "done();"]);
         return {
           prompt: `Replace the whole line with "${text}"`,
-          cursor: line.start + int(rng, line.indent, line.text.length - 1), keys: `S${text}<Esc>`,
+          cursor: line.start + int(rng, line.indent, line.text.length - 1),
+          keys: `S${text}<Esc>`,
         };
       }),
       on((rng, doc) => {
-        const line = pick(rng, fullLines(doc).filter((l) => l.text.includes(" = ")));
+        const line = pick(
+          rng,
+          fullLines(doc).filter((l) => l.text.includes(" = ")),
+        );
         if (!line) return null;
         const text = pick(rng, ["null;", "0;", "[];", "true;"]);
         return {
           prompt: `Change the rest of the line to "${text}"`,
-          cursor: line.start + line.text.indexOf(" = ") + 3, keys: `C${text}<Esc>`,
+          cursor: line.start + line.text.indexOf(" = ") + 3,
+          keys: `C${text}<Esc>`,
         };
       }),
     ],
   },
   {
-    id: "big-words", section: "Along the line", title: "Bigger words", keys: "W E B", source: MOTION,
-    intro: "The capital versions only stop at spaces. Punctuation no longer splits a word, so they fly over things like items.map((x) in one jump.",
-    table: [["W", "start of the next word, spaces only"], ["E", "end of the word, spaces only"], ["B", "back one word, spaces only"]],
+    id: "big-words",
+    section: "Along the line",
+    title: "Bigger words",
+    keys: "W E B",
+    source: MOTION,
+    intro:
+      "`w` stops at every dot and bracket, so you need many presses to cross a line of code. `W` only stops after a space, so it moves much faster.\n\nFor example, `items.map((x)` has no spaces in it. `W` jumps over all of it with one press, but `w` needs six. `E` and `B` skip punctuation in the same way.",
+    table: [
+      ["W", "move to the first character after a space"],
+      ["E", "move to the last character before a space"],
+      ["B", "move back to the first character after a space"],
+    ],
     families: [
       hop("B", "W", bigWords, REACH),
       on((rng, doc) => {
@@ -198,25 +297,50 @@ export const basics: Lesson[] = [
     ],
   },
   {
-    id: "line-jumps", section: "Along the line", title: "Line start and line end", keys: "0 ^ $", source: MOTION,
-    intro: "Three keys cover both ends of a line. `0` goes to the very first column, even if it is a space. `^` goes to the first real character.",
-    table: [["0", "first column"], ["^", "first character that is not a space"], ["$", "end of the line"]],
+    id: "line-jumps",
+    section: "Along the line",
+    title: "Line start and line end",
+    keys: "0 ^ $",
+    source: MOTION,
+    intro:
+      "You can go to the start or the end of a line with one key. `$` moves to the end. `0` moves to the first column, and `^` moves to the first character that is not a space.\n\nWhen a line is indented, `0` and `^` go to different places. `0` goes to the very start of the line, and `^` goes to the start of the code.",
+    table: [
+      ["0", "move to the first column"],
+      ["^", "move to the first character that is not a space"],
+      ["$", "move to the end of the line"],
+    ],
     families: [
       on((rng, doc) => {
         const key = pick(rng, ["0", "^", "$"]);
-        const line = pick(rng, fullLines(doc).filter((l) => l.text.length > 12 && (key === "$" || l.indent > 0)));
+        const line = pick(
+          rng,
+          fullLines(doc).filter((l) => l.text.length > 12 && (key === "$" || l.indent > 0)),
+        );
         if (!line) return null;
         return { prompt: REACH, cursor: line.start + int(rng, line.indent + 4, line.text.length - 4), keys: key };
       }),
     ],
   },
   {
-    id: "find-char", section: "Along the line", title: "Find a character", keys: "f F ; ,", source: MOTION,
-    intro: "Look at where you want to go, then press `f` and that character. If the first match is not the right one, `;` jumps to the next. This only searches the current line.",
-    table: [["f", "forward to a character"], ["F", "back to a character"], [";", "same search again"], [",", "same search, other direction"]],
+    id: "find-char",
+    section: "Along the line",
+    title: "Find a character",
+    keys: "f F ; ,",
+    source: MOTION,
+    intro:
+      "When you can see where you want to go on the line, use `f`. Press `f`, then the character you want to go to. For example, `f` and then `(` moves to the next opening bracket.\n\nIf that is not the right one, press `;` to go to the next match. `F` works the same way, but it searches to the left. These keys only search the current line.",
+    table: [
+      ["f", "move forward to a character"],
+      ["F", "move back to a character"],
+      [";", "go to the next match"],
+      [",", "go to the next match in the other direction"],
+    ],
     families: [
       on((rng, doc) => {
-        const line = pick(rng, fullLines(doc).filter((l) => l.text.length > 16));
+        const line = pick(
+          rng,
+          fullLines(doc).filter((l) => l.text.length > 16),
+        );
         const forward = rng() < 0.65;
         const from = int(rng, line.indent, line.text.length - 1);
         const to = int(rng, line.indent, line.text.length - 1);
@@ -230,12 +354,23 @@ export const basics: Lesson[] = [
     ],
   },
   {
-    id: "till-char", section: "Along the line", title: "Stop just before", keys: "t T", source: MOTION,
-    intro: "`t` works like `f` but stops one character short. That sounds small, but it is very useful with commands later: \"delete until the bracket\" should not eat the bracket.",
-    table: [["t", "forward, stop before a character"], ["T", "back, stop after a character"]],
+    id: "till-char",
+    section: "Along the line",
+    title: "Stop just before",
+    keys: "t T",
+    source: MOTION,
+    intro:
+      "`t` works like `f`, but it stops just before the character. For example, `t` and then `)` stops right before the next closing bracket. `T` does the same to the left.\n\nThis is useful when you delete text. You can delete everything up to a bracket and still keep the bracket. You will learn how in the next lesson.",
+    table: [
+      ["t", "move forward, and stop just before a character"],
+      ["T", "move back, and stop just after a character"],
+    ],
     families: [
       on((rng, doc) => {
-        const line = pick(rng, fullLines(doc).filter((l) => l.text.length > 16));
+        const line = pick(
+          rng,
+          fullLines(doc).filter((l) => l.text.length > 16),
+        );
         const forward = rng() < 0.65;
         const from = int(rng, line.indent, line.text.length - 1);
         const char = pick(rng, ["(", ")", "[", "]", "{", "}", ".", ",", ";", '"', "="]);
@@ -246,4 +381,3 @@ export const basics: Lesson[] = [
     ],
   },
 ];
-

@@ -1,0 +1,38 @@
+/* The feedback form. The page is as wide as the form, so its title and the form are in the middle together. */
+main:has(> .feedback) {
+  max-width: 44rem;
+}
+.feedback {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  padding: 0.75rem 0 2rem;
+}
+.feedback label {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+}
+.feedback :is(input, textarea) {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  border-radius: 6px;
+  background: var(--bg-deep);
+  color: inherit;
+  font: inherit;
+  caret-color: var(--accent);
+}
+.feedback textarea {
+  resize: vertical;
+}
+.feedback :is(input, textarea):focus-visible {
+  outline-offset: -1px;
+  border-radius: 6px;
+}
+.feedback label + p {
+  margin-top: -0.75rem;
+}
+#hint {
+  color: var(--dim);
+}

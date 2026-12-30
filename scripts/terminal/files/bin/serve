@@ -1,0 +1,4 @@
+#!/bin/sh
+# Looks like a running server.
+cat "$(dirname "$0")/server.log"
+exec tail -f /dev/null

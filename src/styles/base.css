@@ -1,0 +1,426 @@
+/* Colours, plain elements, the header and buttons */
+
+/* Every page loads this file first, so the text can wait for it. The package's own rule shows another font until then,
+   which draws the text twice and makes the page slow in Google's eyes. */
+@font-face {
+  font-family: "Roboto Mono Variable";
+  font-weight: 100 700;
+  font-display: block;
+  src: url("../../node_modules/@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2")
+    format("woff2-variations");
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #2b2d31;
+  --bg-deep: #232529;
+  --text: #d5d7da;
+  --dim: #9da1a9;
+  --line: #7d828b;
+  --accent: #e7b43c;
+  --error: #f28b8b;
+  --code-keyword: #d9a6d0;
+  --code-string: #a9c795;
+  --code-number: #e2a37c;
+  --code-call: #8fbbdc;
+  --code-punct: #a9adb5;
+  --teal: #8fc7c0;
+  /* Shades of the colours above, so a theme (src/themes.ts) only sets those. */
+  --bg-dark: light-dark(color-mix(in srgb, var(--bg-deep) 94%, black), color-mix(in srgb, var(--bg-deep) 65%, black));
+  --bg-line: color-mix(in srgb, var(--text) 5%, transparent);
+  --accent-press: color-mix(in srgb, var(--accent) 80%, var(--text));
+  --selection: color-mix(in srgb, var(--accent) 25%, var(--bg));
+  --match: color-mix(in srgb, var(--text) 17%, var(--bg));
+  --row: 1.65rem;
+  /* The room beside the page. */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Slower to start, for things that move far. */
+  --ease-slide: cubic-bezier(0.32, 0.72, 0, 1);
+  --font: "Roboto Mono Variable";
+  /* A character that the picked font lacks comes from the site's own. */
+  font-family: var(--font), "Roboto Mono Variable", ui-monospace, monospace;
+  /* Some fonts draw "!=" as one sign, and then the cursor could not stand on its second half. */
+  font-variant-ligatures: none;
+  font-size: 100%;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  /* The header's height, so that nothing scrolls to a place behind it. */
+  scroll-padding-top: 4rem;
+  scrollbar-color: color-mix(in srgb, var(--line) 60%, var(--bg)) transparent;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+[hidden] {
+  display: none !important;
+}
+/* No bounce past the ends of the page. A finger keeps it, because it also pulls to load the page again. */
+@media (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+body {
+  min-height: 100dvh;
+  padding: 0 var(--gutter);
+}
+::selection {
+  background: var(--selection);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+#main:focus {
+  outline: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+h1 {
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+kbd {
+  font: inherit;
+}
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  background: var(--accent);
+  color: var(--bg);
+  padding: 0.5rem 1rem;
+  z-index: 4;
+}
+.skip:focus {
+  top: 1rem;
+}
+
+/* As wide as the window, with its content in line with the page's. The page goes by behind frosted glass. */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 1rem;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 calc(var(--gutter) + max(0px, (100% - 96rem) / 2));
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .top {
+    background: var(--bg);
+  }
+}
+.top a,
+.top::after,
+.foot {
+  transition: opacity 200ms var(--ease-out);
+}
+/* Dims at once on a key press and only fades when it comes back. */
+.typing:has(.drill) :is(.top a, .modes, .side, .foot),
+.typing:has(.drill) .top::after {
+  opacity: 0.25;
+  transition: none;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.brand svg {
+  color: var(--accent);
+}
+/* When the page loads, the monkey winks and moves to the left. Then its name is typed, and the cursor stays.
+   After that it only blinks, every 2 seconds. */
+.brand {
+  --blink: blink 2s ease-in-out 1250ms infinite;
+  --name: calc(9 * (1ch - 0.03em));
+  --type: 720ms steps(9) 2050ms backwards;
+}
+.brand svg {
+  animation: from-middle 600ms cubic-bezier(0.45, 0, 0.25, 1) 1250ms backwards;
+}
+.brand .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: var(--blink);
+}
+.brand .wink {
+  animation:
+    wink 900ms ease-in-out 350ms,
+    var(--blink);
+}
+/* logo.ts sets --x and --y, from -1 to 1. The eyes move more than the face, and so the head seems to turn. */
+.brand svg {
+  --x: 0;
+  --y: 0;
+  transform: perspective(5rem) rotateX(calc(var(--y) * -16deg)) rotateY(calc(var(--x) * 16deg));
+}
+.brand .face {
+  translate: calc(var(--x) * 1.1px) calc(var(--y) * 0.9px);
+}
+.brand .eye {
+  translate: calc(var(--x) * 2px) calc(var(--y) * 1.6px);
+}
+.brand :is(svg, .face, .eye) {
+  transition:
+    transform 180ms var(--ease-out),
+    translate 180ms var(--ease-out);
+}
+.brand span {
+  animation: type var(--type);
+}
+.brand::after {
+  content: "";
+  align-self: flex-end;
+  width: 0.6em;
+  height: 0.28em;
+  margin: 0 0 0.36em -0.5rem;
+  background: var(--accent);
+  animation:
+    hidden 1850ms,
+    follow var(--type);
+}
+/* A closed eye is a line, wider than the open one, or it would hardly show at this size. */
+@keyframes wink {
+  30%,
+  70% {
+    scale: 1.7 0.28;
+  }
+}
+@keyframes blink {
+  87.5%,
+  100% {
+    scale: 1;
+  }
+  92.5%,
+  95% {
+    scale: 1.3 0.15;
+  }
+}
+@keyframes from-middle {
+  from {
+    translate: calc(var(--name) / 2 + 0.6rem);
+  }
+}
+@keyframes type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes follow {
+  from {
+    translate: calc(-1 * var(--name));
+  }
+}
+@keyframes hidden {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+.top nav {
+  display: flex;
+}
+.top a:not(.brand) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 4rem;
+  padding: 0 0.65rem;
+  color: color-mix(in srgb, var(--text) 75%, var(--dim));
+  font-weight: 500;
+}
+.top nav:last-child {
+  justify-self: end;
+  margin-right: -0.75rem;
+}
+/* An icon without a word. */
+.top a.bare {
+  min-width: 2.75rem;
+}
+.icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon .bars {
+  stroke-width: 3.6;
+  stroke-linecap: butt;
+}
+.top a[aria-current] {
+  color: var(--text);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.top [aria-current] .icon {
+  color: var(--accent);
+}
+/* One line for all of them, which slides to the open page. */
+@supports (anchor-name: --open) {
+  .top a[aria-current] {
+    anchor-name: --open;
+    box-shadow: none;
+  }
+  .top:has([aria-current])::after {
+    content: "";
+    position: absolute;
+    position-anchor: --open;
+    top: calc(anchor(bottom) - 3px);
+    left: anchor(left);
+    right: anchor(right);
+    height: 3px;
+    border-radius: 2px 2px 0 0;
+    background: var(--accent);
+    transition:
+      top 260ms var(--ease-slide),
+      left 260ms var(--ease-slide),
+      right 260ms var(--ease-slide),
+      opacity 200ms var(--ease-out);
+  }
+}
+main {
+  max-width: 65rem;
+  margin: 0 auto;
+  padding-top: 1rem;
+}
+main:has(> :is(.with-chapters, .settings)) {
+  max-width: 96rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+.button {
+  display: inline-block;
+  padding: 0.65rem 1.25rem;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 140ms var(--ease-out);
+}
+.modes button,
+.quiet {
+  transition: transform 140ms var(--ease-out);
+}
+.button.second {
+  background: var(--bg-deep);
+  color: var(--text);
+}
+/* A small button that stays in the background, for the chapters list and the examples. */
+.button.small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  flex: none;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.6rem;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent);
+  font-weight: 400;
+}
+.button:active,
+.modes button:active,
+.quiet:active {
+  transform: scale(0.97);
+}
+.text-link {
+  padding: 0.65rem 0;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.3em;
+}
+.quiet {
+  color: var(--dim);
+  padding: 0.6rem 0;
+}
+.quiet kbd {
+  margin-left: 0.75rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  background: var(--bg-deep);
+  font-size: 0.875rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .top a:hover,
+  .quiet:hover,
+  .reference a:hover,
+  .modes button:hover,
+  .chapters li a:hover .title {
+    color: var(--text);
+  }
+  .button:hover {
+    background: var(--accent-press);
+  }
+  .button.second:hover {
+    background: var(--bg-dark);
+  }
+  .text-link:hover {
+    text-decoration-color: var(--accent);
+  }
+  .chapters li a:hover {
+    background: var(--bg-deep);
+  }
+}

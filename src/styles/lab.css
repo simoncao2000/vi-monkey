@@ -1,0 +1,29 @@
+/* Every icon that LazyVim's plugins can draw. The recordings have a smaller font, with only what they show. */
+@font-face {
+  font-family: "Lab Icons";
+  src: url("../lab/lazyvim/files/icons.woff2") format("woff2");
+  size-adjust: 97.516%;
+}
+/* A lab: a live terminal below a few lines about it. */
+.lab {
+  padding-top: 2.5rem;
+}
+/* As tall as its 26 rows, also before the first of them is drawn. */
+.lab .screen {
+  height: calc(26 * var(--cell));
+  font-family: var(--font), "Roboto Mono Variable", "LazyVim Icons", "Lab Icons", ui-monospace, monospace;
+}
+.needs-keyboard {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .needs-keyboard {
+    display: block;
+  }
+}
+.lab .stage:focus-visible {
+  outline: none;
+}
+.lab .status strong {
+  min-width: 0;
+}

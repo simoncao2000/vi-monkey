@@ -1,0 +1,553 @@
+[
+ {
+  "name": "vi-monkey",
+  "light": false,
+  "colours": [ "#2b2d31", "#232529", "#d5d7da", "#9da1a9", "#7d828b", "#e7b43c", "#f28b8b", "#d9a6d0", "#a9c795", "#e2a37c", "#8fbbdc", "#a9adb5", "#8fc7c0" ]
+ },
+ {
+  "name": "tokyonight night",
+  "by": "folke/tokyonight.nvim",
+  "light": false,
+  "colours": [ "#1a1b26", "#16161e", "#c0caf5", "#7f85a5", "#626881", "#7aa2f7", "#de5959", "#9d7cd8", "#9ece6a", "#ff9e64", "#7aa2f7", "#89ddff", "#2ac3de" ]
+ },
+ {
+  "name": "tokyonight storm",
+  "by": "folke/tokyonight.nvim",
+  "light": false,
+  "colours": [ "#24283b", "#1f2335", "#c0caf5", "#8c92af", "#72778d", "#7aa2f7", "#e26f6f", "#a181da", "#9ece6a", "#ff9e64", "#7aa2f7", "#89ddff", "#2ac3de" ]
+ },
+ {
+  "name": "tokyonight moon",
+  "by": "folke/tokyonight.nvim",
+  "light": false,
+  "colours": [ "#222436", "#1e2030", "#c8d3f5", "#828ab8", "#6a6f87", "#82aaff", "#d57283", "#fca7ea", "#c3e88d", "#ff966c", "#82aaff", "#89ddff", "#65bcff" ]
+ },
+ {
+  "name": "tokyonight day",
+  "by": "folke/tokyonight.nvim",
+  "light": true,
+  "colours": [ "#e1e2e7", "#d0d5e3", "#3358b0", "#545a74", "#72768a", "#215aa8", "#9e3636", "#6e41ae", "#4a6230", "#8e4a00", "#215aa8", "#006279", "#12616f" ]
+ },
+ {
+  "name": "catppuccin mocha",
+  "by": "catppuccin/nvim",
+  "light": false,
+  "colours": [ "#1e1e2e", "#181825", "#cdd6f4", "#9399b2", "#6a6c7b", "#cba6f7", "#f38ba8", "#cba6f7", "#a6e3a1", "#fab387", "#89b4fa", "#9399b2", "#f9e2af" ]
+ },
+ {
+  "name": "catppuccin macchiato",
+  "by": "catppuccin/nvim",
+  "light": false,
+  "colours": [ "#24273a", "#1e2030", "#cad3f5", "#939ab7", "#6d7183", "#c6a0f6", "#ed8796", "#c6a0f6", "#a6da95", "#f5a97f", "#8aadf4", "#939ab7", "#eed49f" ]
+ },
+ {
+  "name": "catppuccin frappe",
+  "by": "catppuccin/nvim",
+  "light": false,
+  "colours": [ "#303446", "#292c3c", "#c6d0f5", "#949cbb", "#7b7f90", "#ca9ee6", "#e78284", "#ca9ee6", "#a6d189", "#ef9f76", "#8caaee", "#949cbb", "#e5c890" ]
+ },
+ {
+  "name": "catppuccin latte",
+  "by": "catppuccin/nvim",
+  "light": true,
+  "colours": [ "#eff1f5", "#e6e9ef", "#4c4f69", "#636676", "#80838b", "#8337e5", "#ca0e37", "#8337e5", "#2e731f", "#ad4407", "#1c5ee1", "#636676", "#8f5b13" ]
+ },
+ {
+  "name": "kanagawa wave",
+  "by": "rebelot/kanagawa.nvim",
+  "light": false,
+  "colours": [ "#1f1f28", "#16161d", "#dcd7ba", "#898881", "#69697f", "#7e9cd8", "#ed5050", "#957fb8", "#98bb6c", "#d27e99", "#7e9cd8", "#9cabca", "#7aa89f" ]
+ },
+ {
+  "name": "kanagawa dragon",
+  "by": "rebelot/kanagawa.nvim",
+  "light": false,
+  "colours": [ "#181616", "#0d0c0c", "#c5c9c5", "#7e867e", "#686461", "#8ba4b0", "#eb3e3e", "#8992a7", "#8a9a7b", "#a292a3", "#8ba4b0", "#9e9b93", "#8ea4a2" ]
+ },
+ {
+  "name": "kanagawa lotus",
+  "by": "rebelot/kanagawa.nvim",
+  "light": true,
+  "colours": [ "#f2ecbc", "#e4d794", "#545464", "#5e5d57", "#7a7783", "#445c88", "#b01b1b", "#624c83", "#506338", "#88455c", "#445c88", "#355f6e", "#47625e" ]
+ },
+ {
+  "name": "everforest",
+  "by": "sainnhe/everforest",
+  "light": false,
+  "colours": [ "#2d353b", "#343f44", "#d3c6aa", "#a2aca5", "#858f8c", "#a7c080", "#ea9394", "#ea9394", "#83c092", "#d699b6", "#a7c080", "#a2aca5", "#dbbc7f" ]
+ },
+ {
+  "name": "everforest light",
+  "by": "sainnhe/everforest",
+  "light": true,
+  "colours": [ "#fdf6e3", "#efebd4", "#5c6a72", "#646c63", "#818577", "#606d01", "#b33d3b", "#b33d3b", "#247254", "#98477e", "#606d01", "#646c63", "#866000" ]
+ },
+ {
+  "name": "nightfox",
+  "by": "EdenEast/nightfox.nvim",
+  "light": false,
+  "colours": [ "#192330", "#131a24", "#cdcecf", "#7e8a9a", "#71839b", "#86abdc", "#d26b84", "#9d79d6", "#81b29a", "#f4a261", "#86abdc", "#aeafb0", "#dbc074" ]
+ },
+ {
+  "name": "duskfox",
+  "by": "EdenEast/nightfox.nvim",
+  "light": false,
+  "colours": [ "#232136", "#191726", "#e0def4", "#8b86a4", "#6e6a86", "#65b1cd", "#eb6f92", "#c4a7e7", "#a3be8c", "#ea9a97", "#65b1cd", "#cdcbe0", "#f6c177" ]
+ },
+ {
+  "name": "nordfox",
+  "by": "EdenEast/nightfox.nvim",
+  "light": false,
+  "colours": [ "#2e3440", "#232831", "#cdcecf", "#939faf", "#7e8188", "#8cafd2", "#d18d94", "#b793b0", "#a3be8c", "#cd8c77", "#8cafd2", "#abb1bb", "#ebcb8b" ]
+ },
+ {
+  "name": "terafox",
+  "by": "EdenEast/nightfox.nvim",
+  "light": false,
+  "colours": [ "#152528", "#0f1c1e", "#e6eaea", "#7f8e99", "#587b7b", "#73a3b7", "#e85c51", "#ba7691", "#7aa4a1", "#ff8349", "#73a3b7", "#cbd9d8", "#fda47f" ]
+ },
+ {
+  "name": "carbonfox",
+  "by": "EdenEast/nightfox.nvim",
+  "light": false,
+  "colours": [ "#161616", "#0c0c0c", "#f2f4f8", "#7f8081", "#7b7c7e", "#8cb6ff", "#ee5396", "#be95ff", "#25be6a", "#3ddbd9", "#8cb6ff", "#b6b8bb", "#08bdba" ]
+ },
+ {
+  "name": "dayfox",
+  "by": "EdenEast/nightfox.nvim",
+  "light": true,
+  "colours": [ "#f6f2ee", "#e4dcd4", "#3d2b5a", "#645d57", "#824d5b", "#223d90", "#a5222f", "#6e33ce", "#396847", "#835455", "#223d90", "#643f61", "#974a02" ]
+ },
+ {
+  "name": "dawnfox",
+  "by": "EdenEast/nightfox.nvim",
+  "light": true,
+  "colours": [ "#faf4ed", "#ebe5df", "#575279", "#676470", "#807c88", "#295e73", "#904f62", "#6d5d80", "#4e6c5d", "#8a5351", "#295e73", "#625c87", "#83581d" ]
+ },
+ {
+  "name": "rose pine",
+  "by": "rose-pine/neovim",
+  "light": false,
+  "colours": [ "#191724", "#1f1d2e", "#e0def4", "#908caa", "#6e6a86", "#f6c177", "#eb6f92", "#5a90a5", "#f6c177", "#f6c177", "#ebbcba", "#908caa", "#9ccfd8" ]
+ },
+ {
+  "name": "rose pine moon",
+  "by": "rose-pine/neovim",
+  "light": false,
+  "colours": [ "#232136", "#2a273f", "#e0def4", "#9491ad", "#74708b", "#f6c177", "#eb6f92", "#559cb9", "#f6c177", "#f6c177", "#ea9a97", "#9491ad", "#9ccfd8" ]
+ },
+ {
+  "name": "rose pine dawn",
+  "by": "rose-pine/neovim",
+  "light": true,
+  "colours": [ "#faf4ed", "#fffaf3", "#464261", "#6f6c87", "#8c8798", "#966421", "#9e576b", "#286983", "#966421", "#966421", "#9b5e5b", "#6f6c87", "#45767f" ]
+ },
+ {
+  "name": "gruvbox material",
+  "by": "sainnhe/gruvbox-material",
+  "light": false,
+  "colours": [ "#282828", "#32302f", "#d4be98", "#a3978a", "#827c77", "#d8a657", "#ec756f", "#ec756f", "#89b482", "#d3869b", "#a9b665", "#a3978a", "#d8a657" ]
+ },
+ {
+  "name": "gruvbox material light",
+  "by": "sainnhe/gruvbox-material",
+  "light": true,
+  "colours": [ "#fbf1c7", "#eee0b7", "#654735", "#695e54", "#857a67", "#895607", "#aa4141", "#aa4141", "#436b52", "#825371", "#5b6527", "#695e54", "#895607" ]
+ },
+ {
+  "name": "gruvbox",
+  "by": "ellisonleao/gruvbox.nvim",
+  "light": false,
+  "colours": [ "#282828", "#202020", "#ebdbb2", "#9b8d7f", "#7c6f64", "#fabd2f", "#fb5844", "#fb5844", "#b8bb26", "#d3869b", "#b8bb26", "#fe8019", "#fabd2f" ]
+ },
+ {
+  "name": "gruvbox light",
+  "by": "ellisonleao/gruvbox.nvim",
+  "light": true,
+  "colours": [ "#fbf1c7", "#ebdbb2", "#3c3836", "#695e54", "#867a6a", "#82550e", "#9d0006", "#9d0006", "#66610c", "#8f3f71", "#66610c", "#a83803", "#82550e" ]
+ },
+ {
+  "name": "github dark",
+  "by": "projekt0n/github-nvim-theme",
+  "light": false,
+  "colours": [ "#0d1117", "#04070d", "#e6edf3", "#8b949e", "#6e7681", "#79c0ff", "#f85149", "#ff7b72", "#a5d6ff", "#79c0ff", "#d2a8ff", "#e6edf3", "#ffa657" ]
+ },
+ {
+  "name": "github dimmed",
+  "by": "projekt0n/github-nvim-theme",
+  "light": false,
+  "colours": [ "#22272e", "#1e232a", "#adbac7", "#86929d", "#697480", "#6cb6ff", "#e86861", "#f47067", "#96d0ff", "#6cb6ff", "#dcbdfb", "#adbac7", "#f69d50" ]
+ },
+ {
+  "name": "github light",
+  "by": "projekt0n/github-nvim-theme",
+  "light": true,
+  "colours": [ "#ffffff", "#f6f8fa", "#1f2328", "#57606a", "#6e7781", "#0550ae", "#d1242f", "#cf222e", "#0a3069", "#0550ae", "#6639ba", "#1f2328", "#953800" ]
+ },
+ {
+  "name": "onedark",
+  "by": "navarasu/onedark.nvim",
+  "light": false,
+  "colours": [ "#282c34", "#31353f", "#abb2bf", "#9da1a9", "#7d828d", "#61afef", "#ec7e88", "#cb83e0", "#98c379", "#d19a66", "#61afef", "#989ea8", "#e5c07b" ]
+ },
+ {
+  "name": "onedark darker",
+  "by": "navarasu/onedark.nvim",
+  "light": false,
+  "colours": [ "#1f2329", "#282c34", "#a0a8b7", "#91959c", "#757a84", "#4fa6ed", "#e9707a", "#c474dc", "#8ebd6b", "#cc9057", "#4fa6ed", "#8f95a0", "#e2b86b" ]
+ },
+ {
+  "name": "onedark cool",
+  "by": "navarasu/onedark.nvim",
+  "light": false,
+  "colours": [ "#242b38", "#2d3343", "#a5b0c5", "#98a0ae", "#768193", "#5ab0f6", "#f27983", "#ce7de6", "#97ca72", "#d99a5e", "#5ab0f6", "#929cae", "#ebc275" ]
+ },
+ {
+  "name": "onedark deep",
+  "by": "navarasu/onedark.nvim",
+  "light": false,
+  "colours": [ "#1a212e", "#21283b", "#93a4c3", "#8892a6", "#6a7790", "#41a7fc", "#f65866", "#cb67ea", "#8bcd5b", "#dd9046", "#41a7fc", "#8492ac", "#efbd5d" ]
+ },
+ {
+  "name": "onedark warm",
+  "by": "navarasu/onedark.nvim",
+  "light": false,
+  "colours": [ "#2c2d30", "#35373b", "#b1b4b9", "#a2a3a4", "#838486", "#68aee8", "#e6848d", "#c789da", "#99bc80", "#c99a6e", "#68aee8", "#9e9fa3", "#dfbe81" ]
+ },
+ {
+  "name": "onedark light",
+  "by": "navarasu/onedark.nvim",
+  "light": true,
+  "colours": [ "#fafafa", "#f0f0f0", "#383a42", "#6d6d72", "#86878c", "#3665cb", "#b6453a", "#a626a4", "#3d7a3c", "#936401", "#3665cb", "#67696c", "#926401" ]
+ },
+ {
+  "name": "sonokai",
+  "by": "sainnhe/sonokai",
+  "light": false,
+  "colours": [ "#2c2e34", "#363944", "#e2e2e3", "#a3a6af", "#818592", "#9ed072", "#fd7d96", "#fd7d96", "#e7c664", "#b39df3", "#9ed072", "#a3a6af", "#76cce0" ]
+ },
+ {
+  "name": "sonokai andromeda",
+  "by": "sainnhe/sonokai",
+  "light": false,
+  "colours": [ "#2b2d3a", "#363a4e", "#e1e3e4", "#a2a5b2", "#82859a", "#9ed06c", "#fc8198", "#fc8198", "#edc763", "#bb97ee", "#9ed06c", "#a2a5b2", "#6dcae8" ]
+ },
+ {
+  "name": "sonokai atlantis",
+  "by": "sainnhe/sonokai",
+  "light": false,
+  "colours": [ "#2a2f38", "#373c4b", "#e1e3e4", "#a5abb6", "#828998", "#9dd274", "#ff7e8e", "#ff7e8e", "#eacb64", "#ba9cf3", "#9dd274", "#a5abb6", "#72cce8" ]
+ },
+ {
+  "name": "sonokai shusia",
+  "by": "sainnhe/sonokai",
+  "light": false,
+  "colours": [ "#2d2a2e", "#3b383e", "#e3e1e4", "#a6a4aa", "#86848c", "#9ecd6f", "#f97e9d", "#f97e9d", "#e5c463", "#ab9df2", "#9ecd6f", "#a6a4aa", "#7accd7" ]
+ },
+ {
+  "name": "sonokai maia",
+  "by": "sainnhe/sonokai",
+  "light": false,
+  "colours": [ "#273136", "#353f46", "#e1e2e3", "#a5a9ab", "#858e96", "#9cd57b", "#f98996", "#f98996", "#e3d367", "#baa0f8", "#9cd57b", "#a5a9ab", "#78cee9" ]
+ },
+ {
+  "name": "sonokai espresso",
+  "by": "sainnhe/sonokai",
+  "light": false,
+  "colours": [ "#312c2b", "#413937", "#e4e3e1", "#afa4a0", "#8e8581", "#a6cd77", "#f98096", "#f98096", "#f0c66f", "#9fa0e1", "#a6cd77", "#afa4a0", "#81d0c9" ]
+ },
+ {
+  "name": "oxocarbon",
+  "by": "nyoom-engineering/oxocarbon.nvim",
+  "light": false,
+  "colours": [ "#161616", "#262626", "#d0d0d0", "#909090", "#757575", "#78a9ff", "#ee5396", "#78a9ff", "#be95ff", "#82cfff", "#ff7eb6", "#3ddbd9", "#78a9ff" ]
+ },
+ {
+  "name": "oxocarbon light",
+  "by": "nyoom-engineering/oxocarbon.nvim",
+  "light": true,
+  "colours": [ "#ffffff", "#fafafa", "#37474f", "#161616", "#161616", "#be4278", "#b85000", "#be4278", "#8165ad", "#996757", "#673ab7", "#ad567c", "#be4278" ]
+ },
+ {
+  "name": "cyberdream",
+  "by": "scottmckendry/cyberdream.nvim",
+  "light": false,
+  "colours": [ "#16181a", "#121315", "#ffffff", "#7b8496", "#64686e", "#bd5eff", "#ff6e5e", "#ffbd5e", "#5eff6c", "#ffbd5e", "#5ea1ff", "#ffffff", "#bd5eff" ]
+ },
+ {
+  "name": "cyberdream light",
+  "by": "scottmckendry/cyberdream.nvim",
+  "light": true,
+  "colours": [ "#ffffff", "#f0f0f0", "#16181a", "#626a78", "#8a8a8a", "#a018ff", "#d11500", "#9f5e00", "#00800b", "#9f5e00", "#0057d1", "#16181a", "#a018ff" ]
+ },
+ {
+  "name": "moonfly",
+  "by": "bluz71/vim-moonfly-colors",
+  "light": false,
+  "colours": [ "#080808", "#212121", "#c6c6c6", "#949494", "#6f6f6f", "#74b2ff", "#ff5d5d", "#cf87e8", "#c6c684", "#de935f", "#74b2ff", "#c6c6c6", "#36c692" ]
+ },
+ {
+  "name": "vague",
+  "by": "vague-theme/vague.nvim",
+  "light": false,
+  "colours": [ "#141415", "#1c1c24", "#cdcdcd", "#868699", "#66667e", "#6e94b2", "#d8647e", "#6e94b2", "#e8b589", "#e0a363", "#c48282", "#cdcdcd", "#9bb4bc" ]
+ },
+ {
+  "name": "zenbones",
+  "by": "zenbones-theme/zenbones.nvim",
+  "light": false,
+  "colours": [ "#1c1917", "#25211f", "#b4bdc3", "#918b88", "#746c67", "#868c91", "#de6e7c", "#b4bdc3", "#868c91", "#868c91", "#b4bdc3", "#958a85", "#a1938c" ]
+ },
+ {
+  "name": "zenbones light",
+  "by": "zenbones-theme/zenbones.nvim",
+  "light": true,
+  "colours": [ "#f0edec", "#ddd6d3", "#2c363c", "#5f5855", "#7d726d", "#4e5d67", "#a8334c", "#2c363c", "#4e5d67", "#4e5d67", "#2c363c", "#615854", "#6a5549" ]
+ },
+ {
+  "name": "rosebones",
+  "by": "zenbones-theme/zenbones.nvim",
+  "light": false,
+  "colours": [ "#1a1825", "#222030", "#e1d4d4", "#8d8a9d", "#6f6a89", "#bc9493", "#eb7193", "#5a90a6", "#bc9493", "#bc9493", "#e1d4d4", "#8d89a3", "#dfdef1" ]
+ },
+ {
+  "name": "rosebones light",
+  "by": "zenbones-theme/zenbones.nvim",
+  "light": true,
+  "colours": [ "#fbf6f0", "#f1ddc3", "#724341", "#6d614e", "#927b58", "#89524f", "#914f62", "#286a84", "#89524f", "#89524f", "#724341", "#705e43", "#57527a" ]
+ },
+ {
+  "name": "forestbones",
+  "by": "zenbones-theme/zenbones.nvim",
+  "light": false,
+  "colours": [ "#2c343a", "#313a41", "#e7dcc4", "#9ca5ac", "#788792", "#ada28b", "#e88689", "#a9c181", "#ada28b", "#ada28b", "#e7dcc4", "#95a5b1", "#7fbcb4" ]
+ },
+ {
+  "name": "forestbones light",
+  "by": "zenbones-theme/zenbones.nvim",
+  "light": true,
+  "colours": [ "#faf3e1", "#f0dc99", "#4f5b62", "#635c48", "#877c55", "#535f66", "#a93a36", "#5a6800", "#535f66", "#535f66", "#4f5b62", "#696042", "#276585" ]
+ },
+ {
+  "name": "tokyobones",
+  "by": "zenbones-theme/zenbones.nvim",
+  "light": false,
+  "colours": [ "#1a1b26", "#222330", "#c0caf5", "#8a8b9c", "#6c6e88", "#7592ea", "#f77890", "#bb9bf7", "#7592ea", "#2bc4de", "#c0caf5", "#888aa1", "#9394aa" ]
+ },
+ {
+  "name": "tokyobones light",
+  "by": "zenbones-theme/zenbones.nvim",
+  "light": true,
+  "colours": [ "#d6d7dc", "#c2c3cb", "#333a57", "#4f5158", "#676a74", "#454e70", "#7a3b47", "#564774", "#454e70", "#135762", "#333a57", "#4e505b", "#484f6b" ]
+ },
+ {
+  "name": "kanagawabones",
+  "by": "zenbones-theme/zenbones.nvim",
+  "light": false,
+  "colours": [ "#1f1f28", "#272732", "#ddd8bb", "#93939d", "#707081", "#a29e89", "#e46a78", "#ddd8bb", "#a29e89", "#a29e89", "#ddd8bb", "#8d8d9b", "#9797a5" ]
+ },
+ {
+  "name": "vaporwave",
+  "by": "olimorris/onedarkpro.nvim",
+  "light": false,
+  "colours": [ "#222435", "#1c1e2c", "#b4b7cf", "#8689b2", "#696d92", "#c678dd", "#e16765", "#c678dd", "#75be78", "#eaa041", "#25abe4", "#b4b7cf", "#eae852" ]
+ },
+ {
+  "name": "nordic",
+  "by": "AlexvZyl/nordic.nvim",
+  "light": false,
+  "colours": [ "#242933", "#1e222a", "#c0c8d8", "#8c93a0", "#727782", "#d08770", "#ca7d85", "#d08770", "#a3be8c", "#be9db8", "#88c0d0", "#8694a6", "#ebcb8b" ]
+ },
+ {
+  "name": "solarized osaka",
+  "by": "craftzdog/solarized-osaka.nvim",
+  "light": false,
+  "colours": [ "#001419", "#001014", "#9eabac", "#72848a", "#78611f", "#268bd3", "#df4946", "#849900", "#29a298", "#29a298", "#268bd3", "#849900", "#b28500" ]
+ },
+ {
+  "name": "edge",
+  "by": "sainnhe/edge",
+  "light": false,
+  "colours": [ "#2c2e34", "#363944", "#c5cdd9", "#9ca4b2", "#7c838e", "#d38aea", "#ee8389", "#d38aea", "#a0c980", "#a0c980", "#6cb6eb", "#9ca4b2", "#deb974" ]
+ },
+ {
+  "name": "edge light",
+  "by": "sainnhe/edge",
+  "light": true,
+  "colours": [ "#fafafa", "#e8ebf0", "#4b505b", "#616873", "#7e858a", "#8d4aa3", "#af4a4a", "#8d4aa3", "#4d7228", "#4d7228", "#466aa7", "#616873", "#906004" ]
+ },
+ {
+  "name": "vscode dark",
+  "by": "Mofiqul/vscode.nvim",
+  "light": false,
+  "colours": [ "#1f1f1f", "#222222", "#d4d4d4", "#6a9955", "#6e6e6e", "#569cd6", "#f44e4e", "#569cd6", "#ce9178", "#b5cea8", "#dcdcaa", "#d4d4d4", "#4ec9b0" ]
+ },
+ {
+  "name": "vscode light",
+  "by": "Mofiqul/vscode.nvim",
+  "light": true,
+  "colours": [ "#ffffff", "#f8f8f8", "#343434", "#008000", "#098658", "#0000ff", "#e00000", "#0000ff", "#a31515", "#098154", "#795e26", "#343434", "#16825d" ]
+ },
+ {
+  "name": "melange",
+  "by": "savq/melange-nvim",
+  "light": false,
+  "colours": [ "#292522", "#34302c", "#ece1d7", "#c1a78e", "#8b7a68", "#ebc06d", "#c28b8d", "#e49b5d", "#a3a9ce", "#cf9bc2", "#ebc06d", "#c28b8d", "#869e9d" ]
+ },
+ {
+  "name": "melange light",
+  "by": "savq/melange-nvim",
+  "light": true,
+  "colours": [ "#f1f1f1", "#e9e1db", "#54433a", "#735e51", "#95796a", "#865c00", "#87545f", "#9e4d00", "#465aa4", "#904180", "#865c00", "#87545f", "#4e6767" ]
+ },
+ {
+  "name": "nightfly",
+  "by": "bluz71/vim-nightfly-colors",
+  "light": false,
+  "colours": [ "#011627", "#09243a", "#c3ccdc", "#7c8f8f", "#597084", "#82aaff", "#fc514e", "#c792ea", "#ecc48d", "#f78c6c", "#82aaff", "#c3ccdc", "#21c7a8" ]
+ },
+ {
+  "name": "dracula",
+  "by": "Mofiqul/dracula.nvim",
+  "light": false,
+  "colours": [ "#282a36", "#20222b", "#f8f8f2", "#8894ba", "#6272a4", "#ff79c6", "#ff5555", "#ff79c6", "#f1fa8c", "#bd93f9", "#50fa7b", "#f8f8f2", "#a4ffff" ]
+ },
+ {
+  "name": "dracula soft",
+  "by": "Mofiqul/dracula.nvim",
+  "light": false,
+  "colours": [ "#292a35", "#21222a", "#f6f6f5", "#92959e", "#70747f", "#e48cc1", "#de7471", "#e48cc1", "#e8eda2", "#baa0e8", "#87e58e", "#f6f6f5", "#bcf4f5" ]
+ },
+ {
+  "name": "monokai pro",
+  "by": "loctvl842/monokai-pro.nvim",
+  "light": false,
+  "colours": [ "#2d2a2e", "#19181a", "#fcfcfa", "#949294", "#757476", "#ffd866", "#ff6188", "#ff6188", "#ffd866", "#ab9df2", "#a9dc76", "#939293", "#78dce8" ]
+ },
+ {
+  "name": "monokai classic",
+  "by": "loctvl842/monokai-pro.nvim",
+  "light": false,
+  "colours": [ "#272822", "#161613", "#fdfff1", "#91928b", "#72736b", "#e6db74", "#fa4989", "#fa4989", "#e6db74", "#ae81ff", "#a6e22e", "#919288", "#66d9ef" ]
+ },
+ {
+  "name": "monokai machine",
+  "by": "loctvl842/monokai-pro.nvim",
+  "light": false,
+  "colours": [ "#273136", "#313b40", "#f2fffc", "#a0a7a9", "#7d8588", "#ffed72", "#ff7988", "#ff7988", "#ffed72", "#baa0f8", "#a2e57b", "#9ea8a8", "#7cd5f1" ]
+ },
+ {
+  "name": "monokai octagon",
+  "by": "loctvl842/monokai-pro.nvim",
+  "light": false,
+  "colours": [ "#282a3a", "#161821", "#eaf2f1", "#93969d", "#757982", "#ffd76d", "#ff657a", "#ff657a", "#ffd76d", "#c39ac9", "#bad761", "#8d9298", "#9cd1bb" ]
+ },
+ {
+  "name": "monokai ristretto",
+  "by": "loctvl842/monokai-pro.nvim",
+  "light": false,
+  "colours": [ "#2c2525", "#191515", "#fff1f3", "#948d8e", "#756f6f", "#f9cc6c", "#fd6883", "#fd6883", "#f9cc6c", "#a8a9eb", "#adda78", "#988f90", "#85dacc" ]
+ },
+ {
+  "name": "monokai spectrum",
+  "by": "loctvl842/monokai-pro.nvim",
+  "light": false,
+  "colours": [ "#222222", "#131313", "#f7f1ff", "#8d8b8f", "#6e6c6f", "#fce566", "#fc618d", "#fc618d", "#fce566", "#948ae3", "#7bd88f", "#8b888f", "#5ad4e6" ]
+ },
+ {
+  "name": "monokai light",
+  "by": "loctvl842/monokai-pro.nvim",
+  "light": true,
+  "colours": [ "#faf4f2", "#f0eae8", "#29242a", "#6a6666", "#8a8586", "#935807", "#b4395e", "#b4395e", "#935807", "#7058be", "#1d7750", "#686566", "#167086" ]
+ },
+ {
+  "name": "kanso zen",
+  "by": "webhooked/kanso.nvim",
+  "light": false,
+  "colours": [ "#090e13", "#1c1e25", "#c5c9c7", "#86898e", "#696d72", "#8ba4b0", "#cf6669", "#8992a7", "#8a9a7b", "#a292a3", "#8ba4b0", "#909398", "#8ea4a2" ]
+ },
+ {
+  "name": "kanso ink",
+  "by": "webhooked/kanso.nvim",
+  "light": false,
+  "colours": [ "#14171d", "#22262d", "#c5c9c7", "#8b8e93", "#707378", "#8ba4b0", "#d47578", "#8992a7", "#8a9a7b", "#a292a3", "#8ba4b0", "#909398", "#8ea4a2" ]
+ },
+ {
+  "name": "kanso mist",
+  "by": "webhooked/kanso.nvim",
+  "light": false,
+  "colours": [ "#22262d", "#1b1e24", "#c5c9c7", "#8b8e93", "#75797f", "#8ba4b0", "#d47578", "#8992a7", "#8a9a7b", "#a292a3", "#8ba4b0", "#909398", "#8ea4a2" ]
+ },
+ {
+  "name": "kanso pearl",
+  "by": "webhooked/kanso.nvim",
+  "light": true,
+  "colours": [ "#f2f1ef", "#e2e1df", "#22262d", "#646461", "#7f7f7a", "#47618f", "#c31e1e", "#624c83", "#54683b", "#964c66", "#47618f", "#646461", "#4b6762" ]
+ },
+ {
+  "name": "lackluster",
+  "by": "slugbyte/lackluster.nvim",
+  "light": false,
+  "colours": [ "#101010", "#1a1a1a", "#cccccc", "#898989", "#696969", "#768594", "#e45252", "#858585", "#768594", "#aaaaaa", "#deeeed", "#858585", "#aaaaaa" ]
+ },
+ {
+  "name": "oldworld",
+  "by": "dgox16/oldworld.nvim",
+  "light": false,
+  "colours": [ "#161617", "#1b1b1c", "#c9c7cd", "#8b8693", "#69696d", "#aca1cf", "#ea83a5", "#aca1cf", "#90b99f", "#e29eca", "#92a2d5", "#b4b1ba", "#e6b99d" ]
+ },
+ {
+  "name": "nord",
+  "by": "gbprod/nord.nvim",
+  "light": false,
+  "colours": [ "#2e3440", "#3b4252", "#d8dee9", "#a7aebc", "#8c93a0", "#88c0d0", "#d9a0a6", "#9ab4cd", "#a3be8c", "#c3a5bd", "#88c0d0", "#eceff4", "#8fbcbb" ]
+ },
+ {
+  "name": "eldritch",
+  "by": "eldritch-theme/eldritch.nvim",
+  "light": false,
+  "colours": [ "#212337", "#171928", "#ebfafa", "#7b8bd4", "#7081d0", "#f1fc79", "#f16c75", "#37f499", "#f1fc79", "#f16c75", "#f265b5", "#04d1f9", "#04d1f9" ]
+ },
+ {
+  "name": "solarized dark",
+  "by": "maxmx03/solarized.nvim",
+  "light": false,
+  "colours": [ "#002b36", "#002731", "#839496", "#809196", "#5f747b", "#3794d6", "#e66b69", "#93a1a1", "#2aa198", "#8488cd", "#3794d6", "#839496", "#d7764e" ]
+ },
+ {
+  "name": "solarized light",
+  "by": "maxmx03/solarized.nvim",
+  "light": true,
+  "colours": [ "#fdf6e3", "#eee8d5", "#55676e", "#5e6767", "#586e75", "#1d6aa0", "#c22c29", "#546a70", "#1e746d", "#ba3072", "#1d6aa0", "#55676e", "#826300" ]
+ },
+ {
+  "name": "ayu dark",
+  "by": "ayu-theme/ayu-vim",
+  "light": false,
+  "colours": [ "#0f1419", "#07080d", "#e6e1cf", "#767f89", "#5f666e", "#ffb454", "#ffc0b9", "#ff7733", "#b8cc52", "#ffee99", "#ffb454", "#e0e2ea", "#36a3d9" ]
+ },
+ {
+  "name": "ayu mirage",
+  "by": "ayu-theme/ayu-vim",
+  "light": false,
+  "colours": [ "#212733", "#272d38", "#d9d7ce", "#9098a0", "#737b82", "#ffd57f", "#ffc0b9", "#ffae57", "#bbe67e", "#d4bfff", "#ffd57f", "#e0e2ea", "#5ccfe6" ]
+ },
+ {
+  "name": "ayu light",
+  "by": "ayu-theme/ayu-vim",
+  "light": true,
+  "colours": [ "#fafafa", "#eef1f8", "#5c6773", "#676a6d", "#8b8a8a", "#9b610f", "#590008", "#ad5123", "#567300", "#7c5d9b", "#9b610f", "#14161b", "#27759c" ]
+ },
+ {
+  "name": "neovim",
+  "by": "neovim/neovim",
+  "light": false,
+  "colours": [ "#14161b", "#07080d", "#e0e2ea", "#9b9ea4", "#64676c", "#8cf8f7", "#ffc0b9", "#e0e2ea", "#b3f6c0", "#e0e2ea", "#8cf8f7", "#e0e2ea", "#e0e2ea" ]
+ },
+ {
+  "name": "neovim light",
+  "by": "neovim/neovim",
+  "light": true,
+  "colours": [ "#e0e2ea", "#eef1f8", "#14161b", "#4f5258", "#7c7e83", "#006e6e", "#590008", "#14161b", "#005523", "#14161b", "#006e6e", "#14161b", "#14161b" ]
+ }
+]

@@ -1,0 +1,178 @@
+/* Lesson intro and results */
+.intro,
+.summary {
+  max-width: 50rem;
+  margin: 0 auto;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+.summary > h2 {
+  color: var(--text);
+  font-size: 1.5rem;
+}
+.intro > * + *,
+.summary > * + * {
+  margin-top: 1.5rem;
+}
+.intro > p,
+.summary > p {
+  max-width: 68ch;
+}
+.intro dl {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.7rem 1.75rem;
+  align-items: baseline;
+  padding: 0.5rem 0;
+}
+.intro dt {
+  grid-column: 1;
+}
+.intro .show {
+  grid-column: 3;
+  font-size: 1rem;
+}
+.intro .show button {
+  padding: 0.15rem 0;
+}
+.example {
+  --row: 1.5rem;
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 0.25rem 0 1rem;
+  /* While it opens or closes. The sides leave room for a focus ring. */
+  clip-path: inset(0 -1rem);
+}
+.example .editor .cm-scroller {
+  font-size: 1rem;
+}
+.example .editor {
+  padding: 0.5rem 0;
+}
+.example .slots {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.example .actions {
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+/* As wide as "pause" and as "playback speed 0.25x", so that a new name does not move the others. */
+.example .actions button {
+  min-width: 6.25rem;
+}
+.example .actions button:last-child {
+  min-width: 15.25rem;
+}
+/* An example never has the focus, so show its cursors anyway. */
+.example .editor .cm-editor .cm-fat-cursor {
+  color: var(--bg) !important;
+}
+.example .editor .cm-cursorLayer .cm-cursor {
+  display: block;
+}
+.intro dt kbd {
+  display: inline-block;
+  min-width: 2rem;
+  text-align: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  background: var(--bg-deep);
+  color: var(--accent);
+}
+.intro dt .keys {
+  gap: 0.3rem;
+}
+.intro p kbd,
+.setting kbd {
+  padding: 0.05rem 0.4rem;
+  border-radius: 4px;
+  background: var(--bg-deep);
+  color: var(--accent);
+}
+.note {
+  color: var(--dim);
+  font-size: 1rem;
+}
+.about {
+  max-width: 68ch;
+  margin-bottom: 2rem;
+}
+.solutions {
+  padding-top: 1rem;
+}
+.solutions li {
+  padding: 1.25rem 0;
+}
+.solutions pre {
+  margin: 0.4rem 0 0.6rem;
+  font: inherit;
+  overflow-x: auto;
+}
+.solutions code {
+  display: block;
+  width: max-content;
+  padding-right: 1rem;
+  font: inherit;
+  color: var(--dim);
+}
+.solutions code.gap {
+  margin-top: 0.6rem;
+}
+.solutions code i {
+  display: inline-block;
+  min-width: 8ch;
+  margin-right: 1.5rem;
+  font-style: normal;
+  color: var(--line);
+}
+.solutions code b {
+  font-weight: inherit;
+  color: var(--text);
+}
+.solutions code .at {
+  background: var(--accent);
+  color: var(--bg);
+}
+.solutions dl {
+  display: grid;
+  grid-template-columns: 8ch 1fr;
+  gap: 0.35rem 1.5rem;
+}
+.solutions dt,
+.solutions .total {
+  color: var(--dim);
+}
+.solutions dd {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.solutions .best .keys {
+  color: var(--accent);
+}
+.solutions .total {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.solutions .note {
+  margin-top: 0.35rem;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  justify-content: start;
+  gap: 0 3rem;
+}
+.figures dt {
+  color: var(--dim);
+}
+.figures dd {
+  font-size: 2.5rem;
+  line-height: 1.2;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}

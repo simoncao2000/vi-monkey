@@ -1,0 +1,4 @@
+disableStartupPopups: true
+update: { method: never }
+git: { autoFetch: false }
+gui: { authorColors: { "*": "#8fbbdc" } }

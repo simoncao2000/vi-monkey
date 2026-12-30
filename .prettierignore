@@ -1,0 +1,4 @@
+# Written by scripts
+src/data/*.json
+pnpm-lock.yaml
+dist

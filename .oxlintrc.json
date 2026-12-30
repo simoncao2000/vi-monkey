@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "env": { "browser": true, "node": true, "es2024": true },
+  "rules": {
+    "import/no-cycle": "error",
+    "eslint/no-unused-vars": ["error", { "ignoreRestSiblings": true, "argsIgnorePattern": "^_" }],
+    // Style files are imported for what they do.
+    "import/no-unassigned-import": "off",
+    // Terminal codes start with a control character.
+    "eslint/no-control-regex": "off",
+    // Code in the drills is plain ASCII, so a letter is always one character.
+    "typescript/no-misused-spread": "off",
+    // Data from JSON files and from the Vim engine has no better types.
+    "typescript/no-unsafe-type-assertion": "off",
+    "typescript/no-unsafe-class-instance-assignment": "off",
+    "eslint/no-underscore-dangle": "off",
+    // Small helpers live next to the code that uses them, and `return void` leaves a function early.
+    "unicorn/consistent-function-scoping": "off",
+    "typescript/consistent-return": "off",
+    // Flags such as `ended` change in callbacks, which this rule cannot see.
+    "eslint/no-unmodified-loop-condition": "off"
+  },
+  "ignorePatterns": ["dist"]
+}
