@@ -7,7 +7,7 @@ import keymap from "../../src/data/lazyvim.json" with { type: "json" };
 import { recordingId, screenAfter, type Picture } from "../../src/terminal/recording.ts";
 import { MENUS_FROM, screenId, type Screens } from "../../src/terminal/screens.ts";
 import screens from "../../src/data/screens.json" with { type: "json" };
-import { play, press } from "../../scripts/drills/press-keys.ts";
+import { play, press } from "../../generators/drills/press-keys.ts";
 
 const PARTS = 6;
 const all = drills as Drill[];

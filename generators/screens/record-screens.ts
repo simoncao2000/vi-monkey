@@ -1,7 +1,7 @@
 // Writes src/data/screens.json: real LazyVim and tmux screens, before each command in the drills and after each of its keys.
 // Each command gets a new LazyVim in its own copy of a sample project, inside tmux. Your own setup is only read.
 // It also makes src/terminal/icons.woff2, the characters in those screens that the page's font lacks.
-// Run it with keys to record only those again: node scripts/screens/record-screens.ts " e" "tree a"
+// Run it with keys to record only those again: node generators/screens/record-screens.ts " e" "tree a"
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, hostname, userInfo } from "node:os";
 import { lessonById } from "../../src/lessons/index.ts";

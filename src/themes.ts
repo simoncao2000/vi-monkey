@@ -20,7 +20,7 @@ export const COLOURS = [
 /** `colours` are in the order of `COLOURS`. `by` is the project on GitHub the theme comes from. */
 export type Theme = { name: string; by?: string; light: boolean; colours: string[] };
 
-/** Written by scripts/themes/read-themes.ts. The first one is Vi-monkey's own. */
+/** Written by generators/themes/read-themes.ts. The first one is Vi-monkey's own. */
 export const themes = themesJson as Theme[];
 
 export const cssOf = ({ light, colours }: Pick<Theme, "light" | "colours">) =>

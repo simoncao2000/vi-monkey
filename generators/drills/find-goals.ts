@@ -62,7 +62,7 @@ export async function findGoals(all: Played[], commandsFor: CommandsFor): Promis
         .filter(({ d }) => usesLazyVim(d) === forLazyVim)
         .filter((_, n) => !forLazyVim || n % 3 === part - 1);
       if (mine.length === 0) return;
-      const results = await neovim<Result[]>("scripts/drills/play-drafts.lua", {
+      const results = await neovim<Result[]>("generators/drills/play-drafts.lua", {
         input: mine.map(({ d }) => d),
         lazyvim: forLazyVim,
         env: { DRILLS_SCROLL: String(HALF_PAGE) },

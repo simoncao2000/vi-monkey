@@ -1,4 +1,4 @@
-import { press } from "../../scripts/drills/press-keys.ts";
+import { press } from "../../generators/drills/press-keys.ts";
 import { answer, drillOn, expect, openLesson, openLive, shownKeys, test } from "./app.ts";
 
 test("showing the file tree opens LazyVim's real one, and any key moves on", async ({ page }) => {

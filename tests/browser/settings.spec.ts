@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { press } from "../../scripts/drills/press-keys.ts";
+import { press } from "../../generators/drills/press-keys.ts";
 import { drillOn, expect, openLesson, test } from "./app.ts";
 
 const colour = (page: Page, name: string) =>

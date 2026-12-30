@@ -100,7 +100,7 @@ export async function exportKeys(): Promise<LazyVimKeys> {
     keys: { keys: string; name: string }[];
     panels: Record<"tree" | "picker" | "menu", Record<string, string>>;
   };
-  const { date, keys, panels } = await neovim<Found>("scripts/keymaps/list-lazyvim-keys.lua", { lazyvim: true });
+  const { date, keys, panels } = await neovim<Found>("generators/keymaps/list-lazyvim-keys.lua", { lazyvim: true });
   const nameOf = (name: string) => name.replace(/\[(\w)\]/g, "$1").replace(/ with the system handler.*/, "");
   const all = new Map(keys.map((k) => [clean(k.keys), nameOf(k.name)] as const).filter(([k]) => COMMAND.test(k)));
   // A key that also starts a longer one would make LazyVim wait, so only the longer one is kept.
@@ -114,7 +114,7 @@ export async function exportKeys(): Promise<LazyVimKeys> {
         .flatMap(([k, action]) => {
           if (!ACTIONS[action])
             console.warn(
-              `No name for the LazyVim action ${action} (${k}). Add it to scripts/keymaps/read-lazyvim-keys.ts.`,
+              `No name for the LazyVim action ${action} (${k}). Add it to generators/keymaps/read-lazyvim-keys.ts.`,
             );
           return ACTIONS[action] ? [[clean(k), ACTIONS[action]] as const] : [];
         }),

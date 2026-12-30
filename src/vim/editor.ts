@@ -11,7 +11,7 @@ import { createCommandKeys, type CommandEvents } from "./commands.ts";
 import { createLazyVim } from "./lazyvim.ts";
 import { snapshotOf } from "./snapshot.ts";
 
-/** Most lines visible in the editor. Neovim uses half of this for ctrl+d in scripts/drills/make-drills.ts. */
+/** Most lines visible in the editor. Neovim uses half of this for ctrl+d in generators/drills/make-drills.ts. */
 export const ROWS = 14;
 
 /** Takes keys before the Vim engine does. */

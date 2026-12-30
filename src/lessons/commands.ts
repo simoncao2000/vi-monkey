@@ -11,7 +11,7 @@ const symbols = (doc: string) => {
 };
 /**
  * A command drill. LazyVim's own keymap decides what the keys do. The learner sees the recording made by
- * scripts/screens/record-screens.ts, where `name` is under the cursor. The prompt is the one name for what the keys do, in every lesson.
+ * generators/screens/record-screens.ts, where `name` is under the cursor. The prompt is the one name for what the keys do, in every lesson.
  */
 export const commandOn =
   (name: string) =>
