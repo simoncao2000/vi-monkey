@@ -1,7 +1,6 @@
 import { el } from "../dom.ts";
 import { courses, lessons } from "../lessons/index.ts";
-import { power } from "../lessons/7-power.ts";
-import { tmux } from "../lessons/9-tmux.ts";
+import { power } from "../lessons/vim/index.ts";
 import { createPlayer } from "../practice/player.ts";
 import { addResults, once, shuffle, type Result } from "../practice/progress.ts";
 import { drills, getData, setData } from "../practice/store.ts";
@@ -17,7 +16,7 @@ const GROUPS: Record<string, string[]> = {
   visual: ["Visual mode"],
   power: power.map((l) => l.section),
   lazyvim: courses.lazyvim.map((l) => l.section),
-  tmux: tmux.map((l) => l.section),
+  tmux: courses.tmux.map((l) => l.section),
 };
 const LENGTHS = [30, 60];
 const choice = { group: "basics", seconds: 30 };

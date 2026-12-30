@@ -1,10 +1,4 @@
-import { MARKED, fullLines, int, lines, names, on, pick, swapName, words, cut } from "./kit.ts";
-import type { Lesson } from "./types.ts";
-
-const USR4 = "https://vimhelp.org/usr_04.txt.html";
-const CHANGE = "https://vimhelp.org/change.txt.html";
-const UNDO = "https://vimhelp.org/undo.txt.html";
-const section = "Operators";
+import { MARKED, chapter, cut, fullLines, help, int, lines, names, on, pick, swapName, words } from "../kit.ts";
 
 const deleteWord = (keys: string[]) =>
   on((rng, doc) => {
@@ -13,13 +7,12 @@ const deleteWord = (keys: string[]) =>
     return { prompt: MARKED, cursor: all[i]!.start, keys: pick(rng, keys) };
   });
 
-export const operators: Lesson[] = [
+export const operators = chapter("Operators", [
   {
     id: "operator-motion",
-    section,
     title: "Operator plus motion",
     keys: "d + motion",
-    source: USR4,
+    source: help("usr_04"),
     intro:
       "The keys that move the cursor are called motions. You can also use them to delete text. Press `d` first, then a motion that says how far to delete. For example, `dw` deletes to the next word, and `d$` deletes to the end of the line.\n\nA key like `d` is called an operator. It works with every motion you have learned, so you don't need a new command for each case.",
     table: [
@@ -47,10 +40,9 @@ export const operators: Lesson[] = [
   },
   {
     id: "delete-words",
-    section,
     title: "Delete words",
     keys: "dw de db",
-    source: USR4,
+    source: help("usr_04"),
     intro:
       "To delete a word, use `d` with a word motion. `dw` deletes the word and the space after it. `de` deletes to the end of the word and keeps the space. `db` deletes back to the start of the word.\n\nThe delete starts at the cursor. If the cursor is in the middle of a word, `dw` and `de` only delete the rest of that word.",
     table: [
@@ -62,10 +54,9 @@ export const operators: Lesson[] = [
   },
   {
     id: "change-words",
-    section,
     title: "Change words",
     keys: "cw",
-    source: USR4,
+    source: help("usr_04"),
     intro:
       "To replace a word, use `cw`. It deletes to the end of the word and puts you in insert mode. Type the new word, then press `esc`.\n\nThe `c` means change. It is an operator like `d`, so it works with other motions too. For example, `c$` replaces everything to the end of the line.",
     table: [
@@ -82,10 +73,9 @@ export const operators: Lesson[] = [
   },
   {
     id: "whole-lines",
-    section,
     title: "Whole lines",
     keys: "dd cc",
-    source: CHANGE,
+    source: help("change"),
     intro:
       "To use an operator on the whole line, press it twice. `dd` deletes the line. `cc` deletes the text on the line and puts you in insert mode, so you can type a new one.\n\nThe cursor can be anywhere on the line.",
     table: [
@@ -114,10 +104,9 @@ export const operators: Lesson[] = [
   },
   {
     id: "counts",
-    section,
     title: "Counts",
     keys: "2dd d2w dj",
-    source: USR4,
+    source: help("usr_04"),
     intro:
       "Put a number in a command to repeat it. For example, `2dd` deletes two lines, and `d3w` deletes three words.\n\nYou can also use `j` and `k` after an operator. They work on whole lines: `dj` deletes the current line and the line below it.",
     table: [
@@ -145,10 +134,9 @@ export const operators: Lesson[] = [
   },
   {
     id: "copy-paste",
-    section,
     title: "Copy and paste lines",
     keys: "yy p P",
-    source: CHANGE,
+    source: help("change"),
     intro:
       "In Vim, copying is called yanking, so the key is `y`. `yy` copies the whole line. `p` pastes it below the current line, and `P` pastes it above.\n\nWhen you delete a line, Vim copies it too. So to move a line, delete it with `dd`, go to the new place and press `p`.",
     table: [
@@ -177,10 +165,9 @@ export const operators: Lesson[] = [
   },
   {
     id: "repeat",
-    section,
     title: "Repeat and undo",
     keys: ". u",
-    source: UNDO,
+    source: help("undo"),
     intro:
       "The dot repeats your last change. Use it when you need to make the same change in several places.\n\nFor example, replace a word with `cw`, type the new word and press `esc`. Then move to another word and press `.` to replace it with the same text. If you make a mistake, press `u` to undo it.",
     table: [
@@ -221,4 +208,4 @@ export const operators: Lesson[] = [
       }),
     ],
   },
-];
+]);

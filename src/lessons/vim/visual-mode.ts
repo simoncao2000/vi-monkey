@@ -1,9 +1,8 @@
-import { MARKED, int, lines, names, on, pick, swapName, times, words } from "./kit.ts";
-import type { Family, Lesson } from "./types.ts";
+import { MARKED, chapter, help, int, lines, names, on, pick, swapName, times, words } from "../kit.ts";
+import type { Family } from "../types.ts";
 
-const source = "https://vimhelp.org/visual.txt.html";
-const section = "Visual mode";
 const SELECT = "Select the marked text";
+
 const SELECT_LINES = "Select the marked lines";
 
 const selectText: Family = on((rng, doc) => {
@@ -47,6 +46,7 @@ const someLine = (keys: string[], prompt: (keys: string) => string): Family =>
   });
 
 const selectLines = someLine(["V", "Vj", "Vjj", "Vk", "Vkk"], () => SELECT_LINES);
+
 const actLines = someLine(["Vjd", "Vjjd", "Vkd", "Vj>", "Vjj>", "VjyP"], (keys) =>
   keys.endsWith("d")
     ? "Delete the marked lines"
@@ -55,13 +55,12 @@ const actLines = someLine(["Vjd", "Vjjd", "Vkd", "Vj>", "Vjj>", "VjyP"], (keys) 
       : "Duplicate this line and the next as a pair",
 );
 
-export const visual: Lesson[] = [
+export const visualMode = chapter("Visual mode", [
   {
     id: "visual",
-    section,
     title: "Select text",
     keys: "v",
-    source,
+    source: help("visual"),
     intro:
       "In visual mode, you select text first and then decide what to do with it. Press `v` to start, then move the cursor with any motion. The text between the start and the cursor is selected.\n\nThis way, you can see exactly what you are going to change. Press `esc` to cancel.",
     table: [
@@ -73,10 +72,9 @@ export const visual: Lesson[] = [
   },
   {
     id: "visual-act",
-    section,
     title: "Act on a selection",
     keys: "v d c",
-    source,
+    source: help("visual"),
     intro:
       "When the text is selected, press an operator. For example, `ved` selects to the end of the word and then deletes it.\n\nYou can select with text objects too. `viwc` selects the word under the cursor and then replaces it.",
     table: [
@@ -87,10 +85,9 @@ export const visual: Lesson[] = [
   },
   {
     id: "visual-other-end",
-    section,
     title: "Move the other end",
     keys: "o",
-    source,
+    source: help("visual"),
     intro:
       "When you move the cursor in visual mode, only one end of the selection moves. Press `o` to jump to the other end. Now you can move that end instead.\n\nUse this when you started the selection in the wrong place. You don't have to start again.",
     table: [["o", "jump to the other end of the selection"]],
@@ -98,10 +95,9 @@ export const visual: Lesson[] = [
   },
   {
     id: "visual-lines",
-    section,
     title: "Select lines",
     keys: "V",
-    source,
+    source: help("visual"),
     intro:
       "`V` selects the whole line, wherever the cursor is on it. Then press `j` to add the line below, or `k` to add the line above.\n\nUse `V` when you want to work with full lines, and `v` when you only need a part of a line.",
     table: [
@@ -112,10 +108,9 @@ export const visual: Lesson[] = [
   },
   {
     id: "visual-lines-act",
-    section,
     title: "Act on lines",
     keys: "V d y >",
-    source,
+    source: help("visual"),
     intro:
       "When the lines are selected, press one more key: `d` deletes them, `>` indents them and `y` copies them. For example, `Vjd` selects two lines and deletes them.\n\nAfter you copy, the cursor goes back to the first selected line. Press `P` to paste the copy right above it.",
     table: [
@@ -127,10 +122,9 @@ export const visual: Lesson[] = [
   },
   {
     id: "visual-review",
-    section,
     title: "Visual mode review",
     keys: "mixed",
-    source,
+    source: help("visual"),
     intro:
       "This lesson mixes all the visual mode commands. Use `v` to select a part of a line, and `V` to select whole lines.\n\nIn some exercises, you only select text. In others, you also delete, replace, copy or indent it. The prompt tells you what to do.",
     table: [
@@ -140,4 +134,4 @@ export const visual: Lesson[] = [
     ],
     families: [selectText, selectAct, otherEnd, selectLines, actLines],
   },
-];
+]);
