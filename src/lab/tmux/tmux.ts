@@ -53,23 +53,24 @@ export class Tmux {
     if (this.mode) return this.mode.press(key);
     if (!this.attached) return this.outside.press(key);
 
-    const binding = bindingOf(key);
-    if (this.#prefixed || (binding?.repeats && now < this.#repeatsUntil)) {
-      this.#prefixed = false;
-      this.#repeatsUntil = binding?.repeats ? now + REPEAT_TIME : 0;
-      if (binding) {
-        this.run(binding.command);
-        this.ran?.(`tmux ${PREFIXES[0]}${key}`);
-      } else if (aboutKey(key))
-        this.message = `This lab does not have that key. In tmux it does this: ${aboutKey(key)}`;
-      return;
-    }
+    if (this.#prefixed || (bindingOf(key)?.repeats && now < this.#repeatsUntil)) return this.#pressBound(key, now);
     this.#repeatsUntil = 0;
     if (PREFIXES.includes(key)) this.#prefixed = true;
     else if (this.pane.mode) {
       this.pane.mode.press(key);
       this.ran?.(`copy ${key}`);
     } else this.pane.shell.press(key);
+  }
+
+  /** A key after the prefix, or one that repeats without it. */
+  #pressBound(key: string, now: number) {
+    const binding = bindingOf(key);
+    this.#prefixed = false;
+    this.#repeatsUntil = binding?.repeats ? now + REPEAT_TIME : 0;
+    if (binding) {
+      this.run(binding.command);
+      this.ran?.(`tmux ${PREFIXES[0]}${key}`);
+    } else if (aboutKey(key)) this.message = `This lab does not have that key. In tmux it does this: ${aboutKey(key)}`;
   }
 
   /** Runs a command for a key or for the command line. `answer` takes the place of "%%" in it. */

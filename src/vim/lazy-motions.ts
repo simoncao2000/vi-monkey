@@ -1,5 +1,5 @@
 import { Vim, type CodeMirror } from "@replit/codemirror-vim";
-import { MOVES, OBJECTS, codeMove, textObject, type Side } from "./objects.ts";
+import { MOVES, OBJECTS, codeMove, textObject, type Side, type Span } from "./objects.ts";
 
 // The engine gets LazyVim's text objects and code moves under names of their own, so the Vim lessons never meet them.
 export const named = (key: string) => `<lazy-${key}>`;
@@ -13,13 +13,8 @@ Vim.defineMotion("lazyObject", ((
   const at = vim.visualMode
     ? [vim.sel.anchor, vim.sel.head].map((pos) => cm.indexFromPos(pos))
     : [cm.indexFromPos(cm.getCursor())];
-  const found = textObject(
-    cm.getValue(),
-    [Math.min(...at), Math.max(...at) + (vim.visualMode ? 1 : 0)],
-    id,
-    inner,
-    side,
-  );
+  const span: Span = [Math.min(...at), Math.max(...at) + (vim.visualMode ? 1 : 0)];
+  const found = textObject(cm.getValue(), span, id, { inner, side });
   return found && [cm.posFromIndex(found[0]), cm.posFromIndex(vim.visualMode ? found[1] - 1 : found[1])];
 }) as never);
 Vim.defineMotion("lazyMove", ((cm: CodeMirror, head: Pos, { id, forward, repeat }: Args) => {

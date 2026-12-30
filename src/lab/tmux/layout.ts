@@ -70,8 +70,7 @@ export function split<Pane extends object>(
   layout: Layout<Pane>,
   box: Box,
   pane: Pane,
-  across: boolean,
-  added: Pane,
+  { across, added }: { across: boolean; added: Pane },
 ): Layout<Pane> {
   const halves = (cells: number) => [Math.ceil((cells - 1) / 2), Math.floor((cells - 1) / 2)];
   if (layout === pane) return { across, parts: [pane, added], sizes: halves(across ? box.width : box.height) };
@@ -79,7 +78,7 @@ export function split<Pane extends object>(
   const i = layout.parts.indexOf(pane);
   if (i < 0 || layout.across !== across) {
     const boxes = boxesOf(layout, box);
-    return { ...layout, parts: layout.parts.map((part, n) => split(part, boxes[n]!, pane, across, added)) };
+    return { ...layout, parts: layout.parts.map((part, n) => split(part, boxes[n]!, pane, { across, added })) };
   }
   const sizes = cellsOf(layout, box);
   return { across, parts: layout.parts.toSpliced(i + 1, 0, added), sizes: sizes.toSpliced(i, 1, ...halves(sizes[i]!)) };
@@ -111,14 +110,13 @@ export function moveLine<Pane extends object>(
   layout: Layout<Pane>,
   box: Box,
   pane: Pane,
-  side: Side,
-  cells: number,
+  { side, cells }: { side: Side; cells: number },
 ): Layout<Pane> {
   if (!isSplit(layout)) return layout;
   const i = layout.parts.findIndex((part) => panesOf(part).includes(pane));
   if (i < 0) return layout;
   // The closest line counts, so the part that the pane is in goes first.
-  const inner = moveLine(layout.parts[i]!, boxesOf(layout, box)[i]!, pane, side, cells);
+  const inner = moveLine(layout.parts[i]!, boxesOf(layout, box)[i]!, pane, { side, cells });
   if (inner !== layout.parts[i]) return { ...layout, parts: layout.parts.with(i, inner) };
   if (layout.across !== isAcross(side)) return layout;
   const sizes = cellsOf(layout, box);

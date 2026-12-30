@@ -2,11 +2,11 @@ import { chapter, fullLines, help, int, names, on, pick, times } from "../kit.ts
 import type { Family } from "../types.ts";
 
 /** The shortest prefix (3+ letters) whose next match from `from` is the target. */
-const prefixFor = (doc: string, word: string, target: number, from: number, forward: boolean) => {
-  for (let n = 3; n <= word.length; n++) {
-    const text = word.slice(0, n);
+const prefixFor = (doc: string, target: { text: string; start: number }, from: number, forward: boolean) => {
+  for (let n = 3; n <= target.text.length; n++) {
+    const text = target.text.slice(0, n);
     const hit = forward ? doc.indexOf(text, from + 1) : doc.lastIndexOf(text, from - 1);
-    if (hit === target) return text;
+    if (hit === target.start) return text;
   }
   return null;
 };
@@ -17,7 +17,7 @@ const find: Family = on((rng, doc) => {
   const from = pick(rng, fullLines(doc));
   const cursor = from.start + from.indent;
   if (forward ? target.start - cursor < 40 : cursor - target.start < 40) return null;
-  const text = prefixFor(doc, target.text, target.start, cursor, forward);
+  const text = prefixFor(doc, target, cursor, forward);
   if (!text) return null;
   return {
     prompt: `Search ${forward ? "forward" : "back"} for "${text}"`,

@@ -126,7 +126,8 @@ function linked(course: Lesson[]) {
     },
   };
 }
-const page = (root: HTMLElement, title: string, back: string, about: (Node | string)[], ...sections: Node[]) =>
+type Lead = { title: string; back: string; about: (Node | string)[] };
+const page = (root: HTMLElement, { title, back, about }: Lead, ...sections: Node[]) =>
   root.append(
     el(
       "div",
@@ -146,11 +147,13 @@ const page = (root: HTMLElement, title: string, back: string, about: (Node | str
 export function vimKeys(root: HTMLElement) {
   page(
     root,
-    "Vim cheat sheet",
-    "/",
-    [
-      "The keys from the Vim lessons, in the order they are taught. Click one to open its lesson. All of them are built into Vim and Neovim, so they need no plugins.",
-    ],
+    {
+      title: "Vim cheat sheet",
+      back: "/",
+      about: [
+        "The keys from the Vim lessons, in the order they are taught. Click one to open its lesson. All of them are built into Vim and Neovim, so they need no plugins.",
+      ],
+    },
     ...courses.vim.filter((l) => l.keys !== "mixed").map((l) => table(l.title, l.table, l.id)),
   );
 }
@@ -161,11 +164,13 @@ export function keys(root: HTMLElement) {
   const [known, total] = count(keymap.keys);
   page(
     root,
-    "Every LazyVim key",
-    "/lazyvim/",
-    [
-      `LazyVim's default keys, read from its version of ${keymap.date}. ${known} of its ${total} commands have an exercise. The names are LazyVim's own, so they match its menus. Click one to open its lesson. LazyVim's optional extras are not included.`,
-    ],
+    {
+      title: "Every LazyVim key",
+      back: "/lazyvim/",
+      about: [
+        `LazyVim's default keys, read from its version of ${keymap.date}. ${known} of its ${total} commands have an exercise. The names are LazyVim's own, so they match its menus. Click one to open its lesson. LazyVim's optional extras are not included.`,
+      ],
+    },
     ...GROUPS.map(([title, re]) =>
       commands(
         title,
@@ -187,21 +192,23 @@ export function tmuxKeys(root: HTMLElement) {
   const [known, total] = count(tmux.tmux, "tmux");
   page(
     root,
-    "Every tmux key",
-    "/tmux/",
-    [
-      `The keys of tmux ${tmux.version} with `,
-      tmuxSettings("the settings from this course"),
-      `. ${known} of the ${total} commands have an exercise. Save the file as ~/.tmux.conf, or copy the lines you want into your own. The keys it adds follow `,
-      el("a", { href: "https://github.com/gpakosz/.tmux", target: "_blank", rel: "noopener" }, "Oh my tmux!"),
-      " and ",
-      el(
-        "a",
-        { href: "https://github.com/tmux-plugins/tmux-pain-control", target: "_blank", rel: "noopener" },
-        "tmux-pain-control",
-      ),
-      ".",
-    ],
+    {
+      title: "Every tmux key",
+      back: "/tmux/",
+      about: [
+        `The keys of tmux ${tmux.version} with `,
+        tmuxSettings("the settings from this course"),
+        `. ${known} of the ${total} commands have an exercise. Save the file as ~/.tmux.conf, or copy the lines you want into your own. The keys it adds follow `,
+        el("a", { href: "https://github.com/gpakosz/.tmux", target: "_blank", rel: "noopener" }, "Oh my tmux!"),
+        " and ",
+        el(
+          "a",
+          { href: "https://github.com/tmux-plugins/tmux-pain-control", target: "_blank", rel: "noopener" },
+          "tmux-pain-control",
+        ),
+        ".",
+      ],
+    },
     ...TMUX_GROUPS.map(([title]) =>
       commands(
         title,

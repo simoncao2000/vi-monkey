@@ -61,6 +61,7 @@ export class Grid {
       }
       this.#rows[row] = undefined;
     },
+    // oxlint-disable-next-line max-params -- Neovim sends these one by one.
     grid_scroll: (_grid: number, top: number, bottom: number, left: number, right: number, by: number) => {
       const old = this.#cells.map((row) => row.slice());
       for (let y = Math.max(top, top - by); y < Math.min(bottom, bottom - by); y++) {

@@ -14,7 +14,7 @@ export const paneCommands: Commands = {
       const box = tmux.allBoxes.get(pane)!;
       if ((across ? box.width : box.height) < 3) throw new Problem("no space for a new pane");
       const added = tmux.newPane([], pane.shell.folder);
-      window.layout = split(window.layout, ROOM, pane, Boolean(across), added);
+      window.layout = split(window.layout, ROOM, pane, { across: Boolean(across), added });
       window.zoomed = false;
       tmux.goToPane(added);
     },
@@ -55,7 +55,7 @@ export const paneCommands: Commands = {
       if (flags.Z) window.zoomed = !window.zoomed && panes.length > 1;
       if (!side) return;
       window.zoomed = false;
-      window.layout = moveLine(window.layout, ROOM, pane, side, Number(cells) || 1);
+      window.layout = moveLine(window.layout, ROOM, pane, { side, cells: Number(cells) || 1 });
     },
   },
   "swap-pane": {

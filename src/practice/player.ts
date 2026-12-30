@@ -71,8 +71,8 @@ export function createPlayer(options: Options) {
   const { root, message, box, stage } = view;
 
   let now: Attempt;
-  let help = { helped: false, retried: false };
-  let startedAt = 0;
+  /** What counts over all attempts at a drill. */
+  let turn = { helped: false, retried: false, startedAt: 0 };
   /** Says that the right keys did nothing. */
   let elsewhere = 0;
 
@@ -102,7 +102,7 @@ export function createPlayer(options: Options) {
 
   const drawSlots = () => {
     const { drill, kept, pressed } = now;
-    const answer = help.helped ? tokens(drill.keys) : [];
+    const answer = turn.helped ? tokens(drill.keys) : [];
     view.slots.draw({ kept, pressed: pressed.length, par: drill.par, answer });
   };
 
@@ -204,8 +204,8 @@ export function createPlayer(options: Options) {
     const { drill, pressed, way } = now;
     clearTimeout(elsewhere);
     now.phase = "solved";
-    const { clean, text } = judge(pressed.length, drill.par, help);
-    const result = { drill, typed: pressed, ms: performance.now() - startedAt, clean };
+    const { clean, text } = judge(pressed.length, drill.par, turn);
+    const result = { drill, typed: pressed, ms: performance.now() - turn.startedAt, clean };
     root.dataset.result = clean ? "clean" : "solved";
     message.textContent = command ? `${text}: ${command}` : text;
     const look = recordingId(drill) ? options.look : undefined;
@@ -224,13 +224,13 @@ export function createPlayer(options: Options) {
   function reset() {
     pause.stop();
     // Seeing the drill again is a second try, so it can no longer be clean.
-    if (now.pressed.length > 0) help.retried = true;
+    if (now.pressed.length > 0) turn.retried = true;
     start(now.drill);
   }
 
   function showHint() {
     if (now.phase === "solved") return;
-    help.helped = true;
+    turn.helped = true;
     // Keys that lead elsewhere would leave no room for the right ones.
     if (!now.drill.keys.startsWith(now.kept.join(""))) start(now.drill);
     drawSlots();
@@ -269,8 +269,7 @@ export function createPlayer(options: Options) {
     /** The same drill from its start, and not as another try. */
     reload: () => start(now.drill),
     play(next: Drill) {
-      help = { helped: false, retried: false };
-      startedAt = performance.now();
+      turn = { helped: false, retried: false, startedAt: performance.now() };
       root.classList.remove("shut");
       box.inert = false;
       options.door?.remove();

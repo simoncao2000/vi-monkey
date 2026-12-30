@@ -69,12 +69,13 @@ function readFlags(words: string[], known = "") {
     for (let i = 0; i < letters.length; i++) {
       const letter = letters[i]!;
       if (!known.includes(letter)) throw new Problem(`unknown flag -${letter}`);
-      if (known[known.indexOf(letter) + 1] !== ":") flags[letter] = true;
-      else {
-        flags[letter] = letters.slice(i + 1) || left.shift();
-        if (flags[letter] === undefined) throw new Problem(`-${letter} expects an argument`);
-        break;
+      if (known[known.indexOf(letter) + 1] !== ":") {
+        flags[letter] = true;
+        continue;
       }
+      flags[letter] = letters.slice(i + 1) || left.shift();
+      if (flags[letter] === undefined) throw new Problem(`-${letter} expects an argument`);
+      break;
     }
   }
   return { flags, words: left };

@@ -10,6 +10,7 @@ import { MOVES, OBJECTS, type Side } from "./objects.ts";
 const EDITS = ["s", "gco", "gcO", "<A-j>", "<A-k>", ...MOVES.flatMap((key) => [`]${key}`, `[${key}`])];
 const starts = startsOf([...Object.keys(LAZYVIM), ...EDITS]);
 
+type VimState = NonNullable<CodeMirror["state"]["vim"]>;
 export type LazyVimEvents = {
   onCommand: (name: string) => void;
   onFlash: (state: Flash | null) => void;
@@ -72,6 +73,13 @@ export function createLazyVim(view: EditorView, cmOf: () => CodeMirror, events: 
     return true;
   }
 
+  /** A key that moves lines, with its count. */
+  function moveKey(token: string, count: number) {
+    toVim("<Esc>");
+    edit(token, count);
+    return true;
+  }
+
   /** A key of LazyVim's own commands and edits, or the start of one. */
   function commandKey(token: string) {
     const keys = held + token;
@@ -89,6 +97,22 @@ export function createLazyVim(view: EditorView, cmOf: () => CodeMirror, events: 
     return true;
   }
 
+  /** A key outside Insert mode. */
+  function normalKey(token: string, { inputState, visualMode }: VimState) {
+    const { keyBuffer, operator, prefixRepeat } = inputState;
+    const before = keyBuffer.at(-1) ?? "";
+    if ((operator || visualMode) && /^[ia]$/.test(before)) return objectKey(token);
+    if (/^[[\]]$/.test(before) && MOVES.includes(token)) {
+      toVim(named(token));
+      return true;
+    }
+    if (visualMode) return false;
+    if (/^<A-[jk]>$/.test(token)) return moveKey(token, Number([...prefixRepeat, ...keyBuffer].join("")) || 1);
+    // A count, an operator or a key such as f is waiting for this one.
+    if (keyBuffer.length > 0 || operator || prefixRepeat.length > 0) return false;
+    return commandKey(token);
+  }
+
   return {
     reset() {
       held = side = "";
@@ -102,25 +126,8 @@ export function createLazyVim(view: EditorView, cmOf: () => CodeMirror, events: 
         flashKey(token);
         return true;
       }
-      const vim = cmOf().state.vim;
-      if (!vim || vim.insertMode) return false;
-      const { keyBuffer, operator, prefixRepeat } = vim.inputState;
-      const before = keyBuffer.at(-1) ?? "";
-      if ((operator || vim.visualMode) && /^[ia]$/.test(before)) return objectKey(token);
-      if (/^[[\]]$/.test(before) && MOVES.includes(token)) {
-        toVim(named(token));
-        return true;
-      }
-      if (vim.visualMode) return false;
-      if (/^<A-[jk]>$/.test(token)) {
-        const count = Number([...prefixRepeat, ...keyBuffer].join("")) || 1;
-        toVim("<Esc>");
-        edit(token, count);
-        return true;
-      }
-      // A count, an operator or a key such as f is waiting for this one.
-      if (keyBuffer.length > 0 || operator || prefixRepeat.length > 0) return false;
-      return commandKey(token);
+      const { vim } = cmOf().state;
+      return vim && !vim.insertMode ? normalKey(token, vim) : false;
     },
   };
 }

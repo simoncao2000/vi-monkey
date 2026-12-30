@@ -122,9 +122,9 @@ const object =
   (rng) => {
     const doc = pick(rng, docs);
     const at = pick(rng, [...doc.matchAll(/[\w"]/g)]).index;
-    const here = textObject(doc, [at, at], id, false);
+    const here = textObject(doc, [at, at], id, { inner: false });
     if (!here || at < here[0] || at >= here[1]) return null;
-    const target = side ? textObject(doc, [at, at], id, true, side) : textObject(doc, [at, at], id, true);
+    const target = textObject(doc, [at, at], id, { inner: true, side });
     // The next one can be far away. Keep it on the same line, where you would really use it.
     if (side && target && doc.slice(Math.min(at, target[0]), Math.max(at, target[1])).includes("\n")) return null;
     const made = target && target[0] < target[1] && build(rng, doc.slice(...target));
