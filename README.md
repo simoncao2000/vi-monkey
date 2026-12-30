@@ -158,8 +158,8 @@ Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every pag
 | `scripts/keymaps/`  | Reads the keys from LazyVim and tmux                                            |
 | `scripts/terminal/` | Runs LazyVim and tmux in a closed-off folder to record their screens            |
 | `scripts/lab/`      | Packs Neovim and LazyVim for the lab                                            |
-| `scripts/sw.js`     | The service worker, for use without a network                                   |
-| `scripts/themes.ts` | The list of themes, and what reads their colours                                |
+| `scripts/site/service-worker.js`     | The service worker, for use without a network                                   |
+| `scripts/themes/read-themes.ts` | The list of themes, and what reads their colours                                |
 
 </details>
 
@@ -167,8 +167,8 @@ Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every pag
 <summary><b>Change a lesson, a screen or a theme</b></summary>
 
 - After you change a lesson, run `pnpm drills`. After you add a LazyVim or tmux command, also run `pnpm screens` with its keys. Recording needs a Mac with tmux, lazygit, git, uv, the FiraCode Nerd Font Mono, and LazyVim with the vtsls language server.
-- LazyVim and tmux always run in Vi-monkey's own colours, set in `scripts/terminal/files/` and `src/lab/lazyvim/nvim/lua/config/look.lua`. `src/terminal/themed.ts` turns those into the colours of the theme on the page. Record the screens again after you change either.
-- To add a theme, add it to the list in `scripts/themes.ts` and run `pnpm themes`.
+- LazyVim and tmux always run in Vi-monkey's own colours, set in `scripts/screens/files/` and `src/lab/lazyvim/nvim/lua/config/look.lua`. `src/terminal/themed.ts` turns those into the colours of the theme on the page. Record the screens again after you change either.
+- To add a theme, add it to the list in `scripts/themes/read-themes.ts` and run `pnpm themes`.
 - The titles of the lessons in search results are in `src/titles.ts`. The other titles and descriptions are in `src/pages.ts`.
 
 </details>
@@ -187,7 +187,7 @@ The feedback form needs Cloudflare Pages, which runs `functions/`, and a Gmail a
 
 - **[Vim Hero](https://www.vim-hero.com)** showed how well short, hands-on lessons work for learning Vim. Vi-monkey is a free take on that idea with support for LazyVim and tmux.
 - **[Monkeytype](https://monkeytype.com)** is where the look, the timed runs and the theme settings come from.
-- The theme colours belong to their authors. Each theme project is named in [`scripts/themes.ts`](scripts/themes.ts), and on its button in the settings.
+- The theme colours belong to their authors. Each theme project is named in [`scripts/themes/read-themes.ts`](scripts/themes/read-themes.ts), and on its button in the settings.
 - The extra tmux keys follow [Oh my tmux!](https://github.com/gpakosz/.tmux) and [tmux-pain-control](https://github.com/tmux-plugins/tmux-pain-control).
 - The LazyVim lab runs [Neovim](https://neovim.io), [nvim-wasm](https://github.com/MuNeNiCK/nvim-wasm), [LazyVim](https://www.lazyvim.org) and its plugins. Their licences are in [`src/lab/lazyvim/files/licenses.txt`](src/lab/lazyvim/files/licenses.txt).
 - The icons on the LazyVim screens are a small part of [FiraCode Nerd Font Mono](https://github.com/ryanoasis/nerd-fonts), under the SIL Open Font License 1.1.

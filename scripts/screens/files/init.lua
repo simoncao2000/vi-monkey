@@ -1,4 +1,4 @@
--- LazyVim with its default settings, for recording screens. Copied into a throwaway folder by scripts/terminal/record.ts.
+-- LazyVim with its default settings, for recording screens. Copied into a throwaway folder by scripts/screens/record-screens.ts.
 vim.opt.rtp:prepend(vim.fn.stdpath("data") .. "/lazy/lazy.nvim")
 local date = os.date
 os.date = function(format, time) return format == "%R" and "10:30" or format == "%X" and "10:30:00" or date(format, time) end

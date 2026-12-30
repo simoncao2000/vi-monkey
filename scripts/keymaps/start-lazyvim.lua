@@ -1,4 +1,4 @@
--- LazyVim with its default settings only: no user config, no downloads. Started by scripts/lazyvim.ts.
+-- LazyVim with its default settings only: no user config, no downloads. Started by scripts/drills/run-in-neovim.ts.
 vim.opt.rtp:prepend(vim.fn.stdpath("data") .. "/lazy/lazy.nvim")
 require("lazy").setup({
   spec = {

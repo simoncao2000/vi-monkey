@@ -1,4 +1,4 @@
-import { press } from "../../scripts/play.ts";
+import { press } from "../../scripts/drills/press-keys.ts";
 import { answer, drillOn, expect, openLesson, passed, seed, test } from "./app.ts";
 
 test("passing a lesson is saved and leads to the next one, in another theme if asked", async ({ page }) => {

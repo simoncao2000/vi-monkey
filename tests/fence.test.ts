@@ -4,7 +4,7 @@ import { createServer, type Server } from "node:net";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { fenced } from "../scripts/terminal/fence.ts";
+import { fenced } from "../scripts/screens/fence.ts";
 
 const here = mkdtempSync("/tmp/vm-fence-");
 const outside = mkdtempSync("/tmp/vm-outside-");

@@ -1,4 +1,4 @@
-import { press } from "../../scripts/play.ts";
+import { press } from "../../scripts/drills/press-keys.ts";
 import { answer, expect, openLesson, test } from "./app.ts";
 
 test("an example plays its keys by itself, one at a time, until the drills start", async ({ page }) => {

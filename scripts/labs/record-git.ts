@@ -1,9 +1,9 @@
-// Writes src/lab/tmux/git.json: what git says about the sample project, for the shells of the tmux lab. Part of `pnpm lab`.
+// Writes src/lab/tmux/git.json: what git says about the sample project, for the shells of the tmux lab. Part of `pnpm make:labs`.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { prepare } from "../terminal/workspace.ts";
+import { prepare } from "../screens/workspace.ts";
 
 const COMMANDS = ["status", "log", "log --oneline", "diff", "branch", "stash list"];
 

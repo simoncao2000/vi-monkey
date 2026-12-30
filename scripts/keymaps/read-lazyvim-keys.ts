@@ -1,7 +1,7 @@
 // Writes src/data/lazyvim.json: LazyVim's default keys, read from the installed LazyVim.
 import { writeFileSync } from "node:fs";
 import { tokens } from "../../src/keys.ts";
-import { neovim } from "../drills/neovim.ts";
+import { neovim } from "../drills/run-in-neovim.ts";
 
 /** Keys that open or do something. Moves, edits and window sizes are left to Vim or to src/vim/lazyvim.ts. */
 const COMMAND = /^( |[HLKS]$|\[[bBdehHqtw[]$|\][bBdehHqtw\]]$|g([drIyDKx]|a[io])$|<C-[hjkls]>$)/;
@@ -100,7 +100,7 @@ export async function exportKeys(): Promise<LazyVimKeys> {
     keys: { keys: string; name: string }[];
     panels: Record<"tree" | "picker" | "menu", Record<string, string>>;
   };
-  const { date, keys, panels } = await neovim<Found>("scripts/keymaps/lazyvim-keys.lua", { lazyvim: true });
+  const { date, keys, panels } = await neovim<Found>("scripts/keymaps/list-lazyvim-keys.lua", { lazyvim: true });
   const nameOf = (name: string) => name.replace(/\[(\w)\]/g, "$1").replace(/ with the system handler.*/, "");
   const all = new Map(keys.map((k) => [clean(k.keys), nameOf(k.name)] as const).filter(([k]) => COMMAND.test(k)));
   // A key that also starts a longer one would make LazyVim wait, so only the longer one is kept.
@@ -113,7 +113,9 @@ export async function exportKeys(): Promise<LazyVimKeys> {
         .filter(([k]) => !UNUSED.test(k))
         .flatMap(([k, action]) => {
           if (!ACTIONS[action])
-            console.warn(`No name for the LazyVim action ${action} (${k}). Add it to scripts/keymaps/lazyvim-keys.ts.`);
+            console.warn(
+              `No name for the LazyVim action ${action} (${k}). Add it to scripts/keymaps/read-lazyvim-keys.ts.`,
+            );
           return ACTIONS[action] ? [[clean(k), ACTIONS[action]] as const] : [];
         }),
     );

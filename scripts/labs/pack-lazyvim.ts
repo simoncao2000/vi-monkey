@@ -1,4 +1,4 @@
-// Packs what the LazyVim lab downloads, `pnpm lab`: Neovim built for the browser, its own files, LazyVim's plugins, the
+// Packs what the LazyVim lab downloads, `pnpm make:labs`: Neovim built for the browser, its own files, LazyVim's plugins, the
 // sample project, a font with their icons, and all their licences. Our own settings are in src/lab/lazyvim/nvim and need no packing.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -16,7 +16,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { constants, gzipSync } from "node:zlib";
-import { saveIcons } from "../terminal/icons.ts";
+import { saveIcons } from "../screens/save-icons.ts";
 import { changes, commits } from "../../src/lab/project.ts";
 
 const TO = "src/lab/lazyvim/files";
@@ -97,16 +97,13 @@ const filesBelow = (folder: string) =>
     .map((item) => relative(folder, join(item.parentPath, item.name)))
     .toSorted();
 
-try {
-  const [neovim, runtime] = await Promise.all([
-    downloadKnown("nvim-asyncify.wasm", NEOVIM),
-    downloadKnown("nvim-runtime.tar.gz", RUNTIME),
-  ]);
-
-  mkdirSync(join(work, "runtime"), { recursive: true });
-  writeFileSync(join(work, "runtime.tar.gz"), runtime);
-  execFileSync("tar", ["-xzf", join(work, "runtime.tar.gz"), "-C", join(work, "runtime")]);
-  const from = join(work, "runtime", existsSync(join(work, "runtime/runtime")) ? "runtime" : ".");
+/** The parts of Neovim's own files that the lab uses. */
+function addRuntime(archive: Buffer) {
+  const folder = join(work, "runtime");
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(work, "runtime.tar.gz"), archive);
+  execFileSync("tar", ["-xzf", join(work, "runtime.tar.gz"), "-C", folder]);
+  const from = existsSync(join(folder, "runtime")) ? join(folder, "runtime") : folder;
   for (const part of RUNTIME_PARTS)
     if (existsSync(join(from, part))) cpSync(join(from, part), join(disk, "runtime", part), { recursive: true });
   for (const part of ["ftplugin", "indent", "syntax"])
@@ -114,56 +111,44 @@ try {
       recursive: true,
       filter: (path) => statSync(path).isDirectory() || LANGUAGE_FILES.test(path.slice(path.lastIndexOf("/") + 1)),
     });
+}
 
+function addPlugins() {
   for (const name of PLUGINS) {
     if (!existsSync(join(plugins, name))) throw new Error(`${join(plugins, name)} is missing. Install LazyVim first.`);
     for (const part of readdirSync(join(plugins, name)).filter((each) => PLUGIN_PARTS.test(each)))
       cpSync(join(plugins, name, part), join(disk, "home/.local/share/nvim/lazy", name, part), { recursive: true });
   }
+}
 
+function addProject() {
   const project = Object.assign({}, ...commits.map((commit) => commit.files), changes) as Record<string, string>;
   for (const [name, text] of Object.entries(project)) {
     mkdirSync(dirname(join(disk, "home/shop", name)), { recursive: true });
     writeFileSync(join(disk, "home/shop", name), text);
   }
+}
 
-  // The same files give the same pack: one date, no owner, one order.
-  writeFileSync(
-    join(work, "names"),
-    filesBelow(disk)
-      .filter((path) => !UNUSED.test(path))
-      .join("\n"),
-  );
+/** Puts the disk in one file. The same files give the same file: one date, no owner, one order. */
+function packDisk() {
+  const names = filesBelow(disk).filter((path) => !UNUSED.test(path));
+  writeFileSync(join(work, "names"), names.join("\n"));
   execFileSync("find", [disk, "-exec", "touch", "-t", "200001010000", "{}", "+"]);
-  const tar = execFileSync(
-    "tar",
-    [
-      "--format",
-      "ustar",
-      "--uid",
-      "0",
-      "--gid",
-      "0",
-      "--uname",
-      "",
-      "--gname",
-      "",
-      "-cf",
-      "-",
-      "-C",
-      disk,
-      "-T",
-      join(work, "names"),
-    ],
-    { env: { ...process.env, COPYFILE_DISABLE: "1" }, maxBuffer: 1e9 },
-  );
-  mkdirSync(TO, { recursive: true });
-  for (const [name, bytes] of Object.entries({ "neovim.wasm.gzip": neovim, "disk.tar.gzip": tar })) {
-    const packed = gzipSync(bytes, { level: constants.Z_BEST_COMPRESSION });
-    writeFileSync(join(TO, name), packed);
-    console.log(`${name}: ${(packed.length / 1e6).toFixed(2)} MB`);
-  }
-  // Many share a licence, so each text is there once, below the names it is for.
+  const noOwner = Object.entries({ uid: "0", gid: "0", uname: "", gname: "" }).flatMap(([k, v]) => [`--${k}`, v]);
+  return execFileSync("tar", ["--format", "ustar", ...noOwner, "-cf", "-", "-C", disk, "-T", join(work, "names")], {
+    env: { ...process.env, COPYFILE_DISABLE: "1" },
+    maxBuffer: 1e9,
+  });
+}
+
+function save(name: string, bytes: Buffer) {
+  const packed = gzipSync(bytes, { level: constants.Z_BEST_COMPRESSION });
+  writeFileSync(join(TO, name), packed);
+  console.log(`${name}: ${(packed.length / 1e6).toFixed(2)} MB`);
+}
+
+/** Many share a licence, so each text is there once, below the names it is for. */
+async function saveLicences() {
   const licences = new Map<string, string[]>();
   for (const [name, url] of Object.entries(LICENCES)) licences.set(String(await download(url)), [name]);
   for (const name of PLUGINS) licences.set(licenceOf(name), [...(licences.get(licenceOf(name)) ?? []), name]);
@@ -171,6 +156,21 @@ try {
     join(TO, "licenses.txt"),
     [...licences].map(([text, names]) => `\n## ${names.join(", ")}\n\n${text}`).join(""),
   );
+}
+
+try {
+  const [neovim, runtime] = await Promise.all([
+    downloadKnown("nvim-asyncify.wasm", NEOVIM),
+    downloadKnown("nvim-runtime.tar.gz", RUNTIME),
+  ]);
+  addRuntime(runtime);
+  addPlugins();
+  addProject();
+
+  mkdirSync(TO, { recursive: true });
+  save("neovim.wasm.gzip", neovim);
+  save("disk.tar.gzip", packDisk());
+  await saveLicences();
   const code = [join(disk, "home"), OUR_LUA].flatMap((folder) => filesBelow(folder).map((path) => join(folder, path)));
   saveIcons(code.map((path) => readFileSync(path, "utf8")).join(""), join(TO, "icons.woff2"));
 } finally {

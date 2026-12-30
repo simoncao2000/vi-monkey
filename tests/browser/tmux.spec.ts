@@ -1,4 +1,4 @@
-import { press } from "../../scripts/play.ts";
+import { press } from "../../scripts/drills/press-keys.ts";
 import { answer, expect, openLesson, test } from "./app.ts";
 
 test("the tmux course drills its keys, with either prefix, and shows examples", async ({ page }) => {

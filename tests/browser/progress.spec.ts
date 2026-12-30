@@ -1,4 +1,4 @@
-import { press } from "../../scripts/play.ts";
+import { press } from "../../scripts/drills/press-keys.ts";
 import { answer, expect, passed, seed, test } from "./app.ts";
 
 test("review serves due lessons, then schedules them later", async ({ page }) => {

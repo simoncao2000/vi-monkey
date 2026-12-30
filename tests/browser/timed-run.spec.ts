@@ -1,4 +1,4 @@
-import { press } from "../../scripts/play.ts";
+import { press } from "../../scripts/drills/press-keys.ts";
 import { expect, shownKeys, test } from "./app.ts";
 
 test("a timed run has one set for each course and part of Vim", async ({ page }) => {

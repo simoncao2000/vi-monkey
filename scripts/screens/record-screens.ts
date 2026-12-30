@@ -1,7 +1,7 @@
 // Writes src/data/screens.json: real LazyVim and tmux screens, before each command in the drills and after each of its keys.
 // Each command gets a new LazyVim in its own copy of a sample project, inside tmux. Your own setup is only read.
 // It also makes src/terminal/icons.woff2, the characters in those screens that the page's font lacks.
-// Run it with keys to record only those again: node scripts/terminal/record.ts " e" "tree a"
+// Run it with keys to record only those again: node scripts/screens/record-screens.ts " e" "tree a"
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, hostname, userInfo } from "node:os";
 import { lessonById } from "../../src/lessons/index.ts";
@@ -9,10 +9,11 @@ import type { Drill } from "../../src/lessons/types.ts";
 import { tokens } from "../../src/keys.ts";
 import keymap from "../../src/data/lazyvim.json" with { type: "json" };
 import { startsOf } from "../../src/vim/commands.ts";
-import { keysOf, MENU, MENUS_FROM, panelOf, screenId, type Cursor, type Screens } from "../../src/terminal/screens.ts";
+import { keysOf, MENU, MENUS_FROM, panelOf, screenId, type Screens } from "../../src/terminal/screens.ts";
 import { scenes } from "../../src/terminal/scenes.ts";
-import { saveIcons } from "./icons.ts";
-import { cursorOf, paint, type Shot } from "./paint.ts";
+import { saveIcons } from "./save-icons.ts";
+import type { Shot } from "./paint.ts";
+import { createStore } from "./screen-store.ts";
 import { openStage } from "./stage.ts";
 
 const AT_ONCE = 6;
@@ -86,73 +87,33 @@ async function recordMenus(id: string): Promise<Record<string, Shot>> {
 }
 
 const failed: string[] = [];
+/** Runs a job. A busy computer can make a recording late, so it gets a second try. */
+async function attempt<T>(id: string, job: (id: string) => Promise<T>) {
+  try {
+    return await job(id).catch(() => job(id));
+  } catch (error) {
+    failed.push(`${job.name} "${id}": ${(error as Error).message.split("\n")[0]}`);
+  }
+}
 /** Runs a job for each command, some at a time. */
 async function each<T>(ids: string[], job: (id: string) => Promise<T>) {
   const results: Record<string, T> = {};
   const queue = [...ids];
   await Promise.all(
     Array.from({ length: AT_ONCE }, async () => {
-      for (let id = queue.shift(); id !== undefined; id = queue.shift())
-        // A busy computer can make one recording late, so each gets a second try.
-        for (const last of [false, true]) {
-          try {
-            results[id] = await job(id);
-            break;
-          } catch (error) {
-            if (last) failed.push(`${job.name} "${id}": ${(error as Error).message.split("\n")[0]}`);
-          }
-        }
+      for (let id = queue.shift(); id !== undefined; id = queue.shift()) {
+        const result = await attempt(id, job);
+        if (result) results[id] = result;
+      }
     }),
   );
   return results;
 }
 
-// ---- Sharing every style, row and screen
+// ---- Recording
 
 const file = "src/data/screens.json";
-const out: Screens = { styles: [], rows: [], screens: [], starts: {}, after: {} };
-const known = new Map<string, number>();
-const share = <T>(list: T[], item: T, kind: string) => {
-  const key = kind + JSON.stringify(item);
-  if (!known.has(key)) known.set(key, list.push(item) - 1);
-  return known.get(key)!;
-};
-const store = ({ rows, ...rest }: { rows: string[][]; cursor?: Cursor }) =>
-  share(
-    out.screens,
-    {
-      rows: rows.map((runs) =>
-        share(
-          out.rows,
-          runs.map((part, i) => (i % 2 ? share(out.styles, part, "style") : part)),
-          "row",
-        ),
-      ),
-      ...rest,
-    },
-    "screen",
-  );
-const storeShot = (shot: Shot) => {
-  const cursor = cursorOf(shot);
-  return store({ rows: paint(shot.text), ...(cursor && { cursor }) });
-};
-/** Copies what was recorded before, for when only some keys are asked for or some fail. */
-function keep(old: Screens) {
-  const again = (n: number) => {
-    const { rows, ...rest } = old.screens[n]!;
-    return store({
-      rows: rows.map((r) => old.rows[r]!.map((part, i) => (i % 2 ? old.styles[part as number]! : String(part)))),
-      ...rest,
-    });
-  };
-  for (const id of all) {
-    const start = old.starts[id];
-    if (id in out.starts || start === undefined) continue;
-    const from = (out.starts[id] = again(start));
-    for (const [keys, n] of Object.entries(old.after[start]!)) (out.after[from] ??= {})[keys] ??= again(n);
-  }
-}
-
+const { out, addShot, keep } = createStore();
 const began = Date.now();
 const stage = await openStage();
 try {
@@ -163,18 +124,18 @@ try {
     recordMenus,
   );
   for (const [id, [before, ...rest]] of Object.entries(commands)) {
-    const start = (out.starts[id] = storeShot(before!));
+    const start = (out.starts[id] = addShot(before!));
     const after = (out.after[start] ??= {});
     const keys = tokens(keysOf(id));
-    rest.forEach((shot, i) => (after[keys.slice(0, i + 1).join("")] = storeShot(shot)));
+    rest.forEach((shot, i) => (after[keys.slice(0, i + 1).join("")] = addShot(shot)));
   }
   for (const [id, shots] of Object.entries(menus))
-    for (const [keys, shot] of Object.entries(shots)) out.after[out.starts[id]!]![keys] = storeShot(shot);
+    for (const [keys, shot] of Object.entries(shots)) out.after[out.starts[id]!]![keys] = addShot(shot);
   if (failed.length) {
     console.error(`Could not record\n${failed.join("\n")}`);
     process.exitCode = 1;
   }
-  if ((only.length || failed.length) && existsSync(file)) keep(JSON.parse(readFileSync(file, "utf8")) as Screens);
+  if ((only.length || failed.length) && existsSync(file)) keep(JSON.parse(readFileSync(file, "utf8")) as Screens, all);
 
   const json = JSON.stringify(out);
   for (const secret of [userInfo().username, homedir(), hostname().split(".")[0]!])

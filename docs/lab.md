@@ -52,12 +52,12 @@ A task must also work right after a start, because the reader can start over at 
 | `disk.ts`    | The files, kept in memory                                                     |
 | `grid.ts`    | Turns Neovim's drawing messages into pictures                                 |
 | `nvim/`      | Our settings for Neovim, in Lua                                               |
-| `files/`     | Neovim, the plugins, their icons and their licences. `pnpm lab` makes it      |
+| `files/`     | Neovim, the plugins, their icons and their licences. `pnpm make:labs` makes it      |
 
 In `nvim/`:
 
 - `init.lua` lists what LazyVim loads, and turns off the plugins that need git, a language server or another program.
-- `lua/config/look.lua` has the colours and the look. The recorded screens use the same file, so run `pnpm screens` after a change.
+- `lua/config/look.lua` has the colours and the look. The recorded screens use the same file, so run `pnpm make:screens` after a change.
 - `lua/lab/browser.lua` makes up for what Neovim cannot do in a browser, such as listing a folder.
 - `lua/lab/plugins.lua` replaces the parts of plugins that would start another program, such as the text search.
 - `lua/lab/checks.lua` finds a few problems in the code, in place of a language server.
@@ -65,7 +65,7 @@ In `nvim/`:
 - `lua/lab/files.lua` lists folders, which this Neovim cannot do by itself.
 - `lua/lab/goals.lua` has the functions for the goals of the tasks.
 
-Changes in `nvim/` show after you reload the page. Run `pnpm lab` only to get newer plugins, or after a change to `src/lab/project.ts`. It copies the plugins from the LazyVim on your computer, and needs uv and the FiraCode Nerd Font Mono.
+Changes in `nvim/` show after you reload the page. Run `pnpm make:labs` only to get newer plugins, or after a change to `src/lab/project.ts`. It copies the plugins from the LazyVim on your computer, and needs uv and the FiraCode Nerd Font Mono.
 
 If something does not work, ask Neovim itself: `:messages` shows the errors, and `:lua =vim.uv.cwd()` runs any Lua.
 

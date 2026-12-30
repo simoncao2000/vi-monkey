@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import { tokens } from "../src/keys.ts";
-import type { Drill } from "../src/lessons/types.ts";
+import { tokens } from "../../src/keys.ts";
+import type { Drill } from "../../src/lessons/types.ts";
 
 const pressOf = (token: string) =>
   token === "<Esc>"

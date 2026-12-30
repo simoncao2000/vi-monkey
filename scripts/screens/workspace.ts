@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { answers, changes, commits, ignored, manuals, serverLog, settings, stash } from "../../src/lab/project.ts";
 
-const FILES = "scripts/terminal/files";
+const FILES = "scripts/screens/files";
 const run = promisify(execFile);
 const NVIM = join(process.env.XDG_DATA_HOME ?? join(homedir(), ".local/share"), "nvim");
 
@@ -74,15 +74,10 @@ export async function copyLazyVim(base: string) {
   ]);
 }
 
-/** The folder every session is copied from. */
-export function prepare(base: string) {
-  const shop = join(base, "home/shop");
-  const env = {
-    ...process.env,
-    HOME: join(base, "home"),
-    GIT_CONFIG_GLOBAL: "/dev/null",
-    GIT_CONFIG_SYSTEM: "/dev/null",
-  };
+/** The sample project with its history, in git: commits, a stash and some changes. */
+function makeShop(home: string) {
+  const shop = join(home, "shop");
+  const env = { ...process.env, HOME: home, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" };
   const git = (args: string[], more = {}) =>
     execFileSync("git", args, { cwd: shop, env: { ...env, ...more }, stdio: "pipe" });
   mkdirSync(shop, { recursive: true });
@@ -106,25 +101,38 @@ export function prepare(base: string) {
   write(shop, stash);
   git(["stash", "push", "-qm", "Try another name"], { GIT_COMMITTER_DATE: commits.at(-1)!.at });
   write(shop, { ...ignored, ...changes });
+}
 
-  const bin = join(base, "bin");
-  cpSync(`${FILES}/bin`, bin, { recursive: true });
+/** The settings of the programs that run there. */
+function addSettings(base: string) {
   mkdirSync(join(base, "config/lazygit"), { recursive: true });
   write(join(base, "config/nvim"), settings);
   copyFileSync(`${FILES}/init.lua`, join(base, "config/nvim/lua/config/lazy.lua"));
   copyFileSync("src/lab/lazyvim/nvim/lua/config/look.lua", join(base, "config/nvim/lua/config/look.lua"));
-  write(join(base, "home/projects"), { "blog/package.json": "{}\n", "game/package.json": "{}\n" });
-  copyFileSync("scripts/drills/clipboard.lua", join(base, "config/clipboard.lua"));
+  copyFileSync("scripts/drills/private-clipboard.lua", join(base, "config/clipboard.lua"));
   copyFileSync(`${FILES}/lazygit.yml`, join(base, "config/lazygit/config.yml"));
-  for (const [kind, items] of Object.entries(answers)) {
-    writeFileSync(join(bin, `${kind}-all.json`), JSON.stringify(items));
-    writeFileSync(join(bin, `${kind}-open.json`), JSON.stringify(items.filter((i) => i.state === "OPEN")));
-  }
-  writeFileSync(join(bin, "manuals.txt"), `${manuals.join("\n")}\n`);
   // What the learner's settings file has, and what keeps the screen the same on every computer.
   writeFileSync(
     join(base, "home/.tmux.conf"),
     ["public/tmux.conf", `${FILES}/tmux.conf`].map((file) => readFileSync(file, "utf8")).join("\n"),
   );
+}
+
+/** Stand-ins for programs that would need the network, such as `gh`, and what they answer. */
+function addPrograms(bin: string) {
+  cpSync(`${FILES}/bin`, bin, { recursive: true });
+  for (const [kind, items] of Object.entries(answers)) {
+    writeFileSync(join(bin, `${kind}-all.json`), JSON.stringify(items));
+    writeFileSync(join(bin, `${kind}-open.json`), JSON.stringify(items.filter((i) => i.state === "OPEN")));
+  }
+  writeFileSync(join(bin, "manuals.txt"), `${manuals.join("\n")}\n`);
   writeFileSync(join(bin, "server.log"), serverLog);
+}
+
+/** The folder every session is copied from. */
+export function prepare(base: string) {
+  makeShop(join(base, "home"));
+  write(join(base, "home/projects"), { "blog/package.json": "{}\n", "game/package.json": "{}\n" });
+  addSettings(base);
+  addPrograms(join(base, "bin"));
 }
