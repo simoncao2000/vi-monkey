@@ -39,8 +39,8 @@ type Current = Lesson | "lab" | null;
 /** Where the reader left the list, so it does not jump when another lesson opens. */
 let scrolled = 0;
 
-/** The list of a course. `update` marks the current row and the lessons that are passed by now. */
-function chapterList(name: keyof typeof courses) {
+/** The chapters of a course, each with a filter for the search, and the links in them. */
+function chapterSections(name: keyof typeof courses) {
   const lessons = courses[name];
 
   const links = new Map<Current, HTMLElement>();
@@ -65,6 +65,18 @@ function chapterList(name: keyof typeof courses) {
     const lab = el("section", {}, el("h2", {}, "Lab"), el("ul", {}, el("li", {}, link)));
     chapters.unshift({ chapter: lab, filter: (typed) => (lab.hidden = !"lab".startsWith(typed.toLowerCase())) });
   }
+  return { links, chapters };
+}
+
+const NOTES: Record<keyof typeof courses, () => (string | Node)[]> = {
+  vim: () => [],
+  lazyvim: () => ["These are LazyVim's default keys. Chapters 1 to 6 are the everyday ones."],
+  tmux: () => ["tmux's own keys, and the most used extra ones. Those need ", tmuxSettings("these settings"), "."],
+};
+
+/** The list of a course. `update` marks the current row and the lessons that are passed by now. */
+function chapterList(name: keyof typeof courses) {
+  const { links, chapters } = chapterSections(name);
   const none = el("p", { class: "note", role: "status" });
   const search = el("input", {
     type: "search",
@@ -82,19 +94,11 @@ function chapterList(name: keyof typeof courses) {
     for (const { filter } of chapters) filter(typed);
     none.textContent = chapters.every((c) => c.chapter.hidden) ? "No lesson has that key or name." : "";
   };
+  const note = NOTES[name]();
   const list = el(
     "nav",
     { class: "chapters", "aria-label": "Chapters", onscroll: () => (scrolled = list.scrollTop) },
-    name === "lazyvim" &&
-      el("p", { class: "note" }, "These are LazyVim's default keys. Chapters 1 to 6 are the everyday ones."),
-    name === "tmux" &&
-      el(
-        "p",
-        { class: "note" },
-        "tmux's own keys, and the most used extra ones. Those need ",
-        tmuxSettings("these settings"),
-        ".",
-      ),
+    note.length > 0 && el("p", { class: "note" }, ...note),
     el("div", { class: "find" }, search),
     none,
     ...chapters.map((c) => c.chapter),

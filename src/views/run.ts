@@ -1,12 +1,12 @@
 import { el } from "../dom.ts";
-import { courses, lessonById, lessons } from "../lessons/index.ts";
+import { courses, lessons } from "../lessons/index.ts";
 import { power } from "../lessons/7-power.ts";
 import { tmux } from "../lessons/9-tmux.ts";
 import { createPlayer } from "../practice/player.ts";
 import { addResults, once, shuffle, type Result } from "../practice/progress.ts";
 import { drills, getData, setData } from "../practice/store.ts";
 import { drawTheme } from "../settings.ts";
-import { solutions } from "./results.ts";
+import { runResults } from "./run-results.ts";
 
 const GROUPS: Record<string, string[]> = {
   basics: ["First steps", "Into insert mode"],
@@ -27,6 +27,20 @@ const pool = () => {
   return once(drills.filter((d) => ids.has(d.lessonId)));
 };
 
+/** Keeps the results. Returns the most solved in an earlier run of the same kind, if there was one. */
+function saveRun(results: Result[]) {
+  const { group, seconds } = choice;
+  const same = getData().runs.filter((r) => r.group === group && r.seconds === seconds);
+  if (results.length > 0) {
+    const saved = addResults(getData(), results);
+    const clean = results.filter((r) => r.clean).length;
+    const latest = { at: new Date().toISOString(), seconds, group, solved: results.length, clean };
+    setData({ ...saved, runs: [...saved.runs, latest].slice(-50) });
+  }
+  return same.length > 0 ? Math.max(...same.map((r) => r.solved)) : undefined;
+}
+
+/** A timed run: as many exercises as fit in the time. */
 export function run(root: HTMLElement, outer: AbortSignal) {
   // Every new run gets fresh listeners, and leaving the page ends the current one.
   let current = new AbortController();
@@ -102,93 +116,9 @@ export function run(root: HTMLElement, outer: AbortSignal) {
     current.abort();
     current = new AbortController();
     drawTheme();
-    const { group, seconds } = choice;
-    const clean = results.filter((r) => r.clean).length;
-    const same = getData().runs.filter((r) => r.group === group && r.seconds === seconds);
-    const best = Math.max(0, ...same.map((r) => r.solved));
-    const saved = addResults(getData(), results);
-    if (results.length > 0) {
-      setData({
-        ...saved,
-        runs: [...saved.runs, { at: new Date().toISOString(), seconds, group, solved: results.length, clean }].slice(
-          -50,
-        ),
-      });
-    }
-    const extra = results.reduce((sum, r) => sum + Math.max(0, r.typed.length - r.drill.par), 0);
-    const perLesson = Map.groupBy(results, (r) => r.drill.lessonId);
-    const rows = [...perLesson]
-      .map(([id, rs]) => ({
-        title: lessonById.get(id)!.title,
-        solved: rs.length,
-        clean: rs.filter((r) => r.clean).length,
-      }))
-      .toSorted((a, b) => a.clean / a.solved - b.clean / b.solved);
+    const best = saveRun(results);
     const again = el("button", { type: "button", class: "button", "data-primary": true, onclick: arm }, "run again");
-    root.replaceChildren(
-      modeBar(),
-      el(
-        "section",
-        { class: "summary" },
-        el(
-          "h1",
-          {},
-          results.length === 0
-            ? "No exercises solved this time"
-            : same.length > 0 && results.length > best
-              ? "New best"
-              : "Run finished",
-        ),
-        results.length > 0 &&
-          el(
-            "dl",
-            { class: "figures" },
-            el("dt", {}, "exercises per minute"),
-            el("dd", {}, String(Math.round((results.length * 60) / seconds))),
-            el("dt", {}, "clean"),
-            el("dd", {}, `${Math.round((100 * clean) / results.length)}%`),
-            el("dt", {}, "keys over par"),
-            el("dd", {}, String(extra)),
-          ),
-        results.length === 0 && el("p", {}, "Try an easier group, or learn its lessons first."),
-        el("div", { class: "actions" }, again),
-        rows.length > 0 &&
-          el(
-            "div",
-            { class: "scroll" },
-            el(
-              "table",
-              {},
-              el("caption", {}, "By lesson, weakest first"),
-              el(
-                "thead",
-                {},
-                el(
-                  "tr",
-                  {},
-                  el("th", { scope: "col" }, "lesson"),
-                  el("th", { scope: "col" }, "solved"),
-                  el("th", { scope: "col" }, "clean"),
-                ),
-              ),
-              el(
-                "tbody",
-                {},
-                ...rows.map((r) =>
-                  el(
-                    "tr",
-                    {},
-                    el("th", { scope: "row" }, r.title),
-                    el("td", {}, String(r.solved)),
-                    el("td", {}, String(r.clean)),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        solutions(results),
-      ),
-    );
+    root.replaceChildren(modeBar(), runResults(results, choice.seconds, best, again));
     // Keys still being typed when the clock stops must not press the button.
     window.setTimeout(() => again.isConnected && again.focus(), 600);
     document.addEventListener(
