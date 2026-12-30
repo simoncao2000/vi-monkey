@@ -1,8 +1,8 @@
 // Solves every exercise that the real LazyVim runs, with the keys of its lesson.
 import { expect, test } from "@playwright/test";
-import screens from "../src/data/screens.json" with { type: "json" };
-import { runsInBrowser } from "../src/lab/lazyvim/recorded.ts";
-import { inTmux } from "../src/terminal/screens.ts";
+import screens from "../../src/data/screens.json" with { type: "json" };
+import { runsInBrowser } from "../../src/lab/lazyvim/recorded.ts";
+import { inTmux } from "../../src/terminal/screens.ts";
 
 const ids = Object.keys(screens.starts).filter((id) => !inTmux(id) && runsInBrowser(id));
 const PARTS = 4;
@@ -14,9 +14,9 @@ for (let part = 0; part < PARTS; part++)
       async (mine) => {
         // The names are in variables, because these are files for the browser and not for the test.
         const [lab, terminal, keys] = ["/src/lab/lazyvim/index.ts", "/src/terminal/screens.ts", "/src/keys.ts"];
-        const { startExercise } = (await import(lab)) as typeof import("../src/lab/lazyvim/index.ts");
-        const { keysOf } = (await import(terminal)) as typeof import("../src/terminal/screens.ts");
-        const { tokens } = (await import(keys)) as typeof import("../src/keys.ts");
+        const { startExercise } = (await import(lab)) as typeof import("../../src/lab/lazyvim/index.ts");
+        const { keysOf } = (await import(terminal)) as typeof import("../../src/terminal/screens.ts");
+        const { tokens } = (await import(keys)) as typeof import("../../src/keys.ts");
         const { signal } = new AbortController();
         const found: string[] = [];
         const nap = (ms: number) => new Promise((done) => setTimeout(done, ms));

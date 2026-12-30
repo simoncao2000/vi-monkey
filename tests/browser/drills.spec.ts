@@ -1,13 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import drills from "../src/data/drills.json" with { type: "json" };
-import { lessonById, lessons } from "../src/lessons/index.ts";
-import type { Drill } from "../src/lessons/types.ts";
-import { tokens } from "../src/keys.ts";
-import keymap from "../src/data/lazyvim.json" with { type: "json" };
-import { recordingId, screenAfter, type Picture } from "../src/terminal/recording.ts";
-import { MENUS_FROM, screenId, type Screens } from "../src/terminal/screens.ts";
-import screens from "../src/data/screens.json" with { type: "json" };
-import { play, press } from "../scripts/play.ts";
+import drills from "../../src/data/drills.json" with { type: "json" };
+import { lessonById, lessons } from "../../src/lessons/index.ts";
+import type { Drill } from "../../src/lessons/types.ts";
+import { tokens } from "../../src/keys.ts";
+import keymap from "../../src/data/lazyvim.json" with { type: "json" };
+import { recordingId, screenAfter, type Picture } from "../../src/terminal/recording.ts";
+import { MENUS_FROM, screenId, type Screens } from "../../src/terminal/screens.ts";
+import screens from "../../src/data/screens.json" with { type: "json" };
+import { play, press } from "../../scripts/play.ts";
 
 const PARTS = 6;
 const all = drills as Drill[];

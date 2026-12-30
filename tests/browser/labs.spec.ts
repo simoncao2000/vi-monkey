@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { press } from "../scripts/play.ts";
-import { tokens } from "../src/keys.ts";
-import { tasks } from "../src/lab/lazyvim/tasks.ts";
+import { press } from "../../scripts/play.ts";
+import { tokens } from "../../src/keys.ts";
+import { tasks } from "../../src/lab/lazyvim/tasks.ts";
 
 const stage = (page: Page) => page.locator(".stage");
 const status = (page: Page) => page.locator(".status");
