@@ -11,7 +11,7 @@ test.skipIf(!existsSync(join(data, "nvim/lazy/LazyVim")))(
   "LazyVim and tmux stop with the recorder, also when it stops in the middle",
   async () => {
     const code = `
-      const { openStage } = await import("./scripts/terminal/stage.ts");
+      const { openStage } = await import("./scripts/screens/stage.ts");
       const stage = await openStage();
       await Promise.all(["", "tmux "].map((id) => stage.open(id)));
       console.log("open");

@@ -153,44 +153,52 @@ const calls = (text: string, name: RegExp, inner: boolean): Found[] =>
 export const OBJECTS = [...Object.keys(CODE), ...Object.keys(PATTERNS), "g"];
 export type Side = "" | "n" | "l";
 
+type Kind = { inner: boolean; side?: Side };
+
+const same = (a: Span, b: Span) => a[0] === b[0] && a[1] === b[1];
+const isAfter = (span: Span, other: Span) => other[0] <= span[0] && other[1] <= span[1];
+
+/** The smallest find around a span, or else the closest one beside it. With a side, only the closest one there. */
+function closest(finds: Found[], from: Span, side: Side): Found | undefined {
+  const others = finds.filter(({ whole }) => !covers(from, whole) && !same(from, whole));
+  const around = others.filter(({ whole }) => covers(whole, from));
+  const size = ({ whole }: Found) => whole[1] - whole[0];
+  if (!side && around.length) return around.reduce((a, b) => (size(b) < size(a) ? b : a));
+  const beside = others.filter(
+    ({ whole }) => !covers(whole, from) && (side === "l" ? isAfter(from, whole) : isAfter(whole, from)),
+  );
+  const far = ({ whole }: Found) => (side === "l" ? from[1] - whole[1] : whole[0] - from[0]);
+  return beside.length ? beside.reduce((a, b) => (far(b) < far(a) ? b : a)) : undefined;
+}
+
+/** All objects of this kind on the lines of the cursor, and a way to get those of the whole file. */
+function findsFor(doc: string, cursor: Span, id: string, inner: boolean) {
+  const text = `${doc}\n`;
+  const [start, end] = [
+    text.lastIndexOf("\n", cursor[0] - 1) + 1,
+    text.indexOf("\n", Math.max(cursor[0], cursor[1] - 1)) + 1,
+  ];
+  if (CODE[id]) {
+    const all = every(doc, (node) => CODE[id]!(node, inner)).map((span) => ({ whole: span, take: span }));
+    return { near: all.filter(({ whole }) => start <= whole[0] && whole[1] <= end), all: () => all };
+  }
+  const moved = ([from, to]: Span): Span => [from + start, to + start];
+  const near = PATTERNS[id]!(text.slice(start, end), inner);
+  return {
+    near: near.map(({ whole, take }): Found => ({ whole: moved(whole), take: moved(take) })),
+    all: () => PATTERNS[id]!(text, inner),
+  };
+}
+
 /**
  * What a LazyVim text object selects, by the rules of its plugin mini.ai: the smallest one around the cursor, or else
  * the next one, looking at the cursor's line before the rest of the file. `side` asks for the next or last one instead.
  * `cursor` is an empty span in Normal mode and the selection in Visual mode.
  */
-export function textObject(doc: string, cursor: Span, id: string, inner: boolean, side: Side = ""): Span | null {
+export function textObject(doc: string, cursor: Span, id: string, { inner, side = "" }: Kind): Span | null {
   if (id === "g") return inner ? trimmed(doc, [0, doc.length]) : [0, doc.length];
-  const text = `${doc}\n`;
-  const code = CODE[id] && every(doc, (node) => CODE[id]!(node, inner)).map((span) => ({ whole: span, take: span }));
-  const line: Span = [
-    text.lastIndexOf("\n", cursor[0] - 1) + 1,
-    text.indexOf("\n", Math.max(cursor[0], cursor[1] - 1)) + 1,
-  ];
-  const lineFinds = code
-    ? code.filter(({ whole }) => line[0] <= whole[0] && whole[1] <= line[1])
-    : PATTERNS[id]!(text.slice(...line), inner).map(({ whole, take }): Found => ({
-        whole: [whole[0] + line[0], whole[1] + line[0]],
-        take: [take[0] + line[0], take[1] + line[0]],
-      }));
-
-  const nearest = (from: Span) => {
-    for (const finds of [() => lineFinds, () => code ?? PATTERNS[id]!(text, inner)]) {
-      const others = finds().filter(
-        ({ whole }) => !covers(from, whole) && !(whole[0] === from[0] && whole[1] === from[1]),
-      );
-      const around = others.filter(({ whole }) => covers(whole, from));
-      const size = ({ whole }: Found) => whole[1] - whole[0];
-      if (!side && around.length) return around.reduce((a, b) => (size(b) < size(a) ? b : a));
-      const beside = others.filter(
-        ({ whole }) =>
-          !covers(whole, from) &&
-          (side === "l" ? whole[0] <= from[0] && whole[1] <= from[1] : from[0] <= whole[0] && from[1] <= whole[1]),
-      );
-      const far = ({ whole }: Found) => (side === "l" ? from[1] - whole[1] : whole[0] - from[0]);
-      if (beside.length) return beside.reduce((a, b) => (far(b) < far(a) ? b : a));
-    }
-    return null;
-  };
+  const { near, all } = findsFor(doc, cursor, id, inner);
+  const nearest = (from: Span) => closest(near, from, side) ?? closest(all(), from, side);
   let found = nearest(cursor);
   // Doing the same again on what is already selected takes the next larger one.
   if (found && covers(cursor, found.take)) found = nearest(found.whole);

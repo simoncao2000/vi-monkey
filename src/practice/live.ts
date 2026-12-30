@@ -23,7 +23,7 @@ export const runsNow = (id: string) => programOf(id) !== undefined;
 
 /**
  * Whether to load a program before anyone asks for it. Not without a keyboard, not when the reader saves data, and not
- * while scripts/pages.ts writes the pages.
+ * while scripts/site/build-pages.ts writes the pages.
  */
 export const mayWarmUp = () =>
   "Worker" in globalThis &&

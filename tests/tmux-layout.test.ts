@@ -5,7 +5,7 @@ const [a, b, c] = ["a", "b", "c"].map((name) => ({ name })) as [Pane, Pane, Pane
 type Pane = { name: string };
 const room = { x: 0, y: 0, width: 100, height: 25 };
 /** One pane on the left, and two on top of each other on the right. */
-const three = split(split(a, room, a, true, b), room, b, false, c);
+const three = split(split(a, room, a, { across: true, added: b }), room, b, { across: false, added: c });
 
 /** The size and the place of each pane, as "a 50x25 0,0". */
 const drawn = (layout: Parameters<typeof place<Pane>>[0]) =>
@@ -16,7 +16,7 @@ test("a split leaves a cell for the line, as in tmux", () => {
 });
 
 test("a split in the same direction only takes room from its own pane", () => {
-  expect(drawn(split(split(a, room, a, true, b), room, b, true, c))).toEqual([
+  expect(drawn(split(split(a, room, a, { across: true, added: b }), room, b, { across: true, added: c }))).toEqual([
     "a 50x25 0,0",
     "b 24x25 51,0",
     "c 24x25 76,0",
@@ -41,11 +41,19 @@ test("the next pane is the one that touches, and after the edge comes the other 
 });
 
 test("a line moves by cells, and stops at the last cell of a pane", () => {
-  expect(drawn(moveLine(three, room, a, "right", 5))).toEqual(["a 55x25 0,0", "b 44x12 56,0", "c 44x12 56,13"]);
+  expect(drawn(moveLine(three, room, a, { side: "right", cells: 5 }))).toEqual([
+    "a 55x25 0,0",
+    "b 44x12 56,0",
+    "c 44x12 56,13",
+  ]);
   // The last pane has no line after it, so the one before it moves.
-  expect(drawn(moveLine(three, room, c, "up", 5))).toEqual(["a 50x25 0,0", "b 49x7 51,0", "c 49x17 51,8"]);
-  expect(drawn(moveLine(three, room, a, "left", 500))[0]).toBe("a 1x25 0,0");
-  expect(drawn(spread(moveLine(three, room, a, "right", 20), a))).toEqual(drawn(three));
+  expect(drawn(moveLine(three, room, c, { side: "up", cells: 5 }))).toEqual([
+    "a 50x25 0,0",
+    "b 49x7 51,0",
+    "c 49x17 51,8",
+  ]);
+  expect(drawn(moveLine(three, room, a, { side: "left", cells: 500 }))[0]).toBe("a 1x25 0,0");
+  expect(drawn(spread(moveLine(three, room, a, { side: "right", cells: 20 }), a))).toEqual(drawn(three));
 });
 
 test("every layout of tmux keeps all panes, in their order or with the first one last", () => {

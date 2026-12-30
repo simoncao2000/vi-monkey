@@ -11,6 +11,9 @@ export type Choice = {
   open?: boolean;
 };
 
+/** The keys that go up and down, and how many rows. */
+const STEPS: Record<string, number> = { j: 1, "<Down>": 1, k: -1, "<Up>": -1, g: -Infinity, G: Infinity };
+
 /** A list to choose from, with a look at the chosen thing below it. `order` says what it is sorted by. */
 export function chooser(choices: Choice[], current: Choice | undefined, order: string, close: () => void): Mode {
   const rowsOf = () =>
@@ -37,15 +40,11 @@ export function chooser(choices: Choice[], current: Choice | undefined, order: s
     press(key) {
       const rows = rowsOf();
       const { parent } = rows[at]!;
-      const go = (row: number) => (at = Math.min(Math.max(row, 0), rows.length - 1));
       const choose = (row: number) => {
         close();
         rows[row]!.choice.choose();
       };
-      if (key === "j" || key === "<Down>") go(at + 1);
-      else if (key === "k" || key === "<Up>") go(at - 1);
-      else if (key === "g") go(0);
-      else if (key === "G") go(rows.length);
+      if (key in STEPS) at = Math.min(Math.max(at + STEPS[key]!, 0), rows.length - 1);
       else if (key === "l" || key === "<Right>") parent.open = true;
       else if (key === "h" || key === "<Left>") {
         parent.open = false;
@@ -64,7 +63,7 @@ export function chooser(choices: Choice[], current: Choice | undefined, order: s
       canvas.colour(0, at - top, width, "selected");
 
       const { name, preview } = rows[at]!.choice;
-      canvas.text(0, listed, `┌ ${name} (sort: ${order}) ${"─".repeat(width)}`, "plain", width - 1);
+      canvas.text(0, listed, `┌ ${name} (sort: ${order}) ${"─".repeat(width)}`);
       canvas.text(width - 1, listed, "┐");
       for (let y = listed + 1; y < height - 1; y++) for (const x of [0, width - 1]) canvas.text(x, y, "│");
       canvas.text(0, height - 1, `└${"─".repeat(width - 2)}┘`);
