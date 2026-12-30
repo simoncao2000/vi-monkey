@@ -185,9 +185,9 @@ The feedback form needs Cloudflare Pages, which runs `functions/`, and a Gmail a
 
 ## Inspiration and credits
 
-- **[Vim Hero](https://www.vim-hero.com)** showed how well short, hands-on lessons work for Vim. Vi-monkey is a free take on that idea, and adds LazyVim and tmux.
-- **[Monkeytype](https://monkeytype.com)** is where the calm look, the timed runs and the theme settings come from.
-- The theme colours belong to their authors. Each project is named in [`scripts/themes.ts`](scripts/themes.ts), and on its button in the settings.
+- **[Vim Hero](https://www.vim-hero.com)** showed how well short, hands-on lessons work for learning Vim. Vi-monkey is a free take on that idea with support for LazyVim and tmux.
+- **[Monkeytype](https://monkeytype.com)** is where the look, the timed runs and the theme settings come from.
+- The theme colours belong to their authors. Each theme project is named in [`scripts/themes.ts`](scripts/themes.ts), and on its button in the settings.
 - The extra tmux keys follow [Oh my tmux!](https://github.com/gpakosz/.tmux) and [tmux-pain-control](https://github.com/tmux-plugins/tmux-pain-control).
 - The LazyVim lab runs [Neovim](https://neovim.io), [nvim-wasm](https://github.com/MuNeNiCK/nvim-wasm), [LazyVim](https://www.lazyvim.org) and its plugins. Their licences are in [`src/lab/lazyvim/files/licenses.txt`](src/lab/lazyvim/files/licenses.txt).
 - The icons on the LazyVim screens are a small part of [FiraCode Nerd Font Mono](https://github.com/ryanoasis/nerd-fonts), under the SIL Open Font License 1.1.
