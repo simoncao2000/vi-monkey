@@ -72,7 +72,7 @@ export function lab(root: HTMLElement, signal: AbortSignal, id: keyof typeof LAB
     el(
       "article",
       { class: "intro" },
-      el("h1", {}, `${name} lab`),
+      el("h1", {}, `Try ${name} in your browser`),
       el("p", {}, about),
       el("p", { class: "note" }, note),
       el("p", { class: "note needs-keyboard" }, "You need a real keyboard for this."),

@@ -46,7 +46,7 @@ export function overview(root: HTMLElement, name: keyof typeof courses) {
         "div",
         { class: "actions" },
         start,
-        name !== "vim" && el("a", { class: "button second", href: `/${name}/lab/` }, "open the lab"),
+        name !== "vim" && el("a", { class: "button second", href: `/${name}/lab/` }, "try it in your browser"),
       ),
       el(
         "p",

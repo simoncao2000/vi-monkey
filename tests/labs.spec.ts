@@ -71,11 +71,11 @@ test("after the last task there is no other, and starting over begins again", as
 
 test("the start page and the chapters lead to the lab", async ({ page }) => {
   await page.goto("/lazyvim/");
-  await page.getByRole("link", { name: "open the lab" }).click();
+  await page.getByRole("link", { name: "try it in your browser" }).click();
   await expect(page).toHaveURL("/lazyvim/lab/");
   await expect(page.locator(".chapters [aria-current]")).toHaveText("Real-world practice");
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "open the lab" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "try it in your browser" })).toHaveCount(0);
 });
 
 test("doing what the hints say finishes every task in LazyVim", async ({ page }) => {
