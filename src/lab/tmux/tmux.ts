@@ -1,4 +1,5 @@
-import { runCommand, type From } from "./commands.ts";
+import { runCommand } from "./commands/index.ts";
+import type { From } from "./commands/kit.ts";
 import { CopyMode } from "./copy-mode.ts";
 import { aboutKey, bindingOf, PREFIXES } from "./keys.ts";
 import { panesOf, place, without, type Box } from "./layout.ts";
@@ -16,7 +17,7 @@ function messageOf(problem: unknown) {
 }
 
 /**
- * The state of tmux, and what every command needs to change it. The commands themselves are in commands.ts, and the keys
+ * The state of tmux, and what every command needs to change it. The commands themselves are in commands/, and the keys
  * that run them in keys.ts.
  */
 export class Tmux {
