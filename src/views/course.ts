@@ -1,4 +1,4 @@
-import { el } from "../dom.ts";
+import { el, withKeys } from "../dom.ts";
 import { courses } from "../lessons/index.ts";
 import { progressOf } from "../practice/progress.ts";
 import { getData } from "../practice/store.ts";
@@ -48,6 +48,19 @@ export function overview(root: HTMLElement, name: keyof typeof courses) {
         start,
         name !== "vim" && el("a", { class: "button second", href: `/${name}/lab/` }, "try it in your browser"),
       ),
+      name === "vim" &&
+        passed === 0 &&
+        el(
+          "p",
+          { class: "note" },
+          ...withKeys(
+            'To change "red" to "blue" in Vim, start in normal mode with the cursor on "r". Press `cw`, type "blue", then press `Esc`. ',
+          ),
+          el("a", { href: "/lesson/change-words/" }, "Practice changing words"),
+          " or open the ",
+          el("a", { href: "/vim-keys/" }, "Vim cheat sheet"),
+          ".",
+        ),
       el(
         "p",
         { class: "note" },
