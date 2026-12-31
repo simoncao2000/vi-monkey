@@ -1,4 +1,16 @@
-import { MARKED, chapter, cut, fullLines, help, int, names, on, pick, times, words } from "../kit.ts";
+import {
+  MARKED,
+  chapter,
+  cut,
+  fullLines,
+  help,
+  int,
+  names,
+  on,
+  pick,
+  times,
+  words,
+} from "../kit.ts";
 
 export const intoInsertMode = chapter("Into insert mode", [
   {
@@ -82,7 +94,12 @@ export const intoInsertMode = chapter("Into insert mode", [
         const word = pick(rng, names(doc, 4));
         const at = word.start + int(rng, 1, word.text.length - 2);
         const extra = times(pick(rng, ["q", "z", "x"]), int(rng, 1, 2));
-        return { prompt: MARKED, doc: cut(doc, at, at, extra), cursor: at, keys: times("x", extra.length) };
+        return {
+          prompt: MARKED,
+          doc: cut(doc, at, at, extra),
+          cursor: at,
+          keys: times("x", extra.length),
+        };
       }),
       on((rng, doc) => {
         const word = pick(rng, names(doc, 4));
@@ -104,7 +121,7 @@ export const intoInsertMode = chapter("Into insert mode", [
     keys: "s S C",
     source: help("change"),
     intro:
-      "These keys delete some text and put you in insert mode, so you can type the new text right away. `s` deletes one letter. `S` deletes all the text on the line. `C` deletes from the cursor to the end of the line.\n\nWhen you are done typing, press `esc`.",
+      "These keys delete some text and put you in insert mode, so you can type the new text right away. `s` deletes one letter. `S` deletes all the text on the line. `C` deletes from the cursor to the end of the line.\n\nNote: They are different from `r` and `x` we learn in the previous lesson which keep us in normal mode after edit.\n\nWhen you are done typing, press `esc`.",
     table: [
       ["s", "replace one letter with new text"],
       ["S", "replace the whole line"],
@@ -118,7 +135,11 @@ export const intoInsertMode = chapter("Into insert mode", [
         );
         if (!at) return null;
         const next = pick(rng, ["===", "<=", ">=", "&&", "||"]);
-        return { prompt: `Replace "${at.text}" with "${next}"`, cursor: at.start, keys: `s${next}<Esc>` };
+        return {
+          prompt: `Replace "${at.text}" with "${next}"`,
+          cursor: at.start,
+          keys: `s${next}<Esc>`,
+        };
       }),
       on((rng, doc) => {
         const line = pick(rng, fullLines(doc));
