@@ -22,6 +22,9 @@ export type Draft = {
 };
 export type Family = (rng: Rng) => Draft | null;
 
+/** A question of an exam. `lessonId` is the lesson whose keys answer it. */
+export type Question = Draft & { lessonId: string };
+
 /** Something with keys of its own: a LazyVim window, tmux, or tmux's copy mode. */
 export type Panel = "tree" | "picker" | "menu" | "tmux" | "copy";
 
