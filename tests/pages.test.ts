@@ -66,6 +66,21 @@ test("every listed page has its own title, description, heading, address and tex
   expect(descriptions.size).toBe(listed().length);
 });
 
+test("the homepage exposes the branded title, alternate names, and contextual links", () => {
+  const html = read("index.html");
+  expect(one(html, /<title>(.*?)<\/title>/g)).toBe("Learn Vim online for free | Vi-monkey");
+  const graph = (
+    JSON.parse(one(html, /<script type="application\/ld\+json">(.*?)<\/script>/g)) as {
+      "@graph": { "@type": string; alternateName?: string[] }[];
+    }
+  )["@graph"];
+  const website = graph.find((node) => node["@type"] === "WebSite");
+  expect(website?.alternateName).toEqual(expect.arrayContaining(["Vim Monkey", "Vi Monkey"]));
+  const article = one(html, /<article class="intro">([\s\S]*?)<\/article>/g);
+  expect(article).toContain('href="/lesson/change-words/"');
+  expect(article).toContain('href="/vim-keys/"');
+});
+
 test("a lesson's file holds its text and links to the others", () => {
   const html = read("lesson/line-ends/index.html");
   const lesson = lessons.find((l) => l.id === "line-ends")!;

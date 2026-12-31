@@ -64,11 +64,11 @@ export const pages = new Map<string, Page>([
   [
     "/",
     {
-      title: "Learn Vim online: free interactive tutorial and practice",
+      title: "Learn Vim online for free | Vi-monkey",
       section: "/",
       chapters: true,
       show: course("vim"),
-      description: `Learn Vim online for free with Vi-monkey (Vim Monkey): ${courses.vim.length} interactive lessons on motions, text objects, visual mode and macros. Exercises count your keystrokes.`,
+      description: `Practice Vim motions, operators and macros in ${courses.vim.length} interactive lessons with Vim Monkey. Start in your browser for free. No installation or account required.`,
     },
   ],
   [
