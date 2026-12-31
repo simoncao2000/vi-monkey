@@ -6,11 +6,18 @@
   "rules": {
     "import/no-cycle": "error",
     "eslint/no-unused-vars": ["error", { "ignoreRestSiblings": true, "argsIgnorePattern": "^_" }],
+    // Limits that keep files and functions short. Statements count each function by itself, so a function such as
+    // createPlayer may hold several small ones.
+    "eslint/max-lines": ["error", { "max": 300, "skipComments": true }],
+    "eslint/max-statements": ["error", { "max": 25 }],
+    "eslint/complexity": ["error", { "max": 15 }],
+    "eslint/max-params": ["error", { "max": 4 }],
+    "eslint/max-depth": ["error", { "max": 3 }],
     // Style files are imported for what they do.
     "import/no-unassigned-import": "off",
     // Terminal codes start with a control character.
     "eslint/no-control-regex": "off",
-    // Code in the drills is plain ASCII, so a letter is always one character.
+    // Code in the exercises is plain ASCII, so a letter is always one character.
     "typescript/no-misused-spread": "off",
     // Data from JSON files and from the Vim engine has no better types.
     "typescript/no-unsafe-type-assertion": "off",
@@ -22,5 +29,10 @@
     // Flags such as `ended` change in callbacks, which this rule cannot see.
     "eslint/no-unmodified-loop-condition": "off"
   },
+  "overrides": [
+    // Text and lists of steps, which are as long as they have to be.
+    { "files": ["src/lessons/**"], "rules": { "eslint/max-lines": "off" } },
+    { "files": ["tests/**"], "rules": { "eslint/max-lines": "off", "eslint/max-statements": "off" } }
+  ],
   "ignorePatterns": ["dist"]
 }

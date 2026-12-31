@@ -8,9 +8,12 @@ export type Draft = {
   keys: string;
   /** Other keys run a command with the same name, but the prompt asks for these. */
   only?: true;
-  /** Keys pressed from the cursor before the drill begins, to fill a register or make a jump. They must leave the text as it was. */
+  /**
+   * Keys pressed from the cursor before the exercise begins, to fill a register or make a jump. They must leave the
+   * text as it was.
+   */
   setup?: string;
-  /** The first line on screen, for drills about the screen. */
+  /** The first line on screen, for exercises about the screen. */
   top?: number;
   /** What to look at when the keys change neither text nor cursor: a register such as `"a`, a mark such as `'a`, or the view. */
   watch?: string;
@@ -18,6 +21,9 @@ export type Draft = {
   spots?: [from: number, to: number][];
 };
 export type Family = (rng: Rng) => Draft | null;
+
+/** A question of an exam. `lessonId` is the lesson whose keys answer it. */
+export type Question = Draft & { lessonId: string };
 
 /** Something with keys of its own: a LazyVim window, tmux, or tmux's copy mode. */
 export type Panel = "tree" | "picker" | "menu" | "tmux" | "copy";
@@ -36,7 +42,7 @@ export type Lesson = {
   relative?: true;
   /** The course it belongs to, and whose keys it uses. Left out for Vim. */
   course?: "lazyvim" | "tmux";
-  /** The drills take place in here, so its keys apply. */
+  /** The exercises take place in here, so its keys apply. */
   panel?: Panel;
   families: Family[];
 };
@@ -52,7 +58,7 @@ export type Goal =
   | { kind: "command"; name: string }
   | { kind: "select"; mode: "visual" | "line"; from: number; to: number };
 
-export type Drill = {
+export type Exercise = {
   id: string;
   lessonId: string;
   prompt: string;

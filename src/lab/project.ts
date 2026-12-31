@@ -79,7 +79,9 @@ export const changes = {
   "src/api/client.ts": `export const url = "https://example.com/api";\n`,
 };
 
-const github = (number: number, title: string, by: string, state: string, day: string, label: string) => ({
+type Item = { number: number; title: string; by: string; state: "OPEN" | "CLOSED"; day: string; label: string };
+/** An issue or a pull request, as GitHub gives it. */
+const github = ({ number, title, by, state, day, label }: Item) => ({
   id: `X${number}`,
   number,
   title,
@@ -112,14 +114,28 @@ const pull = {
 /** What the stand-in for GitHub's command line tool answers. */
 export const answers = {
   issue: [
-    github(14, "An empty cart can be checked out", "leo", "OPEN", "18", "bug"),
-    github(12, "Show prices in dollars too", "mia", "OPEN", "15", "feature"),
-    github(9, "Total is wrong for free items", "ana", "CLOSED", "08", "bug"),
+    github({
+      number: 14,
+      title: "An empty cart can be checked out",
+      by: "leo",
+      state: "OPEN",
+      day: "18",
+      label: "bug",
+    }),
+    github({ number: 12, title: "Show prices in dollars too", by: "mia", state: "OPEN", day: "15", label: "feature" }),
+    github({ number: 9, title: "Total is wrong for free items", by: "ana", state: "CLOSED", day: "08", label: "bug" }),
   ],
   pr: [
-    github(15, "Load the tax rate from the settings", "mia", "OPEN", "19", "feature"),
-    github(13, "Stop empty carts at checkout", "leo", "OPEN", "17", "bug"),
-    github(10, "Add a cart page", "ana", "CLOSED", "09", "feature"),
+    github({
+      number: 15,
+      title: "Load the tax rate from the settings",
+      by: "mia",
+      state: "OPEN",
+      day: "19",
+      label: "feature",
+    }),
+    github({ number: 13, title: "Stop empty carts at checkout", by: "leo", state: "OPEN", day: "17", label: "bug" }),
+    github({ number: 10, title: "Add a cart page", by: "ana", state: "CLOSED", day: "09", label: "feature" }),
   ].map((made) => ({ ...made, ...pull })),
 };
 
@@ -143,7 +159,7 @@ export const settings = {
   "lua/plugins/example.lua": `-- Add your own plugins here\nreturn {\n  { "ellisonleao/gruvbox.nvim" },\n}\n`,
 };
 
-/** What the made-up server in the tmux drills printed. */
+/** What the made-up server in the tmux exercises printed. */
 export const serverLog = `Shop is ready on http://localhost:3000
 
 GET  /            200  12 ms

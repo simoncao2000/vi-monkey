@@ -1,5 +1,5 @@
 import { el } from "../dom.ts";
-import type { Drill } from "../lessons/types.ts";
+import type { Exercise } from "../lessons/types.ts";
 import { lessonById } from "../lessons/index.ts";
 import { MENU, MENUS_FROM, panelOf, screenId, type Cursor, type Screens } from "./screens.ts";
 import screensJson from "../data/screens.json" with { type: "json" };
@@ -7,8 +7,8 @@ import screensJson from "../data/screens.json" with { type: "json" };
 const { styles, rows, screens, starts, after } = screensJson as unknown as Screens;
 const runsOf = rows.map((row) => row.map((part, i) => (i % 2 ? styles[part as number]! : String(part))));
 
-/** What a drill on a LazyVim or tmux command is recorded as. Drills on text have no recording. */
-export const recordingId = ({ lessonId, keys: pressed, goal }: Pick<Drill, "lessonId" | "keys" | "goal">) => {
+/** What an exercise on a LazyVim or tmux command is recorded as. Exercises on text have no recording. */
+export const recordingId = ({ lessonId, keys: pressed, goal }: Pick<Exercise, "lessonId" | "keys" | "goal">) => {
   const lesson = lessonById.get(lessonId)!;
   return goal.kind === "command" && lesson.course ? screenId(lesson.panel, pressed) : undefined;
 };

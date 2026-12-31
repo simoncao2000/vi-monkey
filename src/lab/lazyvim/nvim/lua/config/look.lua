@@ -1,4 +1,4 @@
--- How LazyVim looks on this site, for the lab and for the recorded screens (scripts/terminal/files/init.lua).
+-- How LazyVim looks on this site, for the lab and for the recorded screens (generators/screens/files/init.lua).
 -- The page's own colours (src/styles/base.css) in place of LazyVim's theme, so a terminal looks like the rest of the app.
 -- The theme makes its other shades from these. Its light version comes from "night".
 local text, dim, line, page, deep, accent = "#d5d7da", "#9da1a9", "#7d828b", "#2b2d31", "#232529", "#e7b43c"
@@ -40,7 +40,7 @@ return {
   { "folke/tokyonight.nvim", opts = theme },
   { "nvim-lualine/lualine.nvim", opts = { options = { theme = statusline } } },
   { "folke/noice.nvim", opts = { lsp = { progress = { enabled = false } }, health = { checker = false } } },
-  -- In 26 rows its one column hides the keys that many drills need. This is room for two, and only a name
+  -- In 26 rows its one column hides the keys that many exercises need. This is room for two, and only a name
   -- longer than "Visual selection or word (Root Dir)" is cut short. Below a cursor
   -- near the top it would have no room, so it stays at the top and may cover the cursor.
   { "folke/which-key.nvim", opts = {

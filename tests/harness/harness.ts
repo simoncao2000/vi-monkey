@@ -16,13 +16,13 @@ const editor = createEditor(document.querySelector("#editor")!, {
   onFocus: () => {},
 });
 Object.assign(window, {
-  load(drill: any) {
+  load(exercise: any) {
     current = undefined;
-    editor.load(drill, lessonById.get(drill.lessonId));
+    editor.load(exercise, lessonById.get(exercise.lessonId));
     editor.focus();
     keys = 0;
     early = false;
-    current = drill;
+    current = exercise;
     return editor.snapshot();
   },
   result: () => ({ ok: reached(current.goal, editor.snapshot()), early, keys, now: editor.snapshot() }),
@@ -32,15 +32,15 @@ Object.assign(window, {
       lesson.table.flatMap(([row]) => {
         const example = exampleFor(lesson, row);
         if (!example) return [];
-        const { drill, keys: answer } = example;
-        editor.load(drill, lesson);
+        const { exercise, keys: answer } = example;
+        editor.load(exercise, lesson);
         let ok = false;
         answer.forEach((key, i) => {
           editor.type(key);
-          if (i === drill.par - 1) ok = reached(drill.goal, editor.snapshot());
+          if (i === exercise.par - 1) ok = reached(exercise.goal, editor.snapshot());
         });
         const { doc, cursor } = editor.snapshot();
-        return [{ lesson: lesson.id, row, keys: answer.join(""), drill, ok, doc, cursor }];
+        return [{ lesson: lesson.id, row, keys: answer.join(""), exercise, ok, doc, cursor }];
       }),
     ),
 });

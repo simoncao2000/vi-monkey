@@ -1,4 +1,5 @@
-# Written by scripts
+# Written by generators/
 src/data/*.json
+src/lab/tmux/git.json
 pnpm-lock.yaml
 dist

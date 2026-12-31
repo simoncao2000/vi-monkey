@@ -161,8 +161,8 @@ kbd {
   transition: opacity 200ms var(--ease-out);
 }
 /* Dims at once on a key press and only fades when it comes back. */
-.typing:has(.drill) :is(.top a, .modes, .side, .foot),
-.typing:has(.drill) .top::after {
+.typing:has(.exercise) :is(.top a, .modes, .side, .foot),
+.typing:has(.exercise) .top::after {
   opacity: 0.25;
   transition: none;
 }

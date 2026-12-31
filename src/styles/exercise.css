@@ -1,0 +1,302 @@
+/* Exercise */
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 1.25rem;
+  padding: 0.1rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bg-deep);
+  transition: opacity 200ms var(--ease-out);
+}
+.modes [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+}
+.modes [role="group"] + [role="group"] {
+  margin-left: 1.5rem;
+}
+.modes button {
+  padding: 0.6rem 0.75rem;
+  color: var(--dim);
+}
+.modes button[aria-pressed="true"] {
+  color: var(--accent);
+}
+.exercise-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+/* Only the icon shows, in line with the edge below it, but there is room around it for a finger. */
+.reset {
+  display: grid;
+  flex: none;
+  margin-right: -0.625rem;
+  padding: 0.625rem;
+}
+.status {
+  color: var(--dim);
+}
+.status strong {
+  display: inline-block;
+  min-width: 3ch;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.5rem;
+}
+.prompt {
+  color: var(--text);
+  font-size: 1.25rem;
+  padding: 0.15rem 0 1rem;
+  min-height: 3.1rem;
+  text-wrap: pretty;
+}
+.stage {
+  position: relative;
+  padding: 0.75rem 0;
+  border-radius: 8px;
+  background: var(--bg-deep);
+  overflow: hidden;
+}
+.editor .cm-editor {
+  height: calc(var(--rows, 14) * var(--row));
+  background: transparent;
+  outline: none;
+}
+.editor .cm-scroller {
+  font-family: inherit;
+  font-size: 1.125rem;
+  line-height: var(--row);
+  overflow: auto;
+}
+.editor .cm-content {
+  padding: 0;
+  caret-color: transparent;
+}
+.stage .editor .cm-line {
+  padding: 0 1rem 0 0.5rem;
+}
+.stage .editor .cm-gutters {
+  background: var(--bg-deep);
+}
+.stage .editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 3.25rem;
+  padding: 0 1rem 0 0.75rem;
+}
+.stage .editor .cm-activeLineGutter {
+  background: var(--bg-line);
+}
+.editor .cm-line {
+  padding: 0 0.5rem;
+}
+.editor .cm-gutters {
+  background: transparent;
+  border: 0;
+  color: var(--dim);
+}
+.editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 2.5rem;
+  padding: 0 1rem 0 0;
+}
+.editor .cm-activeLine {
+  background: var(--bg-line);
+}
+.editor .cm-activeLineGutter {
+  background: transparent;
+  color: var(--text);
+}
+.editor .cm-fat-cursor {
+  background: var(--accent) !important;
+  color: var(--bg) !important;
+  outline: none !important;
+}
+.exercise .cm-editor:not(.cm-focused) .cm-fat-cursor {
+  visibility: hidden;
+}
+.editor .cm-cursor {
+  border-left: 2px solid var(--accent);
+}
+.editor .cm-selectionBackground,
+.editor .cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: var(--selection) !important;
+}
+.editor.flashing .cm-line,
+.editor.flashing .cm-line span {
+  color: var(--line);
+}
+.editor.flashing .cm-line .flash-match,
+.editor.flashing .cm-line .flash-match span {
+  color: var(--text);
+}
+.editor.flashing .cm-line .flash-label {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+}
+.editor .cm-searchMatch {
+  background: var(--match);
+}
+.editor .cm-panels {
+  background: var(--bg-deep);
+  color: var(--text);
+  border: 0;
+  font-size: 1rem;
+}
+.editor .cm-panels input {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+.editor .cm-vim-panel span + span {
+  display: none;
+}
+.editor .cm-vim-panel {
+  padding: 0.35rem 1rem;
+  min-height: 0;
+}
+.mark-goal {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  border-radius: 3px;
+}
+.mark-line {
+  box-shadow:
+    inset 2px 0 var(--accent),
+    inset -2px 0 var(--accent);
+}
+.mark-first {
+  box-shadow:
+    inset 2px 0 var(--accent),
+    inset -2px 0 var(--accent),
+    inset 0 2px var(--accent);
+}
+.mark-last {
+  box-shadow:
+    inset 2px 0 var(--accent),
+    inset -2px 0 var(--accent),
+    inset 0 -2px var(--accent);
+}
+.mark-first.mark-last {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.mark-empty {
+  display: inline-block;
+  width: 1ch;
+  height: 1.4rem;
+  vertical-align: middle;
+}
+.mark-cut {
+  background: color-mix(in srgb, var(--error) 20%, transparent);
+  text-decoration: line-through;
+  text-decoration-color: var(--error);
+  text-decoration-thickness: 2px;
+}
+.resume {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  pointer-events: none;
+}
+.away .resume {
+  display: grid;
+}
+.away .editor {
+  opacity: 0.35;
+  filter: blur(3px);
+}
+/* The first exercise of a lesson, until it starts */
+.practice {
+  padding-top: 3rem;
+  scroll-margin-top: -2rem;
+}
+.door {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+.door:focus-visible {
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.door kbd {
+  margin-left: 0.75rem;
+  font-weight: 400;
+}
+.shut .resume {
+  display: none;
+}
+.shut :is(.reset, .typed, .message, .controls) {
+  visibility: hidden;
+}
+.typed {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-top: 0.75rem;
+}
+
+.slots {
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-height: 2.75rem;
+}
+.slots li {
+  flex: none;
+  min-width: 2.4rem;
+  height: 2.6rem;
+  padding: 0 0.5rem;
+  display: grid;
+  place-items: center;
+  font-size: 1.125rem;
+  border-bottom: 2px solid var(--line);
+}
+.slots .hit {
+  border-color: var(--accent);
+}
+.slots .over {
+  border-color: var(--error);
+  color: var(--error);
+}
+.slots .hint {
+  color: var(--dim);
+}
+.count {
+  flex: none;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.count.over {
+  color: var(--error);
+}
+.mode {
+  flex: none;
+  margin-left: auto;
+  color: var(--text);
+}
+.message {
+  min-height: 1.6rem;
+  margin-top: 0.5rem;
+}
+[data-result="clean"] .message {
+  color: var(--accent);
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 2.5rem;
+  padding-top: 0.5rem;
+}

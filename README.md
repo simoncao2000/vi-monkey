@@ -39,6 +39,7 @@ Reading a list of Vim keys does not put them in your fingers. Vi-monkey gives yo
 - **Any correct route counts.** Vim exercises check the result, not the exact keys. Every exercise has a par, like a hole in golf.
 - **The shortest solution, afterwards.** You see your own keys next to the shortest ones known.
 - **Your own keymap.** In the settings, leave Insert mode with `jk`, `jj` or `kj`, use `H` and `L` for the ends of the line, `Y` for `y$` or `;` for `:`. They work in the Vim exercises.
+- **Chapter exams.** Each chapter ends with a short exam on this chapter and earlier ones in the same course. Solve 80% within the key limits to pass. You can skip any exam.
 - **Best times.** Each lesson shows your time and keeps your best one.
 - **Timed runs.** Solve as many exercises as you can in 30 or 60 seconds.
 - **Spaced review.** A lesson you passed comes back after a day, then after longer and longer breaks.
@@ -128,50 +129,69 @@ Vi-monkey is a [Jamstack](https://jamstack.org) site. The build writes every pag
 
 ## Development
 
-| Command             | What it does                                                                                                                         |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm dev`          | Runs the app                                                                                                                         |
-| `pnpm lint`         | Checks the code with oxlint and Prettier                                                                                             |
-| `pnpm format`       | Formats the code with Prettier                                                                                                       |
-| `pnpm test`         | Unit tests                                                                                                                           |
-| `pnpm test:browser` | Plays every exercise and the app itself in Chrome                                                                                    |
-| `pnpm build`        | Checks types and writes a static site to `dist/`, with a file for every page                                                         |
-| `pnpm drills`       | Makes the exercises and key lists again. Needs Neovim, LazyVim, tmux and Chrome                                                      |
-| `pnpm screens`      | Records the LazyVim and tmux screens again, in about 6 minutes. Name keys to record only those, such as `pnpm screens " e" "tree a"` |
-| `pnpm lab`          | Packs Neovim and the plugins of your LazyVim for the lab. Needs LazyVim and uv                                                       |
-| `pnpm themes`       | Downloads the themes and reads their colours again. Needs Neovim                                                                     |
+| Command               | What it does                                                                                                                              |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`            | Runs the app                                                                                                                              |
+| `pnpm lint`           | Checks the code with oxlint and Prettier                                                                                                  |
+| `pnpm format`         | Formats the code with Prettier                                                                                                            |
+| `pnpm test`           | Unit tests                                                                                                                                |
+| `pnpm test:browser`   | Plays every exercise and the app itself in Chrome                                                                                         |
+| `pnpm build`          | Checks types and writes a static site to `dist/`, with a file for every page                                                              |
+| `pnpm make:exercises` | Rebuilds exercises, exams and key lists. Needs Neovim, LazyVim, tmux and Chrome                                                           |
+| `pnpm make:screens`   | Records the LazyVim and tmux screens again, in about 6 minutes. Name keys to record only those, such as `pnpm make:screens " e" "tree a"` |
+| `pnpm make:labs`      | Packs Neovim and the plugins of your LazyVim for the lab. Needs LazyVim and uv                                                            |
+| `pnpm make:themes`    | Downloads the themes and reads their colours again. Needs Neovim                                                                          |
 
 <details>
 <summary><b>What is in each folder</b></summary>
 
-| Folder              | What is in it                                                                   |
-| ------------------- | ------------------------------------------------------------------------------- |
-| `src/lessons/`      | The lessons, and how each makes its exercises                                   |
-| `src/vim/`          | The editor in the page: Vim, LazyVim's own keys, and when an exercise is solved |
-| `src/practice/`     | The exercise on the page, your progress and the review plan                     |
-| `src/lab/`          | The live LazyVim and tmux. See [how they work](docs/lab.md)                     |
-| `src/terminal/`     | Draws the screens of LazyVim and tmux in the page                               |
-| `src/views/`        | One file for each kind of page                                                  |
-| `src/data/`         | Exercises, key lists, recorded screens and themes. Scripts write the JSON files |
-| `functions/`        | Sends the feedback form by email, on Cloudflare Pages                           |
-| `scripts/drills/`   | Makes the exercises with Neovim and Chrome                                      |
-| `scripts/keymaps/`  | Reads the keys from LazyVim and tmux                                            |
-| `scripts/terminal/` | Runs LazyVim and tmux in a closed-off folder to record their screens            |
-| `scripts/lab/`      | Packs Neovim and LazyVim for the lab                                            |
-| `scripts/sw.js`     | The service worker, for use without a network                                   |
-| `scripts/themes.ts` | The list of themes, and what reads their colours                                |
+| Folder                  | What is in it                                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `src/lessons/`          | The lessons, a file for each chapter, and how each makes its exercises                        |
+| `src/vim/`              | The editor in the page: Vim, LazyVim's own keys, and when an exercise is solved               |
+| `src/practice/`         | The exercise on the page, your progress and the review plan                                   |
+| `src/lab/`              | The live LazyVim and tmux. See [how they work](docs/lab.md)                                   |
+| `src/terminal/`         | Draws the screens of LazyVim and tmux in the page                                             |
+| `src/views/`            | The pages. A big one has a file for each of its parts                                         |
+| `src/lessons/exams/`    | Chapter exam questions and their reference answers                                            |
+| `src/data/`             | Exercises, exams, key lists, recorded screens and themes. `generators/` writes the JSON files |
+| `functions/`            | Sends the feedback form by email, on Cloudflare Pages                                         |
+| `generators/exercises/` | Checks lessons and exams in Neovim and Chrome                                                 |
+| `generators/keymaps/`   | Reads the keys from LazyVim and tmux                                                          |
+| `generators/screens/`   | Runs LazyVim and tmux in a closed-off folder to record their screens                          |
+| `generators/labs/`      | Packs Neovim and LazyVim for the lab                                                          |
+| `generators/themes/`    | The list of themes, and what reads their colours                                              |
+| `generators/site/`      | Writes a file for every page, and the service worker for use without a network                |
+| `tests/`                | Unit tests. Those in `tests/browser/` run in Chrome                                           |
+
+</details>
+
+<details>
+<summary><b>How the code is written</b></summary>
+
+- Rules and calculations are plain functions in files of their own, such as `src/practice/judge.ts`. They know nothing about the page or the time, so a test only has to call them.
+- What has state is made by a function whose name begins with `create`, such as `createPlayer`. It returns the few things that others may do with it.
+- `pnpm lint` keeps files below 300 lines and functions below 25 statements. The limits are in `.oxlintrc.json`.
+- GitHub runs the lint, the types and all tests on every pull request.
 
 </details>
 
 <details>
 <summary><b>Change a lesson, a screen or a theme</b></summary>
 
-- After you change a lesson, run `pnpm drills`. After you add a LazyVim or tmux command, also run `pnpm screens` with its keys. Recording needs a Mac with tmux, lazygit, git, uv, the FiraCode Nerd Font Mono, and LazyVim with the vtsls language server.
-- LazyVim and tmux always run in Vi-monkey's own colours, set in `scripts/terminal/files/` and `src/lab/lazyvim/nvim/lua/config/look.lua`. `src/terminal/themed.ts` turns those into the colours of the theme on the page. Record the screens again after you change either.
-- To add a theme, add it to the list in `scripts/themes.ts` and run `pnpm themes`.
+- Each chapter has a file in `src/lessons/vim/`, `lazyvim/` or `tmux/`. The `index.ts` beside it sets their order.
+- After you change a lesson, run `pnpm make:exercises`. After you add a LazyVim or tmux command, also run `pnpm make:screens` with its keys. Recording needs a Mac with tmux, lazygit, git, uv, the FiraCode Nerd Font Mono, and LazyVim with the vtsls language server.
+- LazyVim and tmux always run in Vi-monkey's own colours, set in `generators/screens/files/` and `src/lab/lazyvim/nvim/lua/config/look.lua`. `src/terminal/themed.ts` turns those into the colours of the theme on the page. Record the screens again after you change either.
+- To add a theme, add it to the list in `generators/themes/sources.ts` and run `pnpm make:themes`.
 - The titles of the lessons in search results are in `src/titles.ts`. The other titles and descriptions are in `src/pages.ts`.
 
 </details>
+
+### Write an exam question
+
+Edit the chapter in `src/lessons/exams/`. Describe the result in plain words and give the ID of the lesson that taught it. Use `run` for a command or `about` for an edit in a sample file. The text in `at` sets the starting cursor. Supply the reference answer in `keys`.
+
+Use ten questions when enough commands are available. Cover each lesson in the chapter, then draw the remaining questions from earlier chapters in the same course. Run `pnpm make:exercises` to generate `src/data/exams.json`. Every reference answer must reach its goal in Chrome.
 
 ### Publish it
 
@@ -187,7 +207,7 @@ The feedback form needs Cloudflare Pages, which runs `functions/`, and a Gmail a
 
 - **[Vim Hero](https://www.vim-hero.com)** showed how well short, hands-on lessons work for learning Vim. Vi-monkey is a free take on that idea with support for LazyVim and tmux.
 - **[Monkeytype](https://monkeytype.com)** is where the look, the timed runs and the theme settings come from.
-- The theme colours belong to their authors. Each theme project is named in [`scripts/themes.ts`](scripts/themes.ts), and on its button in the settings.
+- The theme colours belong to their authors. Each theme project is named in [`generators/themes/sources.ts`](generators/themes/sources.ts), and on its button in the settings.
 - The extra tmux keys follow [Oh my tmux!](https://github.com/gpakosz/.tmux) and [tmux-pain-control](https://github.com/tmux-plugins/tmux-pain-control).
 - The LazyVim lab runs [Neovim](https://neovim.io), [nvim-wasm](https://github.com/MuNeNiCK/nvim-wasm), [LazyVim](https://www.lazyvim.org) and its plugins. Their licences are in [`src/lab/lazyvim/files/licenses.txt`](src/lab/lazyvim/files/licenses.txt).
 - The icons on the LazyVim screens are a small part of [FiraCode Nerd Font Mono](https://github.com/ryanoasis/nerd-fonts), under the SIL Open Font License 1.1.

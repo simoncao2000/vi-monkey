@@ -1,8 +1,9 @@
 import { el, keyList } from "../dom.ts";
+import { examId } from "../lessons/chapters.ts";
 import { courses } from "../lessons/index.ts";
 import type { Lesson } from "../lessons/types.ts";
-import { progressOf } from "../practice/progress.ts";
-import { getData } from "../practice/store.ts";
+import { cleanToPass, progressOf } from "../practice/progress.ts";
+import { exams, getData } from "../practice/store.ts";
 import { getSettings, setSettings } from "../settings.ts";
 import { tmuxSettings } from "./keys.ts";
 
@@ -34,13 +35,13 @@ const finds = (typed: string, { keys, title, section }: Lesson) =>
   (typed.length > 1 && `${title} ${section}`.toLowerCase().includes(typed.toLowerCase()));
 
 /** What is next to the list. */
-type Current = Lesson | "lab" | null;
+type Current = Lesson | string | null;
 
 /** Where the reader left the list, so it does not jump when another lesson opens. */
 let scrolled = 0;
 
-/** The list of a course. `update` marks the current row and the lessons that are passed by now. */
-function chapterList(name: keyof typeof courses) {
+/** The chapters of a course, each with a filter for the search, and the links in them. */
+function chapterSections(name: keyof typeof courses) {
   const lessons = courses[name];
 
   const links = new Map<Current, HTMLElement>();
@@ -52,10 +53,15 @@ function chapterList(name: keyof typeof courses) {
   const chapters = [...new Set(lessons.map((l) => l.section))].map((section, i) => {
     const own = lessons.filter((l) => l.section === section);
     const rows = own.map(row);
-    const chapter = el("section", {}, el("h2", {}, `${i + 1}. ${section}`), el("ul", {}, ...rows));
+    const id = examId(name, section);
+    const link = el("a", { href: `/exam/${id}/` }, el("span", { class: "title" }, "Exam"));
+    links.set(id, link);
+    const examRow = el("li", {}, link);
+    const chapter = el("section", {}, el("h2", {}, `${i + 1}. ${section}`), el("ul", {}, ...rows, examRow));
     const filter = (typed: string) => {
       rows.forEach((r, n) => (r.hidden = !finds(typed, own[n]!)));
-      chapter.hidden = rows.every((r) => r.hidden);
+      examRow.hidden = !!typed && !(typed.length > 1 && `exam ${section}`.toLowerCase().includes(typed.toLowerCase()));
+      chapter.hidden = examRow.hidden && rows.every((r) => r.hidden);
     };
     return { chapter, filter };
   });
@@ -65,6 +71,18 @@ function chapterList(name: keyof typeof courses) {
     const lab = el("section", {}, el("h2", {}, "Lab"), el("ul", {}, el("li", {}, link)));
     chapters.unshift({ chapter: lab, filter: (typed) => (lab.hidden = !"lab".startsWith(typed.toLowerCase())) });
   }
+  return { links, chapters };
+}
+
+const NOTES: Record<keyof typeof courses, () => (string | Node)[]> = {
+  vim: () => [],
+  lazyvim: () => ["These are LazyVim's default keys. Chapters 1 to 6 are the everyday ones."],
+  tmux: () => ["tmux's own keys, and the most used extra ones. Those need ", tmuxSettings("these settings"), "."],
+};
+
+/** The list of a course. `update` marks the current row and the lessons that are passed by now. */
+function chapterList(name: keyof typeof courses) {
+  const { links, chapters } = chapterSections(name);
   const none = el("p", { class: "note", role: "status" });
   const search = el("input", {
     type: "search",
@@ -82,19 +100,11 @@ function chapterList(name: keyof typeof courses) {
     for (const { filter } of chapters) filter(typed);
     none.textContent = chapters.every((c) => c.chapter.hidden) ? "No lesson has that key or name." : "";
   };
+  const note = NOTES[name]();
   const list = el(
     "nav",
     { class: "chapters", "aria-label": "Chapters", onscroll: () => (scrolled = list.scrollTop) },
-    name === "lazyvim" &&
-      el("p", { class: "note" }, "These are LazyVim's default keys. Chapters 1 to 6 are the everyday ones."),
-    name === "tmux" &&
-      el(
-        "p",
-        { class: "note" },
-        "tmux's own keys, and the most used extra ones. Those need ",
-        tmuxSettings("these settings"),
-        ".",
-      ),
+    note.length > 0 && el("p", { class: "note" }, ...note),
     el("div", { class: "find" }, search),
     none,
     ...chapters.map((c) => c.chapter),
@@ -108,7 +118,11 @@ function chapterList(name: keyof typeof courses) {
     for (const [of, link] of links) {
       if (of === current) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
-      if (typeof of !== "object" || !of || !progressOf(data, of.id).passed || link.classList.contains("done")) continue;
+      const questions = typeof of === "string" ? exams[of] : undefined;
+      const passed = questions
+        ? (data.exams?.[of as string] ?? 0) >= cleanToPass(questions.length)
+        : typeof of === "object" && !!of && progressOf(data, of.id).passed;
+      if (!passed || link.classList.contains("done")) continue;
       link.classList.add("done");
       link.prepend(tick());
     }

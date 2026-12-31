@@ -1,4 +1,4 @@
-// What is drawn over the code: the target of a drill, and flash's labels.
+// What is drawn over the code: the target of an exercise, and flash's labels.
 import { StateEffect, StateField } from "@codemirror/state";
 import { Decoration, EditorView, WidgetType, type DecorationSet } from "@codemirror/view";
 import type { Flash } from "./flash.ts";

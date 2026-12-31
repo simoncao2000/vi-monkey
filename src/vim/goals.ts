@@ -1,5 +1,5 @@
-// When a drill is solved, and what to mark on the page to show it.
-import type { Drill, Goal } from "../lessons/types.ts";
+// When an exercise is solved, and what to mark on the page to show it.
+import type { Exercise, Goal } from "../lessons/types.ts";
 
 export type Mode = "normal" | "insert" | "visual" | "line" | "block";
 /**
@@ -30,8 +30,8 @@ export const reached = (goal: Goal, now: Snapshot): boolean => {
 export type Mark = { from: number; to: number; kind: "goal" | "cut" | "lines" };
 
 /** What to mark on the page: the target, or the text that has to go. */
-export const marksFor = (drill: Pick<Drill, "doc" | "goal" | "keys" | "spots">): Mark[] => {
-  const { doc, goal, spots } = drill;
+export const marksFor = (exercise: Pick<Exercise, "doc" | "goal" | "keys" | "spots">): Mark[] => {
+  const { doc, goal, spots } = exercise;
   if (spots) return spots.map(([from, to]) => ({ from, to, kind: "cut" }));
   if (goal.kind === "command" || goal.kind === "register" || goal.kind === "view") return [];
   if (goal.kind === "cursor" || goal.kind === "mark") return [{ from: goal.pos, to: goal.pos + 1, kind: "goal" }];

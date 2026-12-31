@@ -32,16 +32,16 @@ export class Canvas {
     );
   }
 
-  /** Writes from here to the right, up to `room` cells. */
-  text(x: number, y: number, text: string, style: Style = "plain", room = Infinity) {
-    [...text].slice(0, Math.max(room, 0)).forEach((char, i) => {
+  /** Writes from here to the right. */
+  text(x: number, y: number, text: string, style: Style = "plain") {
+    [...text].forEach((char, i) => {
       const cell = this.#cells[y]?.[x + i];
       if (cell) Object.assign(cell, { char, style });
     });
   }
   /** Writes lines in a box, from its top. */
   lines(lines: string[], { x, y, width, height }: Box) {
-    lines.slice(0, height).forEach((line, i) => this.text(x, y + i, line, "plain", width));
+    lines.slice(0, height).forEach((line, i) => this.text(x, y + i, [...line].slice(0, Math.max(width, 0)).join("")));
   }
   /** Colours cells and leaves what is written in them. */
   colour(x: number, y: number, width: number, style: Style) {

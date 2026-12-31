@@ -1,4 +1,4 @@
-// Drills on a command of LazyVim or tmux: every key goes to a list of commands, and none to the text.
+// Exercises on a command of LazyVim or tmux: every key goes to a list of commands, and none to the text.
 import keymap from "../data/lazyvim.json" with { type: "json" };
 import tmux from "../data/tmux.json" with { type: "json" };
 import { tokens } from "../keys.ts";
@@ -34,7 +34,7 @@ const TABLES = {
   copy: tableOf(tmux.copy),
 } satisfies Record<"main" | Panel, unknown>;
 
-/** Every way to type a command, or only the one that the drill asks for. */
+/** Every way to type a command, or only the one that the exercise asks for. */
 const waysTo = (commands: Commands, name: string, only?: string) =>
   Object.keys(commands).filter(
     (keys) => commands[keys] === name && (!only || keys.replace(/^<C-a>/, "<C-b>") === only),
@@ -79,7 +79,7 @@ export type CommandEvents = {
 export function createCommandKeys(events: CommandEvents) {
   let table = TABLES.main;
   let goal = "";
-  /** Every way to type the command, or the one that the drill asks for. */
+  /** Every way to type the command, or the one that the exercise asks for. */
   let ways: string[] = [];
   /** How much of one way is there. */
   let way = "";
@@ -119,7 +119,7 @@ export function createCommandKeys(events: CommandEvents) {
       }
       events.onStep(right, way, tried);
       const name = done ? goal : named;
-      // Another way to do the same is still a wrong key, when the drill asks for one way only.
+      // Another way to do the same is still a wrong key, when the exercise asks for one way only.
       if (name && (name !== goal || done || ways.includes(tried))) events.onCommand(name);
       return true;
     },

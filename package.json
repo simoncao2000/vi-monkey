@@ -6,13 +6,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/pages.ts",
+    "build": "tsc --noEmit && vite build && node generators/site/build-pages.ts",
     "lint": "oxlint --type-aware && prettier --check .",
     "format": "prettier --write .",
-    "drills": "node scripts/drills/drills.ts",
-    "screens": "node scripts/terminal/record.ts",
-    "lab": "node scripts/lab/pack.ts && node scripts/lab/git.ts",
-    "themes": "node scripts/themes.ts",
+    "make:exercises": "node generators/exercises/make-exercises.ts",
+    "make:screens": "node generators/screens/record-screens.ts",
+    "make:labs": "node generators/labs/pack-lazyvim.ts && node generators/labs/record-git.ts",
+    "make:themes": "node generators/themes/read-themes.ts",
     "test": "vitest run .test.ts",
     "test:browser": "playwright test"
   },
