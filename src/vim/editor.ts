@@ -2,7 +2,7 @@ import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { Vim, getCM } from "@replit/codemirror-vim";
 import { BLOCKED, isModifier, tokenOf, tokens } from "../keys.ts";
-import type { Drill, Goal, Lesson, Panel } from "../lessons/types.ts";
+import type { Exercise, Goal, Lesson, Panel } from "../lessons/types.ts";
 import { setFlash, setMarks } from "./decorations.ts";
 import { reportFileCommands, useKeymaps } from "./engine.ts";
 import { extensions } from "./extensions.ts";
@@ -11,7 +11,7 @@ import { createCommandKeys, type CommandEvents } from "./commands.ts";
 import { createLazyVim } from "./lazyvim.ts";
 import { snapshotOf } from "./snapshot.ts";
 
-/** Most lines visible in the editor. Neovim uses half of this for ctrl+d in generators/drills/make-drills.ts. */
+/** Most lines visible in the editor. Neovim uses half of this for ctrl+d in generators/exercises/make-exercises.ts. */
 export const ROWS = 14;
 
 /** Takes keys before the Vim engine does. */
@@ -24,14 +24,14 @@ type FirstKeys = {
 
 export type EditorEvents = {
   onKey: (token: string) => void;
-  /** In a drill on a command, as in `CommandEvents`. */
+  /** In an exercise on a command, as in `CommandEvents`. */
   onStep?: CommandEvents["onStep"];
   onChange: () => void;
   onBlocked: (what: "arrow" | "mouse") => void;
   onFocus: (focused: boolean) => void;
 };
 
-type LoadedDrill = Pick<Drill, "doc" | "cursor" | "goal" | "keys" | "only" | "setup" | "top" | "spots">;
+type LoadedExercise = Pick<Exercise, "doc" | "cursor" | "goal" | "keys" | "only" | "setup" | "top" | "spots">;
 
 /** Presses a key of Vim. In Insert mode the engine leaves plain letters to the browser. */
 function pressIn(view: EditorView, token: string) {
@@ -40,14 +40,14 @@ function pressIn(view: EditorView, token: string) {
 }
 
 /** Fits the code so the key slots sit right under it. The search prompt covers up to two rows. */
-function fitTo({ doc, goal, keys }: LoadedDrill, view: EditorView) {
+function fitTo({ doc, goal, keys }: LoadedExercise, view: EditorView) {
   const lines = (text: string) => text.split("\n").length;
   const rows = Math.max(lines(doc), goal.kind === "text" ? lines(goal.doc) : 0) + (/^[/?:q]/.test(keys) ? 2 : 0);
   view.dom.style.setProperty("--rows", String(Math.min(ROWS, rows)));
 }
 
-/** Shows where the drill starts. CodeMirror's own scrollIntoView would also scroll the page and hide the header. */
-function scrollToStart({ top, cursor }: LoadedDrill, view: EditorView) {
+/** Shows where the exercise starts. CodeMirror's own scrollIntoView would also scroll the page and hide the header. */
+function scrollToStart({ top, cursor }: LoadedExercise, view: EditorView) {
   // Measure now. Until then CodeMirror guesses the line height, and ctrl+d jumps too far.
   view.coordsAtPos(0);
   const scroller = view.scrollDOM;
@@ -56,7 +56,7 @@ function scrollToStart({ top, cursor }: LoadedDrill, view: EditorView) {
     : view.lineBlockAt(cursor).top - scroller.clientHeight / 2;
 }
 
-/** An editor with Vim's keys, for one drill after the other. */
+/** An editor with Vim's keys, for one exercise after the other. */
 export function createEditor(parent: HTMLElement, events: EditorEvents) {
   const view = new EditorView({ parent });
   let queued = false;
@@ -132,7 +132,7 @@ export function createEditor(parent: HTMLElement, events: EditorEvents) {
 
   return {
     load(
-      drill: LoadedDrill,
+      exercise: LoadedExercise,
       lesson: Partial<Pick<Lesson, "relative" | "course" | "panel" | "keys">> = {},
       /** A program that takes every key in place of this editor. */
       program?: FirstKeys,
@@ -140,36 +140,36 @@ export function createEditor(parent: HTMLElement, events: EditorEvents) {
       panel = lesson.panel;
       lazyvim.reset();
       first = lesson.course ? lazyvim : null;
-      if (lesson.course && drill.goal.kind === "command") {
-        commands.reset(panel ?? "main", drill.goal.name, drill.only && drill.keys);
+      if (lesson.course && exercise.goal.kind === "command") {
+        commands.reset(panel ?? "main", exercise.goal.name, exercise.only && exercise.keys);
         first = program ?? commands;
       }
       command = null;
-      goal = drill.goal;
+      goal = exercise.goal;
       reportFileCommands((name) => {
         command = name;
         changed();
       });
-      // The engine's notices close on a 5 second timer. A leftover one would close this drill's search prompt.
+      // The engine's notices close on a 5 second timer. A leftover one would close this exercise's search prompt.
       getCM(view)?.state.currentNotificationClose?.();
-      // Registers, the last search and the dot command must not leak from one drill to the next.
+      // Registers, the last search and the dot command must not leak from one exercise to the next.
       Vim.resetVimGlobalState_();
       useKeymaps(lesson);
       view.setState(
         EditorState.create({
-          doc: drill.doc,
-          selection: { anchor: (drill.setup ?? drill).cursor },
+          doc: exercise.doc,
+          selection: { anchor: (exercise.setup ?? exercise).cursor },
           extensions: extensions(lesson, changed),
         }),
       );
-      for (const token of tokens(drill.setup?.keys ?? "")) pressIn(view, token);
-      view.dispatch({ effects: setMarks.of(marksFor(drill)) });
+      for (const token of tokens(exercise.setup?.keys ?? "")) pressIn(view, token);
+      view.dispatch({ effects: setMarks.of(marksFor(exercise)) });
       const cm = getCM(view)!;
       cm.on("vim-mode-change", changed);
       // Copying, setting a mark and scrolling change neither the text nor the cursor.
       cm.on("vim-command-done", changed);
-      fitTo(drill, view);
-      scrollToStart(drill, view);
+      fitTo(exercise, view);
+      scrollToStart(exercise, view);
     },
     snapshot: () => snapshotOf(view, goal, command),
     /** Presses one key without a keyboard, for examples. */

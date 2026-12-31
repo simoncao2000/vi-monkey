@@ -1,4 +1,4 @@
-/* Drill */
+/* Exercise */
 .modes {
   display: flex;
   flex-wrap: wrap;
@@ -25,7 +25,7 @@
 .modes button[aria-pressed="true"] {
   color: var(--accent);
 }
-.drill-top {
+.exercise-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -116,7 +116,7 @@
   color: var(--bg) !important;
   outline: none !important;
 }
-.drill .cm-editor:not(.cm-focused) .cm-fat-cursor {
+.exercise .cm-editor:not(.cm-focused) .cm-fat-cursor {
   visibility: hidden;
 }
 .editor .cm-cursor {
@@ -212,7 +212,7 @@
   opacity: 0.35;
   filter: blur(3px);
 }
-/* The first drill of a lesson, until it starts */
+/* The first exercise of a lesson, until it starts */
 .practice {
   padding-top: 3rem;
   scroll-margin-top: -2rem;

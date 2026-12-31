@@ -1,5 +1,5 @@
-import { press } from "../../generators/drills/press-keys.ts";
-import { answer, drillOn, expect, openLesson, passed, seed, test } from "./app.ts";
+import { press } from "../../generators/exercises/press-keys.ts";
+import { answer, exerciseOn, expect, openLesson, passed, seed, test } from "./app.ts";
 
 test("passing a lesson is saved and leads to the next one, in another theme if asked", async ({ page }) => {
   await page.addInitScript(() =>
@@ -36,9 +36,9 @@ test("a lesson shows its time, and a faster round is the new best", async ({ pag
   await openLesson(page, "lazyvim-files");
   for (let i = 1; i <= 4; i++) {
     await expect(page.locator(".status")).toContainText(`${i}/4`);
-    // The time to read a drill counts too.
+    // The time to read an exercise counts too.
     if (i === 1) await page.waitForTimeout(1000);
-    await press(page, (await drillOn(page)).keys);
+    await press(page, (await exerciseOn(page)).keys);
   }
   await expect(figures).toContainText(/^new best time\d+\.\dsbest before900\.0s$/);
   expect(await best()).toBeGreaterThanOrEqual(1000);
@@ -51,11 +51,11 @@ test("the header comes back when a lesson ends, without touching the mouse", asy
   await openLesson(page, "change-words");
   await press(page, "x");
   await expect(page.locator(".brand")).toHaveCSS("opacity", "0.25");
-  await page.evaluate(() => document.querySelector(".drill")!.remove());
+  await page.evaluate(() => document.querySelector(".exercise")!.remove());
   await expect(page.locator(".brand")).toHaveCSS("opacity", "1");
 });
 
-test("the drill waits below the lesson's text and leaves the keys to the page", async ({ page }) => {
+test("the exercise waits below the lesson's text and leaves the keys to the page", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 500 });
   await page.goto("/lesson/words/");
   const door = page.locator(".door");
@@ -72,15 +72,15 @@ test("the drill waits below the lesson's text and leaves the keys to the page", 
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
   await page.keyboard.press("Enter");
   await expect(door).toBeHidden();
-  await expect(page.locator(".drill .cm-content")).toBeFocused();
+  await expect(page.locator(".exercise .cm-content")).toBeFocused();
   await expect(page.locator(".prompt")).toBeInViewport();
-  // Away from the drill and out of its sight, they are for the page again.
+  // Away from the exercise and out of its sight, they are for the page again.
   await page.evaluate(() => {
     (document.activeElement as HTMLElement).blur();
     window.scrollTo(0, 0);
   });
   await page.keyboard.press("w");
-  await expect(page.locator(".drill .cm-content")).not.toBeFocused();
+  await expect(page.locator(".exercise .cm-content")).not.toBeFocused();
 });
 
 test("each course has its own chapters and progress", async ({ page }) => {
@@ -88,10 +88,10 @@ test("each course has its own chapters and progress", async ({ page }) => {
   await page.goto("/");
   const list = page.getByRole("navigation", { name: "Chapters" });
   await expect(page.locator("h1")).toHaveText("Learn Vim by pressing the keys");
-  await expect(list.locator("li")).toHaveCount(69);
+  await expect(list.locator("li")).toHaveCount(89);
   await expect(list.locator("h2").nth(1)).toHaveText("2. Into insert mode");
   await page.getByRole("navigation", { name: "Courses" }).getByRole("link", { name: "lazyvim" }).click();
   await expect(page.locator("h1")).toHaveText("Learn LazyVim's keymaps");
-  await expect(list.locator("li")).toHaveCount(47); // 46 lessons and the lab
+  await expect(list.locator("li")).toHaveCount(62); // 46 lessons, 15 exams and the lab
   await expect(list.getByRole("link", { name: /^passed / })).toHaveCount(1);
 });

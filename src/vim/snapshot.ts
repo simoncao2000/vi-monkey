@@ -36,7 +36,7 @@ function selectionIn(view: EditorView): Pick<Snapshot, "mode" | "cursor" | "from
   return { mode: "line", cursor, from: doc.lineAt(from).from, to: doc.lineAt(to).to - 1 };
 }
 
-/** What the editor holds now, to compare with the goal of a drill. */
+/** What the editor holds now, to compare with the goal of an exercise. */
 export const snapshotOf = (view: EditorView, goal: Goal | null, command: string | null): Snapshot => ({
   doc: view.state.doc.toString(),
   ...selectionIn(view),

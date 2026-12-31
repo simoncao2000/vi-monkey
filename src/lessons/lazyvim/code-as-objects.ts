@@ -116,7 +116,10 @@ const VALUES = ["dark", "small", "ready", "home", "blue", "done"];
 
 type Made = Pick<Draft, "prompt" | "keys" | "watch">;
 
-/** A drill with the cursor somewhere inside the text object `id`. `side` asks for the next or previous one from there. */
+/**
+ * An exercise with the cursor somewhere inside the text object `id`. `side` asks for the next or previous one from
+ * there.
+ */
 const object =
   (docs: string[], id: string, build: (rng: Rng, text: string) => Made | null, side: Side = ""): Family =>
   (rng) => {

@@ -40,7 +40,7 @@ local run = function()
     date = vim.trim(commit),
     keys = out,
     panels = { tree = panel("explorer", "list", "n"), picker = panel("files", "input", "i"), menu = menu },
-  }) }, vim.env.DRILLS_OUT)
+  }) }, vim.env.EXERCISES_OUT)
 end
 local ok, problem = pcall(run)
 if not ok then

@@ -30,7 +30,7 @@ function write(file: string, path: string) {
 for (const [path, page] of pages) {
   // An editor needs a real browser, and progress is not known yet. These get a heading and a line of text.
   if (page.personal || path === "/run/")
-    page.show = (root) => root.append(el("h1", {}, page.title), el("p", {}, page.description));
+    page.show = (root) => root.replaceChildren(el("h1", {}, page.title), el("p", {}, page.description));
   write(`${path}index.html`, path);
 }
 // Most hosts send this one, with the right status, for an address that does not exist.

@@ -1,14 +1,14 @@
-import type { Drill } from "../lessons/types.ts";
+import type { Exercise } from "../lessons/types.ts";
 
-export const DRILLS_PER_LESSON = 10;
-/** How many of a lesson's drills must be clean: 80%, rounded up. */
+export const EXERCISES_PER_LESSON = 10;
+/** How many of a lesson's exercises must be clean: 80%, rounded up. */
 export const cleanToPass = (played: number) => Math.ceil(played * 0.8);
 const DAYS = [0, 1, 3, 7, 14] as const;
 
 export type LessonProgress = {
   attempts: number;
   clean: number;
-  /** The shortest time for a whole round that passed. Older saves have none, only a `bestMs` for a single drill. */
+  /** The shortest time for a whole round that passed. Older saves have none, only a `bestMs` for a single exercise. */
   fastestMs?: number;
   passed: boolean;
   /** How well the lesson is remembered, 0 to 4. Sets the wait until the next review. */
@@ -21,10 +21,12 @@ export type Data = {
   lessons: Record<string, LessonProgress>;
   runs: Run[];
   /** How many tasks of each lab are done. Older saves do not have it. */
+  /** Best number right in each chapter exam. */
+  exams?: Record<string, number>;
   labs?: Record<string, number>;
 };
-/** `typed` is every key pressed on the drill, in order. `ms` counts from when the drill appears. */
-export type Result = { drill: Drill; typed: string[]; ms: number; clean: boolean };
+/** `typed` is every key pressed on the exercise, in order. `ms` counts from when the exercise appears. */
+export type Result = { exercise: Exercise; typed: string[]; ms: number; clean: boolean };
 
 const FRESH: LessonProgress = { attempts: 0, clean: 0, passed: false, box: 0, due: null };
 
@@ -37,9 +39,9 @@ export const progressOf = (data: Data, lessonId: string) => data.lessons[lessonI
 
 export function addResults(data: Data, results: Result[]): Data {
   const lessons = { ...data.lessons };
-  for (const { drill, clean } of results) {
-    const old = lessons[drill.lessonId] ?? FRESH;
-    lessons[drill.lessonId] = {
+  for (const { exercise, clean } of results) {
+    const old = lessons[exercise.lessonId] ?? FRESH;
+    lessons[exercise.lessonId] = {
       ...old,
       attempts: old.attempts + 1,
       clean: old.clean + (clean ? 1 : 0),
@@ -53,7 +55,7 @@ const moveTo = (data: Data, id: string, box: number, now: Date): Data => ({
   lessons: { ...data.lessons, [id]: { ...progressOf(data, id), passed: true, box, due: dayAfter(now, DAYS[box]!) } },
 });
 
-/** The time for a round, without the breaks between its drills. */
+/** The time for a round, without the breaks between its exercises. */
 export const timeOf = (results: Result[]) => results.reduce((sum, r) => sum + r.ms, 0);
 
 export function finishLesson(data: Data, lessonId: string, results: Result[], now: Date) {
@@ -68,8 +70,8 @@ export function finishLesson(data: Data, lessonId: string, results: Result[], no
 
 export function finishReview(data: Data, results: Result[], now: Date): Data {
   let next = addResults(data, results);
-  for (const id of new Set(results.map((r) => r.drill.lessonId))) {
-    const allClean = results.every((r) => r.drill.lessonId !== id || r.clean);
+  for (const id of new Set(results.map((r) => r.exercise.lessonId))) {
+    const allClean = results.every((r) => r.exercise.lessonId !== id || r.clean);
     next = moveTo(next, id, allClean ? Math.min(progressOf(next, id).box + 1, 4) : 0, now);
   }
   return next;
@@ -90,18 +92,18 @@ export const shuffle = <T>(list: readonly T[], random = Math.random): T[] => {
   return out;
 };
 
-/** A command does the same wherever the cursor is and whichever lesson it is in, so one drill for it is enough. */
-export const once = (list: Drill[]): Drill[] => [
+/** A command does the same wherever the cursor is and whichever lesson it is in, so one exercise for it is enough. */
+export const once = (list: Exercise[]): Exercise[] => [
   ...new Map(list.map((d) => [d.goal.kind === "command" ? `${d.keys} ${d.goal.name}` : d, d])).values(),
 ];
 
-/** Up to 20 drills and at most four from a lesson, taking the due lessons in turn. */
-export function reviewDrills(lessonIds: string[], drills: Drill[], random = Math.random): Drill[] {
+/** Up to 20 exercises and at most four from a lesson, taking the due lessons in turn. */
+export function reviewExercises(lessonIds: string[], exercises: Exercise[], random = Math.random): Exercise[] {
   const piles = shuffle(lessonIds, random)
     .slice(0, 20)
     .map((id) =>
       shuffle(
-        drills.filter((d) => d.lessonId === id),
+        exercises.filter((d) => d.lessonId === id),
         random,
       ),
     );

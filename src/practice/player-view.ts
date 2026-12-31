@@ -1,6 +1,6 @@
 import { el } from "../dom.ts";
 import { lessonById } from "../lessons/index.ts";
-import type { Drill, Panel } from "../lessons/types.ts";
+import type { Exercise, Panel } from "../lessons/types.ts";
 import { createScreen, recordingId, screenAfter } from "../terminal/recording.ts";
 import type { Mode } from "../vim/goals.ts";
 import { createSlots } from "./slots.ts";
@@ -27,6 +27,7 @@ type Options = {
   restartLabel?: string;
   onRestart: () => void;
   onReset: () => void;
+  onSkip?: () => void;
   onHint: () => void;
 };
 
@@ -34,11 +35,11 @@ type Options = {
 export function createPlayerView({ heading = "h1", restartLabel = "start over", ...on }: Options) {
   const status = el("p", { class: "status" });
   const prompt = el(heading, { class: "prompt" });
-  const slots = createSlots();
+  const slots = createSlots(!!on.onSkip);
   const mode = el("p", { class: "mode" });
   const message = el("p", { class: "message", role: "status" });
   const box = el("div", { class: "editor" });
-  // Covers the editor in drills on LazyVim commands. The editor still takes the keys.
+  // Covers the editor in exercises on LazyVim commands. The editor still takes the keys.
   const screen = createScreen();
   const recording = el("div", { class: "recording" }, screen.root);
   const resume = el("p", { class: "resume", "aria-hidden": "true" }, "Click or press any key to continue");
@@ -55,8 +56,8 @@ export function createPlayerView({ heading = "h1", restartLabel = "start over", 
   const stage = el("div", { class: "stage" }, box, recording, resume);
   const root = el(
     "section",
-    { class: "drill" },
-    el("div", { class: "drill-top" }, status, resetButton),
+    { class: "exercise" },
+    el("div", { class: "exercise-top" }, status, !on.onSkip && resetButton),
     prompt,
     stage,
     el("div", { class: "typed" }, ...slots.parts, mode),
@@ -64,8 +65,10 @@ export function createPlayerView({ heading = "h1", restartLabel = "start over", 
     el(
       "div",
       { class: "controls" },
-      control(restartLabel, "ctrl+enter", () => on.onRestart()),
-      control("hints", "ctrl+/", () => on.onHint()),
+      on.onSkip
+        ? el("button", { type: "button", class: "quiet", onclick: on.onSkip }, "skip question")
+        : control(restartLabel, "ctrl+enter", () => on.onRestart()),
+      !on.onSkip && control("hints", "ctrl+/", () => on.onHint()),
     ),
   );
 
@@ -77,21 +80,21 @@ export function createPlayerView({ heading = "h1", restartLabel = "start over", 
     stage,
     slots,
     screen,
-    /** Shows a drill that nobody has typed in yet. */
-    showDrill(drill: Drill) {
+    /** Shows an exercise that nobody has typed in yet. */
+    showExercise(exercise: Exercise) {
       delete root.dataset.result;
       message.textContent = "";
-      prompt.textContent = drill.prompt;
-      root.classList.toggle("recorded", recordingId(drill) !== undefined);
+      prompt.textContent = exercise.prompt;
+      root.classList.toggle("recorded", recordingId(exercise) !== undefined);
     },
-    showMode(drill: Drill, name: Mode) {
-      const { panel } = lessonById.get(drill.lessonId)!;
+    showMode(exercise: Exercise, name: Mode) {
+      const { panel } = lessonById.get(exercise.lessonId)!;
       // On a LazyVim screen the bar at the bottom shows the mode.
-      mode.textContent = panel ? PANELS[panel] : recordingId(drill) ? "" : MODES[name];
+      mode.textContent = panel ? PANELS[panel] : recordingId(exercise) ? "" : MODES[name];
     },
     /** Shows the first of these keys that has a recording. */
-    showAfter(drill: Drill, ...typed: string[]) {
-      const id = recordingId(drill);
+    showAfter(exercise: Exercise, ...typed: string[]) {
+      const id = recordingId(exercise);
       if (id) screen.draw(typed.map((keys) => screenAfter(id, keys)).find((n) => n !== undefined)!);
     },
   };

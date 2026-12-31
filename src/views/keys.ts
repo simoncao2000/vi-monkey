@@ -4,7 +4,7 @@ import keymap from "../data/lazyvim.json" with { type: "json" };
 import { courses } from "../lessons/index.ts";
 import tmux from "../data/tmux.json" with { type: "json" };
 import type { Lesson, Panel } from "../lessons/types.ts";
-import { drills } from "../practice/store.ts";
+import { exercises } from "../practice/store.ts";
 
 type Table = Lesson["table"];
 
@@ -33,7 +33,7 @@ const PANELS: [title: string, panel: keyof typeof keymap.panels][] = [
 ];
 /** Lessons about moves and edits, which LazyVim does not list as commands. Their own key tables say it best. */
 const EDITS = ["flash", "move-lines", "comments", "code-objects", "small-objects", "next-objects", "code-moves"];
-const NOT_DRILLED: Table = [
+const NOT_PRACTICED: Table = [
   ["ctrl+/", "terminal. This app uses the key to show the answer."],
   ["ctrl+arrow", "resize the window. Arrow keys are off here."],
   ["ctrl+space", "select more and more code. A Mac may use it to switch keyboards."],
@@ -90,14 +90,14 @@ const table = (title: string, rows: Table, lessonId?: string) =>
 const sorted = (map: Record<string, string>) =>
   Object.entries(map).toSorted(([a], [b]) => a.toLowerCase().localeCompare(b.toLowerCase()) || (a > b ? -1 : 1));
 
-/** Lists commands with a link to the first lesson that drills each. */
+/** Lists commands with a link to the first lesson that exercises each. */
 function linked(course: Lesson[]) {
   const panelOf = new Map(course.map((l) => [l.id, l.panel]));
-  const drilled = new Map<string, string>();
-  for (const { lessonId, goal } of drills) {
+  const practiced = new Map<string, string>();
+  for (const { lessonId, goal } of exercises) {
     if (!panelOf.has(lessonId) || goal.kind !== "command") continue;
     const name = `${panelOf.get(lessonId) ?? ""}:${goal.name}`;
-    if (!drilled.has(name)) drilled.set(name, lessonId);
+    if (!practiced.has(name)) practiced.set(name, lessonId);
   }
   return {
     commands: (title: string, all: [string, string][], panel: Panel | "" = "") =>
@@ -114,15 +114,15 @@ function linked(course: Lesson[]) {
                 ? keyList(k.replace("<CR>", ""))
                 : el("span", { class: "keys" }, ...tokens(k).map((t) => el("kbd", {}, label(t)))),
               name,
-              drilled.get(`${panel}:${name}`),
+              practiced.get(`${panel}:${name}`),
             ),
           ),
         ),
       ),
-    /** How many different commands there are, and how many of them have a drill. */
+    /** How many different commands there are, and how many of them have an exercise. */
     count: (map: Record<string, string>, panel: Panel | "" = "") => {
       const names = [...new Set(Object.values(map))];
-      return [names.filter((name) => drilled.has(`${panel}:${name}`)).length, names.length] as const;
+      return [names.filter((name) => practiced.has(`${panel}:${name}`)).length, names.length] as const;
     },
   };
 }
@@ -181,7 +181,7 @@ export function keys(root: HTMLElement) {
       table(l.title, l.table, l.id),
     ),
     ...PANELS.map(([title, panel]) => commands(title, sorted(keymap.panels[panel]), panel)),
-    table("Not in the exercises", NOT_DRILLED),
+    table("Not in the exercises", NOT_PRACTICED),
   );
 }
 

@@ -7,7 +7,7 @@ const NAMES: Record<string, string> = { "<Esc>": "esc", "<CR>": "enter", "<BS>":
 export const label = (token: string): string =>
   NAMES[token] ?? token.replace(/^<C-(.+)>$/, "ctrl+$1").replace(/^<A-(.+)>$/, "alt+$1");
 
-/** Keys Vim does not need. The drills refuse them. */
+/** Keys Vim does not need. The exercises refuse them. */
 export const BLOCKED = new Set([
   "ArrowLeft",
   "ArrowRight",
@@ -19,7 +19,7 @@ export const BLOCKED = new Set([
   "PageDown",
 ]);
 
-/** What can leave Insert mode in a Vim drill. The first is Vim's own, and always works. */
+/** What can leave Insert mode in a Vim exercise. The first is Vim's own, and always works. */
 export const ESCAPES = ["esc", "jk", "jj", "kj"] as const;
 /** Other keys that many people change in their own Vim. `modes` are the names that the engine has for them. */
 export const KEYMAPS: { keys: string; about: string; to: Record<string, string>; modes: string[] }[] = [
@@ -36,7 +36,7 @@ export const KEYMAPS: { keys: string; about: string; to: Record<string, string>;
 const MODIFIERS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Fn", "Dead"]);
 
 export const isModifier = (e: KeyboardEvent) => MODIFIERS.has(e.key);
-/** The key press as it is written in a drill. */
+/** The key press as it is written in an exercise. */
 export const tokenOf = (e: KeyboardEvent, inPanel: boolean) => {
   // On a Mac, option+j types "∆", so go by the key itself. In code, only j and k: option types real characters too.
   if (e.altKey && !e.ctrlKey && (inPanel ? /^Key[A-Z]$/ : /^Key[JK]$/).test(e.code))

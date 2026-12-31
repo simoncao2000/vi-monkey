@@ -42,10 +42,10 @@ export async function neovim<T>(
     const env: Record<string, string | undefined> = {
       ...process.env,
       ...options.env,
-      DRILLS_IN: input,
-      DRILLS_OUT: output,
+      EXERCISES_IN: input,
+      EXERCISES_OUT: output,
     };
-    const args = ["--headless", "--cmd", "luafile generators/drills/private-clipboard.lua", "-S", script];
+    const args = ["--headless", "--cmd", "luafile generators/exercises/private-clipboard.lua", "-S", script];
     if (options.lazyvim) {
       // Only the installed plugins are shared. Settings, state and cache are new and thrown away.
       shareLazyVim(join(dir, "data/nvim"));

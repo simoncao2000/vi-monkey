@@ -21,7 +21,7 @@ export type Settings = {
   font: Font;
   /** Whether the chapters list is open beside a lesson. */
   chapters: boolean;
-  /** What leaves Insert mode in the Vim drills. */
+  /** What leaves Insert mode in the Vim exercises. */
   esc: (typeof ESCAPES)[number];
   /** The `keys` of each of `KEYMAPS` that is on. */
   keymaps: string[];

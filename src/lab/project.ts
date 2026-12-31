@@ -159,7 +159,7 @@ export const settings = {
   "lua/plugins/example.lua": `-- Add your own plugins here\nreturn {\n  { "ellisonleao/gruvbox.nvim" },\n}\n`,
 };
 
-/** What the made-up server in the tmux drills printed. */
+/** What the made-up server in the tmux exercises printed. */
 export const serverLog = `Shop is ready on http://localhost:3000
 
 GET  /            200  12 ms

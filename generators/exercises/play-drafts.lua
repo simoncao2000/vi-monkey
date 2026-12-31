@@ -1,5 +1,5 @@
--- Plays each draft in Neovim and records where it ends up. Run by generators/drills/make-drills.ts.
-local input, output, scroll = vim.env.DRILLS_IN, vim.env.DRILLS_OUT, tonumber(vim.env.DRILLS_SCROLL)
+-- Plays each draft in Neovim and records where it ends up. Run by generators/exercises/make-exercises.ts.
+local input, output, scroll = vim.env.EXERCISES_IN, vim.env.EXERCISES_OUT, tonumber(vim.env.EXERCISES_SCROLL)
 local lazy = vim.env.LAZYVIM == "1"
 if lazy then lazyvim_ready() end
 local drafts = vim.json.decode(table.concat(vim.fn.readfile(input), "\n"))

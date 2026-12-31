@@ -1,7 +1,7 @@
 // What the browser tests share.
 import { test as plain, expect, type Page } from "@playwright/test";
-import drillsJson from "../../src/data/drills.json" with { type: "json" };
-import type { Drill } from "../../src/lessons/types.ts";
+import exercisesJson from "../../src/data/exercises.json" with { type: "json" };
+import type { Exercise } from "../../src/lessons/types.ts";
 
 export { expect };
 
@@ -18,18 +18,18 @@ export const test = plain.extend<{ noErrors: void }>({
   ],
 });
 
-const drills = drillsJson as Drill[];
+const exercises = exercisesJson as Exercise[];
 
-/** The keys that solve the drill on screen. */
-export const answer = async (page: Page) => (await drillOn(page)).keys;
-export const drillOn = async (page: Page) => {
+/** The keys that solve the exercise on screen. */
+export const answer = async (page: Page) => (await exerciseOn(page)).keys;
+export const exerciseOn = async (page: Page) => {
   const prompt = await page.locator(".prompt").textContent();
   const doc = (await page.locator(".cm-line").allTextContents()).join("\n");
-  const found = drills.find((d) => d.prompt === prompt && d.doc === doc);
-  if (!found) throw new Error(`No drill matches "${prompt}"`);
+  const found = exercises.find((d) => d.prompt === prompt && d.doc === doc);
+  if (!found) throw new Error(`No exercise matches "${prompt}"`);
   return found;
 };
-/** The same keys from the app's own hint, for lessons where two drills share a prompt and code. */
+/** The same keys from the app's own hint, for lessons where two exercises share a prompt and code. */
 export const shownKeys = async (page: Page) => {
   await page.keyboard.press("Control+/");
   const names: Record<string, string> = { esc: "<Esc>", enter: "<CR>", space: " ", tab: "<Tab>", bksp: "<BS>" };

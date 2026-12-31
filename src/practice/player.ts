@@ -3,10 +3,11 @@ import { commandNamed, createWay } from "../vim/commands.ts";
 import { reached } from "../vim/goals.ts";
 import { tokens } from "../keys.ts";
 import { lessonById } from "../lessons/index.ts";
-import type { Drill } from "../lessons/types.ts";
+import type { Exercise } from "../lessons/types.ts";
 import { getSettings } from "../settings.ts";
 import { recordingId } from "../terminal/recording.ts";
 import { createDimmer } from "./dim.ts";
+import { keyLimit } from "./exam.ts";
 import { judge } from "./judge.ts";
 import { createLive, runsNow } from "./live.ts";
 import { createPause } from "./pause.ts";
@@ -15,33 +16,35 @@ import type { Result } from "./progress.ts";
 import { addShortcuts } from "./shortcuts.ts";
 
 type Options = {
-  /** How long the solved state stays before the next drill. Keys pressed meanwhile are ignored. */
+  /** How long the solved state stays before the next exercise. Keys pressed meanwhile are ignored. */
   pause: number;
   /**
-   * How long to show what a LazyVim or tmux command did. Any key moves on sooner. Left out, the next drill follows at
+   * How long to show what a LazyVim or tmux command did. Any key moves on sooner. Left out, the next exercise follows at
    * once.
    */
   look?: number;
+  /** A question of an exam: a limit on the keys, and no hints or second try. */
+  exam?: boolean;
   onFirstKey?: () => void;
   onSolved: (result: Result) => void;
-  /** Replaces "restart this drill", for example to restart a timed run. */
+  /** Replaces "restart this exercise", for example to restart a timed run. */
   onRestart?: () => void;
   restartLabel?: string;
   /** The prompt is the page's heading, unless the page has one of its own. */
   heading?: "h1" | "h2";
-  /** Covers the drill that `preview` shows, until `play`. */
+  /** Covers the exercise that `preview` shows, until `play`. */
   door?: HTMLElement;
-  /** The learner has come to the drill, for the first time or again. */
+  /** The learner has come to the exercise, for the first time or again. */
   onEnter?: () => void;
   signal: AbortSignal;
 };
 
-/** One go at a drill. A reset begins another one. */
+/** One go at an exercise. A reset begins another one. */
 type Attempt = {
-  drill: Drill;
+  exercise: Exercise;
   phase: "waiting" | "typing" | "solved";
   pressed: string[];
-  /** The keys in the slots: all of them, except wrong ones in a drill on a command. */
+  /** The keys in the slots: all of them, except wrong ones in an exercise on a command. */
   kept: string[];
   inserting: boolean;
   /** The way through the exercise, when a program runs it. */
@@ -52,26 +55,44 @@ const BLOCKED = {
   arrow: "Arrow keys are off here. Use h j k l.",
   mouse: "The mouse is off here. Move with the keyboard.",
 };
-
 const ELSEWHERE = "Those are the keys, but not in this place. Press esc and try again, or reset the exercise.";
 const STARTING = "Starting. Your keys follow in a moment.";
 
-/** The way to solve this drill in a program, if one can run it now. */
-function wayThrough({ goal, only, keys, lessonId }: Drill, id: string | undefined) {
+const atLimit = (exam: boolean | undefined, { exercise, pressed }: Attempt) =>
+  !!exam && pressed.length >= keyLimit(exercise.par);
+
+const verdict = (
+  exam: boolean | undefined,
+  { exercise, pressed }: Attempt,
+  turn: { helped: boolean; retried: boolean },
+  command?: string,
+): [boolean, string] => {
+  const { clean, text } = exam ? { clean: true, text: "Right" } : judge(pressed.length, exercise.par, turn);
+  return [clean, command ? `${text}: ${command}` : text];
+};
+
+/** The way to solve this exercise in a program, if one can run it now. */
+function wayThrough({ goal, only, keys, lessonId }: Exercise, id: string | undefined) {
   if (!id || goal.kind !== "command" || !runsNow(id)) return;
   return createWay(lessonById.get(lessonId)!.panel ?? "main", goal.name, only && keys);
 }
 
 /** Runs one exercise after the other: takes the keys, says how it goes, and tells the page when each is solved. */
 export function createPlayer(options: Options) {
-  const { signal, heading, restartLabel } = options;
+  const { signal, exam } = options;
   const dimmer = createDimmer(signal);
   const pause = createPause();
-  const view = createPlayerView({ heading, restartLabel, onRestart: restart, onReset: reset, onHint: showHint });
+  const view = createPlayerView({
+    ...options,
+    onRestart: restart,
+    onReset: reset,
+    onHint: showHint,
+    onSkip: exam ? () => finish(false, "Skipped") : undefined,
+  });
   const { root, message, box, stage } = view;
 
   let now: Attempt;
-  /** What counts over all attempts at a drill. */
+  /** What counts over all attempts at an exercise. */
   let turn = { helped: false, retried: false, startedAt: 0 };
   /** Says that the right keys did nothing. */
   let elsewhere = 0;
@@ -101,29 +122,36 @@ export function createPlayer(options: Options) {
   });
 
   const drawSlots = () => {
-    const { drill, kept, pressed } = now;
-    const answer = turn.helped ? tokens(drill.keys) : [];
-    view.slots.draw({ kept, pressed: pressed.length, par: drill.par, answer });
+    const { exercise, kept, pressed } = now;
+    const par = exam ? keyLimit(exercise.par) : exercise.par;
+    view.slots.draw({ kept, pressed: pressed.length, par, answer: turn.helped ? tokens(exercise.keys) : [] });
   };
 
-  function start(drill: Drill, enter = true) {
+  function start(exercise: Exercise, enter = true) {
     clearTimeout(elsewhere);
-    const id = recordingId(drill);
-    const way = enter ? wayThrough(drill, id) : undefined;
-    now = { drill, phase: "waiting", pressed: [], kept: [], inserting: false, way };
-    view.showDrill(drill);
+    const id = recordingId(exercise);
+    const way = enter ? wayThrough(exercise, id) : undefined;
+    now = { exercise, phase: "waiting", pressed: [], kept: [], inserting: false, way };
+    view.showExercise(exercise);
     if (!way)
       live.warmUp(id, () => {
         // The recorded screen looks the same, so between two commands the program can take its place.
-        const idle = now.phase !== "solved" && now.kept.length === 0 && !root.classList.contains("away");
-        if (enter && now.drill === drill && idle) reset();
+        const count = exam ? now.pressed.length : now.kept.length;
+        if (
+          enter &&
+          now.exercise === exercise &&
+          now.phase !== "solved" &&
+          count === 0 &&
+          !root.classList.contains("away")
+        )
+          reset();
       });
     // A program that runs already shows its next screen at once.
-    if (!way || !live.ready()) view.showAfter(drill, "");
+    if (!way || !live.ready()) view.showAfter(exercise, "");
     if (way) live.start(id!);
     else live.stop();
-    editor.load(drill, lessonById.get(drill.lessonId), way && { press: pressLive, holding: way.holding });
-    view.showMode(drill, "normal");
+    editor.load(exercise, lessonById.get(exercise.lessonId), way && { press: pressLive, holding: way.holding });
+    view.showMode(exercise, "normal");
     drawSlots();
     if (enter) editor.focus();
   }
@@ -136,6 +164,14 @@ export function createPlayer(options: Options) {
     }
     dimmer.start();
     now.pressed.push(token);
+    if (atLimit(exam, now)) {
+      const attempt = now;
+      // Let the editor finish this key. A live command may also be waiting for its program to start.
+      window.setTimeout(async () => {
+        if (attempt.way) await live.flush().catch(() => {});
+        if (!signal.aborted && now === attempt && atLimit(exam, attempt)) finish(false, "Key limit reached");
+      });
+    }
     now.kept.push(token);
     message.textContent = "";
     drawSlots();
@@ -143,15 +179,15 @@ export function createPlayer(options: Options) {
 
   /** A key in a recorded exercise. */
   function onStep(right: boolean, soFar: string, tried: string) {
-    const { drill, phase, kept } = now;
+    const { exercise, phase, kept } = now;
     if (phase !== "typing") return;
     if (!right)
       message.textContent =
-        soFar !== "" && !drill.keys.startsWith("tmux")
+        soFar !== "" && !exercise.keys.startsWith("tmux")
           ? "Not that key. Go on from here, or press esc to begin again."
           : "Not that key. This is a recording, so only the right keys work.";
     // A wrong key shows what it opens too. Without a picture of that, the screen stays with the right keys.
-    view.showAfter(drill, ...(right ? [] : [tried]), soFar, "");
+    view.showAfter(exercise, ...(right ? [] : [tried]), soFar, "");
     kept.length = tokens(soFar).length;
     drawSlots();
   }
@@ -175,20 +211,20 @@ export function createPlayer(options: Options) {
 
   /** The program ran the command with this id. */
   function ran(id: string) {
-    const { drill, phase, way } = now;
+    const { exercise, phase, way } = now;
     if (phase !== "typing") return;
     const name = commandNamed(id);
-    if (way?.ids.includes(id)) solve(name);
-    else if (name && drill.goal.kind === "command")
+    if (way?.ids.includes(id)) finish(...verdict(exam, now, turn, name));
+    else if (name && exercise.goal.kind === "command")
       message.textContent =
-        name === drill.goal.name ? "That works too, but this one asks for other keys" : `That key is for: ${name}`;
+        name === exercise.goal.name ? "That works too, but this one asks for other keys" : `That key is for: ${name}`;
   }
 
   /** The text, the cursor or the mode changed. */
   function onChange() {
-    const { drill, pressed, kept, inserting } = now;
+    const { exercise, pressed, kept, inserting } = now;
     const found = editor.snapshot();
-    view.showMode(drill, found.mode);
+    view.showMode(exercise, found.mode);
     // The two keys of "jk" count as the one that they stand for.
     if (inserting && found.mode !== "insert" && pressed.slice(-2).join("") === getSettings().esc) {
       for (const keys of [pressed, kept]) keys.splice(-2, 2, "<Esc>");
@@ -196,52 +232,55 @@ export function createPlayer(options: Options) {
     }
     now.inserting = found.mode === "insert";
     if (now.phase !== "typing") return;
-    if (reached(drill.goal, found)) solve(found.command ?? undefined);
+    if (reached(exercise.goal, found)) finish(...verdict(exam, now, turn, found.command ?? undefined));
     else if (found.command) message.textContent = `That key is for: ${found.command}`;
   }
 
-  function solve(command?: string) {
-    const { drill, pressed, way } = now;
+  function finish(clean: boolean, text: string) {
+    if (now.phase === "solved") return;
+    const { exercise, pressed, way } = now;
     clearTimeout(elsewhere);
     now.phase = "solved";
-    const { clean, text } = judge(pressed.length, drill.par, turn);
-    const result = { drill, typed: pressed, ms: performance.now() - turn.startedAt, clean };
+    const result = { exercise, typed: pressed, ms: performance.now() - turn.startedAt, clean };
     root.dataset.result = clean ? "clean" : "solved";
-    message.textContent = command ? `${text}: ${command}` : text;
-    const look = recordingId(drill) ? options.look : undefined;
+    message.textContent = text;
+    const look = recordingId(exercise) ? options.look : undefined;
     // The command may have other keys than the recorded ones.
-    if (look && !way) view.showAfter(drill, drill.keys);
+    if (look && !way) view.showAfter(exercise, exercise.keys);
     pause.start(look ?? options.pause, () => options.onSolved(result), look !== undefined);
   }
 
   function restart() {
+    if (exam) return;
     if (options.onRestart) options.onRestart();
     else if (now.phase === "solved") pause.skip();
     else reset();
   }
 
-  /** Also takes back a drill that was just solved, before the next one comes. */
+  /** Also takes back an exercise that was just solved, before the next one comes. */
   function reset() {
     pause.stop();
-    // Seeing the drill again is a second try, so it can no longer be clean.
+    // Seeing the exercise again is a second try, so it can no longer be clean.
     if (now.pressed.length > 0) turn.retried = true;
-    start(now.drill);
+    start(now.exercise);
   }
 
   function showHint() {
-    if (now.phase === "solved") return;
+    if (exam || now.phase === "solved") return;
     turn.helped = true;
     // Keys that lead elsewhere would leave no room for the right ones.
-    if (!now.drill.keys.startsWith(now.kept.join(""))) start(now.drill);
+    if (!now.exercise.keys.startsWith(now.kept.join(""))) start(now.exercise);
     drawSlots();
     editor.focus();
   }
 
-  // A solved drill must not react to keys that were already on their way. This runs before the editor's own listener.
+  // A solved exercise must not react to keys that were already on their way. This runs before the editor's own listener.
+  // A solved exercise must not react to keys that were already on their way. This runs before the editor's own
+  // listener.
   stage.addEventListener(
     "keydown",
     (e) => {
-      if (now.phase !== "solved") return;
+      if (now.phase !== "solved" && !atLimit(exam, now)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       pause.skipWith(e);
@@ -259,16 +298,16 @@ export function createPlayer(options: Options) {
   return {
     root,
     status: view.status,
-    /** Shows a drill behind the door. */
-    preview(first: Drill) {
+    /** Shows an exercise behind the door. */
+    preview(first: Exercise) {
       root.classList.add("shut", "away");
       box.inert = true;
       stage.append(options.door!);
       start(first, false);
     },
-    /** The same drill from its start, and not as another try. */
-    reload: () => start(now.drill),
-    play(next: Drill) {
+    /** The same exercise from its start, and not as another try. */
+    reload: () => start(now.exercise),
+    play(next: Exercise) {
       turn = { helped: false, retried: false, startedAt: performance.now() };
       root.classList.remove("shut");
       box.inert = false;

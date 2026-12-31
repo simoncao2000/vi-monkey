@@ -1,16 +1,17 @@
 import { el } from "../dom.ts";
+import { lessonById } from "../lessons/index.ts";
 import { marksFor } from "../vim/goals.ts";
 import { label, tokens } from "../keys.ts";
-import type { Drill } from "../lessons/types.ts";
+import type { Exercise } from "../lessons/types.ts";
 import type { Result } from "../practice/progress.ts";
 
-const bestOf = (drill: Drill) => drill.best ?? drill.keys;
+const bestOf = (exercise: Exercise) => exercise.best ?? exercise.keys;
 
-/** The lines that matter in a drill, with the cursor and the target drawn in. */
-function peek(drill: Drill) {
-  const marks = marksFor(drill);
+/** The lines that matter in an exercise, with the cursor and the target drawn in. */
+function peek(exercise: Exercise) {
+  const marks = marksFor(exercise);
   const kindAt = (pos: number) =>
-    pos === drill.cursor
+    pos === exercise.cursor
       ? "at"
       : marks.some((m) => pos >= m.from && (pos < m.to || (m.kind === "lines" && pos === m.to)))
         ? marks[0]!.kind === "cut"
@@ -18,14 +19,14 @@ function peek(drill: Drill) {
           : "mark-goal"
         : "";
   let start = 0;
-  const rows = drill.doc.split("\n").map((text, i) => {
+  const rows = exercise.doc.split("\n").map((text, i) => {
     const row = { i, start, text };
     start += text.length + 1;
     return row;
   });
   const rowOf = (pos: number) => rows.findLast((r) => r.start <= pos)!.i;
   const shown = [
-    ...new Set([rowOf(drill.cursor), ...marks.flatMap((m) => [rowOf(m.from), rowOf(Math.max(m.from, m.to - 1))])]),
+    ...new Set([rowOf(exercise.cursor), ...marks.flatMap((m) => [rowOf(m.from), rowOf(Math.max(m.from, m.to - 1))])]),
   ].toSorted((a, b) => a - b);
   return el(
     "pre",
@@ -62,37 +63,53 @@ const keysRow = (name: string, keys: string[], kind = "") => [
   ),
 ];
 
-/** Every drill just played, with the keys you used next to the shortest solution. Most wasted keys first. */
-export function solutions(results: Result[]) {
+/** Every exercise just played, with the keys you used next to the shortest solution. Most wasted keys first. */
+export function solutions(results: Result[], exam = false) {
   if (results.length === 0) return null;
-  const wasted = (r: Result) => r.typed.length - tokens(bestOf(r.drill)).length;
+  const wasted = (r: Result) => r.typed.length - tokens(bestOf(r.exercise)).length;
   return el(
     "section",
     { class: "solutions" },
-    el("h2", {}, "Shortest solutions"),
+    el("h2", {}, exam ? "Your answers" : "Shortest solutions"),
     el(
       "ol",
       {},
-      ...results
-        .toSorted((a, b) => wasted(b) - wasted(a))
-        .map(({ drill, typed }) => {
-          const best = tokens(bestOf(drill));
-          const matched = typed.length <= best.length;
-          return el(
-            "li",
+      ...(exam ? results : results.toSorted((a, b) => wasted(b) - wasted(a))).map(({ exercise, typed, clean }) => {
+        const best = tokens(bestOf(exercise));
+        const matched = typed.length <= best.length;
+        return el(
+          "li",
+          {},
+          el("p", {}, exam && el("strong", {}, clean ? "Right. " : "Missed. "), exercise.prompt),
+          exercise.goal.kind !== "command" && exercise.goal.kind !== "view" && peek(exercise),
+          el(
+            "dl",
             {},
-            el("p", {}, drill.prompt),
-            drill.goal.kind !== "command" && drill.goal.kind !== "view" && peek(drill),
+            ...keysRow("you", typed),
+            ...(exam
+              ? keysRow("answer", tokens(exercise.keys), "best")
+              : matched
+                ? []
+                : keysRow("shortest", best, "best")),
+            ...(!exam && exercise.best && typed.join("") !== exercise.keys
+              ? keysRow("lesson", tokens(exercise.keys))
+              : []),
+          ),
+          exam &&
+            !clean &&
             el(
-              "dl",
-              {},
-              ...keysRow("you", typed),
-              ...(matched ? [] : keysRow("shortest", best, "best")),
-              ...(drill.best && typed.join("") !== drill.keys ? keysRow("lesson", tokens(drill.keys)) : []),
+              "p",
+              { class: "note" },
+              "Lesson: ",
+              el(
+                "a",
+                { class: "text-link", href: `/lesson/${exercise.lessonId}/` },
+                lessonById.get(exercise.lessonId)!.title,
+              ),
             ),
-            matched && el("p", { class: "note" }, "No shorter solution is known."),
-          );
-        }),
+          !exam && matched && el("p", { class: "note" }, "No shorter solution is known."),
+        );
+      }),
     ),
   );
 }

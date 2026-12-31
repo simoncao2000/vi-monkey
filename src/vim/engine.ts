@@ -1,4 +1,4 @@
-// What the drills change in the Vim engine. It is one engine for the whole page.
+// What the exercises change in the Vim engine. It is one engine for the whole page.
 import { ensureSyntaxTree } from "@codemirror/language";
 import { CodeMirror, Vim } from "@replit/codemirror-vim";
 import { FILE_KEYS } from "../data/file-keys.ts";
@@ -22,7 +22,7 @@ CodeMirror.findEnclosingTag = (cm, pos) => {
   return undefined;
 };
 
-/** Drills copy to this register when you use the + register, so they never touch the real clipboard. */
+/** Exercises copy to this register when you use the + register, so they never touch the real clipboard. */
 export const CLIPBOARD = "z";
 for (const mode of ["normal", "visual"]) Vim.noremap('"+', `"${CLIPBOARD}`, mode);
 
@@ -30,8 +30,9 @@ let mapped: [keys: string, mode: string][] = [];
 /** Turns on the reader's own keymaps. They are for Vim only, and a lesson that teaches such a key keeps Vim's. */
 export function useKeymaps({ course, keys = "" }: Partial<Pick<Lesson, "course" | "keys">>) {
   // How long "j" waits for "k". The engine lets this clock run on when another letter follows, and then loses a later "jk".
-  // shortcut: so it never runs out, and "j", a pause and "k" leave Insert mode too. Change it once a drill types "jk".
-  // Set for every drill, because the editor resets the engine before each one, and its options with it.
+  // shortcut: so it never runs out, and "j", a pause and "k" leave Insert mode too. Change it once an exercise types
+  // "jk".
+  // Set for every exercise, because the editor resets the engine before each one, and its options with it.
   Vim.setOption("insertModeEscKeysTimeout", 1e9);
   for (const [from, mode] of mapped) Vim.unmap(from, mode);
   mapped = [];

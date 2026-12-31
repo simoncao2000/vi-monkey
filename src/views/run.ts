@@ -3,7 +3,7 @@ import { courses, lessons } from "../lessons/index.ts";
 import { power } from "../lessons/vim/index.ts";
 import { createPlayer } from "../practice/player.ts";
 import { addResults, once, shuffle, type Result } from "../practice/progress.ts";
-import { drills, getData, setData } from "../practice/store.ts";
+import { exercises, getData, setData } from "../practice/store.ts";
 import { drawTheme } from "../settings.ts";
 import { runResults } from "./run-results.ts";
 
@@ -23,7 +23,7 @@ const choice = { group: "basics", seconds: 30 };
 
 const pool = () => {
   const ids = new Set(lessons.filter((l) => GROUPS[choice.group]!.includes(l.section)).map((l) => l.id));
-  return once(drills.filter((d) => ids.has(d.lessonId)));
+  return once(exercises.filter((d) => ids.has(d.lessonId)));
 };
 
 /** Keeps the results. Returns the most solved in an earlier run of the same kind, if there was one. */
@@ -79,7 +79,7 @@ export function run(root: HTMLElement, outer: AbortSignal) {
     current = new AbortController();
     const { signal } = current;
     const results: Result[] = [];
-    let queue: typeof drills = [];
+    let queue: typeof exercises = [];
     let tick = 0;
     signal.addEventListener("abort", () => clearInterval(tick));
 

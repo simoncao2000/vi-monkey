@@ -1,5 +1,5 @@
-import { press } from "../../generators/drills/press-keys.ts";
-import { answer, drillOn, expect, openLesson, openLive, shownKeys, test } from "./app.ts";
+import { press } from "../../generators/exercises/press-keys.ts";
+import { answer, exerciseOn, expect, openLesson, openLive, shownKeys, test } from "./app.ts";
 
 test("showing the file tree opens LazyVim's real one, and any key moves on", async ({ page }) => {
   await expect(async () => {
@@ -28,7 +28,7 @@ test("showing the file tree opens LazyVim's real one, and any key moves on", asy
 
 test("a LazyVim command says what a wrong key is for, then takes the right one", async ({ page }) => {
   await openLive(page, "lazyvim-files");
-  const { goal, keys } = await drillOn(page);
+  const { goal, keys } = await exerciseOn(page);
   await press(page, " l");
   await expect(page.locator(".message")).toHaveText("That key is for: Lazy");
   await expect(page.locator(".status")).toContainText(/^1\//);
@@ -39,7 +39,7 @@ test("a LazyVim command says what a wrong key is for, then takes the right one",
 
 test("a wrong key in LazyVim shows its menu, and esc closes it", async ({ page }) => {
   await openLive(page, "lazyvim-tabs");
-  const { keys, par } = await drillOn(page);
+  const { keys, par } = await exerciseOn(page);
   const typed = page.locator(".slots .hit, .slots .over");
   const screen = page.locator(".screen");
   await press(page, " x");
@@ -55,7 +55,7 @@ test("a wrong key in LazyVim shows its menu, and esc closes it", async ({ page }
 
 test("in a live exercise you can go anywhere and change anything first", async ({ page }) => {
   await openLive(page, "lazyvim-files");
-  const { keys } = await drillOn(page);
+  const { keys } = await exerciseOn(page);
   const screen = page.locator(".screen");
   await press(page, "ggdd");
   await expect(screen).not.toContainText("./api/orders");
@@ -95,7 +95,7 @@ test("exercises for LazyVim start at once with recorded screens, also if Neovim 
   });
   await openLesson(page, "lazyvim-files");
   for (let i = 1; i <= 4; i++) {
-    const { keys } = await drillOn(page);
+    const { keys } = await exerciseOn(page);
     await press(page, keys);
     await expect(page.locator(".message")).toContainText("Clean");
     if (i < 4) await expect(page.locator(".status")).toContainText(`${i + 1}/4`);
@@ -106,22 +106,22 @@ test("any key for the same LazyVim command counts", async ({ page }) => {
   await openLesson(page, "lazyvim-buffers");
   const names = new Set<string>();
   for (let i = 1; i <= 5; i++) {
-    const drill = await drillOn(page);
-    names.add(drill.prompt);
-    await press(page, drill.best ?? drill.keys);
+    const exercise = await exerciseOn(page);
+    names.add(exercise.prompt);
+    await press(page, exercise.best ?? exercise.keys);
     await expect(page.locator(".message")).toContainText("Clean");
     if (i < 5) await expect(page.locator(".status")).toContainText(`${i + 1}/5`);
   }
-  // Five commands, so five drills, and each one is another.
+  // Five commands, so five exercises, and each one is another.
   expect(names.size).toBe(5);
   await expect(page.getByText("No shorter solution is known.")).toHaveCount(5);
   await expect(page.locator("h2", { hasText: "Switch files: passed" })).toBeVisible();
 });
 
-test("a drill that asks for one key does not take another key with the same command", async ({ page }) => {
+test("an exercise that asks for one key does not take another key with the same command", async ({ page }) => {
   await openLesson(page, "tmux-split");
   for (let i = 1; i <= 5; i++) {
-    const { prompt, keys } = await drillOn(page);
+    const { prompt, keys } = await exerciseOn(page);
     if (prompt === "Open a pane on the right with tmux's own key") {
       await press(page, "<C-b>|");
       await expect(page.locator(".message")).toContainText("That works too");
@@ -172,7 +172,7 @@ test("LazyVim's text objects stay out of the Vim lessons", async ({ page }) => {
 test("in the file tree a key acts on the file and never on the text", async ({ page }) => {
   await openLesson(page, "lazyvim-tree");
   await expect(page.locator(".mode")).toHaveText("file tree");
-  const { keys } = await drillOn(page);
+  const { keys } = await exerciseOn(page);
   const text = await page.locator(".cm-content").textContent();
   await press(page, keys === "d" ? "r" : "d");
   await expect(page.locator(".message")).toHaveText(`That key is for: ${keys === "d" ? "Rename" : "Delete"} this file`);

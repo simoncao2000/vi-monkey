@@ -34,7 +34,7 @@ export function createLabView({ name, preview, onStart, onHint }: Options) {
     el("button", { type: "button", class: "quiet", onclick }, text, el("kbd", {}, keys));
   const root = el(
     "section",
-    { class: "drill recorded lab shut away", "aria-label": `${name} lab` },
+    { class: "exercise recorded lab shut away", "aria-label": `${name} lab` },
     status,
     prompt,
     stage,

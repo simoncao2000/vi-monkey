@@ -1,4 +1,4 @@
-import { press } from "../../generators/drills/press-keys.ts";
+import { press } from "../../generators/exercises/press-keys.ts";
 import { answer, expect, passed, seed, test } from "./app.ts";
 
 test("review serves due lessons, then schedules them later", async ({ page }) => {

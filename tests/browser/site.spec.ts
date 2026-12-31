@@ -62,13 +62,13 @@ test("the logo stands still for those who asked for less motion", async ({ page 
   expect(await logoMoves(page)).toEqual([]);
 });
 
-test("the header stays in view, and the drills start below it", async ({ page }) => {
+test("the header stays in view, and the exercises start below it", async ({ page }) => {
   await page.goto("/lesson/till-char/");
   await page.getByRole("button", { name: "start the exercises" }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
   const header = (await page.locator(".top").boundingBox())!;
   expect(header.y).toBe(0);
-  await expect.poll(async () => (await page.locator(".drill-top").boundingBox())!.y).toBeGreaterThan(header.height);
+  await expect.poll(async () => (await page.locator(".exercise-top").boundingBox())!.y).toBeGreaterThan(header.height);
 });
 
 test("on a phone the links stay in view and the row with the name does not", async ({ page }) => {
@@ -110,7 +110,16 @@ test("each page has its own address and title, and the back button and old links
 
 test("every kind of page fits a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 600 });
-  for (const path of ["/tmux/", "/lesson/words/", "/vim-keys/", "/run/", "/stats/", "/settings/", "/feedback/"]) {
+  for (const path of [
+    "/tmux/",
+    "/lesson/words/",
+    "/exam/vim-first-steps/",
+    "/vim-keys/",
+    "/run/",
+    "/stats/",
+    "/settings/",
+    "/feedback/",
+  ]) {
     await page.goto(path);
     await expect(page.locator("h1").first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);

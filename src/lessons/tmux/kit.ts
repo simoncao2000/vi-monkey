@@ -7,8 +7,8 @@ export const MANUAL = "https://man.openbsd.org/tmux.1";
 type TmuxLesson = Omit<Lesson, "section" | "source" | "course"> & Partial<Pick<Lesson, "source">>;
 
 /**
- * The lessons of a tmux chapter. The keys are those of public/tmux.conf. Drills on the same action take either key, so %
- * also solves a | drill.
+ * The lessons of a tmux chapter. The keys are those of public/tmux.conf. Exercises on the same action take either key, so %
+ * also solves a | exercise.
  */
 export const tmuxChapter = (section: string, lessons: TmuxLesson[]) =>
   chapter(

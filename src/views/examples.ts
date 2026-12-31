@@ -1,13 +1,13 @@
 import { el } from "../dom.ts";
 import { createEditor } from "../vim/editor.ts";
 import { label, tokens } from "../keys.ts";
-import type { Drill, Lesson } from "../lessons/types.ts";
+import type { Exercise, Lesson } from "../lessons/types.ts";
 import { createScreen, recordingId, screenAfter } from "../terminal/recording.ts";
-import { drills } from "../practice/store.ts";
+import { exercises } from "../practice/store.ts";
 
-export type Example = { drill: Drill; keys: string[] };
+export type Example = { exercise: Exercise; keys: string[] };
 
-/** Rows whose keys no drill needs: the drill to start from, and the keys to add to it. */
+/** Rows whose keys no exercise needs: the exercise to start from, and the keys to add to it. */
 const MORE: Record<string, [from: RegExp, then: string]> = {
   "find-char ,": [/^[fF].;$/, ","],
   "repeat u": [/^dw\.$/, "u"],
@@ -26,27 +26,27 @@ const MORE: Record<string, [from: RegExp, then: string]> = {
   "play-macro @ @": [/^@a$/, "@@"],
 };
 
-/** The drill that shows a row of the key table best: one that starts with its keys, and is short. */
+/** The exercise that shows a row of the key table best: one that starts with its keys, and is short. */
 export function exampleFor(lesson: Lesson, row: string): Example | undefined {
   const more = MORE[`${lesson.id} ${row}`];
   // Leave out what changes nothing you can see: registers, marks, and some commands.
-  const visible = (d: Drill) => {
+  const visible = (d: Exercise) => {
     const id = recordingId(d) ?? "";
     return screenAfter(id, "") !== screenAfter(id, d.keys);
   };
-  const own = drills.filter(
+  const own = exercises.filter(
     (d) =>
       d.lessonId === lesson.id &&
       (d.goal.kind === "command" ? visible(d) : more || (d.goal.kind !== "register" && d.goal.kind !== "mark")),
   );
-  const shown = (d: Drill) => ` ${tokens(d.keys).map(label).join(" ")} `;
-  const best = (matches: (d: Drill) => boolean, keys: string) => {
-    const rank = (d: Drill) => (shown(d).startsWith(` ${keys} `) ? 0 : 1000) + d.par * 20 + d.doc.split("\n").length;
+  const shown = (d: Exercise) => ` ${tokens(d.keys).map(label).join(" ")} `;
+  const best = (matches: (d: Exercise) => boolean, keys: string) => {
+    const rank = (d: Exercise) => (shown(d).startsWith(` ${keys} `) ? 0 : 1000) + d.par * 20 + d.doc.split("\n").length;
     return own.filter(matches).toSorted((a, b) => rank(a) - rank(b))[0];
   };
   if (more) {
-    const drill = best((d) => more[0].test(d.keys), "");
-    return drill && { drill, keys: tokens(drill.keys + more[1]) };
+    const exercise = best((d) => more[0].test(d.keys), "");
+    return exercise && { exercise, keys: tokens(exercise.keys + more[1]) };
   }
   // Shell commands are listed by the word, and typed by the letter.
   if (row.startsWith("tmux ")) row = tokens(`${row}<CR>`).map(label).join(" ");
@@ -60,12 +60,12 @@ export function exampleFor(lesson: Lesson, row: string): Example | undefined {
       .map((k) => (/^\d$/.test(k) ? "\\d" : k.replace(/[^\w\s]/g, "\\$&")))
       .join(" ")} `,
   );
-  const drill =
+  const exercise =
     best((d) => shown(d).includes(` ${keys} `), keys) ??
     best((d) => anyCount.test(shown(d)), keys) ??
     // "ctrl+d ctrl+u" lists two keys, and here too the first will do.
     (/^ctrl\+\S+ (ctrl\+|or )/.test(row) ? best((d) => shown(d) === ` ${parts[0]} `, parts[0]!) : undefined);
-  return drill && { drill, keys: tokens(drill.keys) };
+  return exercise && { exercise, keys: tokens(exercise.keys) };
 }
 
 type Stage = {
@@ -75,7 +75,7 @@ type Stage = {
   destroy: () => void;
 };
 
-function editorStage(drill: Drill, lesson: Lesson, code: HTMLElement): Stage {
+function editorStage(exercise: Exercise, lesson: Lesson, code: HTMLElement): Stage {
   // Inert, so the search prompt cannot take the focus and your own keys cannot get in.
   code.className = "editor";
   code.inert = true;
@@ -86,7 +86,7 @@ function editorStage(drill: Drill, lesson: Lesson, code: HTMLElement): Stage {
     onBlocked: nothing,
     onFocus: nothing,
   });
-  return { ...editor, load: () => editor.load(drill, lesson) };
+  return { ...editor, load: () => editor.load(exercise, lesson) };
 }
 function recordedStage(id: string, code: HTMLElement): Stage {
   code.className = "recording";
@@ -117,11 +117,11 @@ let speed = 0.5;
  * Plays the keys over and over, in a small editor or on recorded screens, or one key forward or back for each click.
  * Returns what stops the keys, and what then takes the editor away.
  */
-export function playExample({ drill, keys }: Example, lesson: Lesson, box: HTMLElement) {
+export function playExample({ exercise, keys }: Example, lesson: Lesson, box: HTMLElement) {
   const code = el("div");
   const slots = el("ol", { class: "slots" });
-  const recorded = recordingId(drill);
-  const stage = recorded ? recordedStage(recorded, code) : editorStage(drill, lesson, code);
+  const recorded = recordingId(exercise);
+  const stage = recorded ? recordedStage(recorded, code) : editorStage(exercise, lesson, code);
   let pressed = -1;
   let timer = 0;
   let paused = false;
@@ -177,7 +177,7 @@ export function playExample({ drill, keys }: Example, lesson: Lesson, box: HTMLE
   });
   showSpeed();
   box.replaceChildren(
-    el("p", { class: "note" }, drill.prompt),
+    el("p", { class: "note" }, exercise.prompt),
     code,
     slots,
     el("div", { class: "actions" }, previous, pause, next, pace),

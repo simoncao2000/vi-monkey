@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build && node generators/site/build-pages.ts",
     "lint": "oxlint --type-aware && prettier --check .",
     "format": "prettier --write .",
-    "make:drills": "node generators/drills/make-drills.ts",
+    "make:exercises": "node generators/exercises/make-exercises.ts",
     "make:screens": "node generators/screens/record-screens.ts",
     "make:labs": "node generators/labs/pack-lazyvim.ts && node generators/labs/record-git.ts",
     "make:themes": "node generators/themes/read-themes.ts",

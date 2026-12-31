@@ -1,13 +1,13 @@
-// Makes up the drills of each lesson, the same ones on every run.
+// Makes up the exercises of each lesson, the same ones on every run.
 import { lessonById, lessons } from "../../src/lessons/index.ts";
-import type { Draft, Drill, Lesson, Rng } from "../../src/lessons/types.ts";
+import type { Draft, Exercise, Lesson, Rng } from "../../src/lessons/types.ts";
 
-/** How many drills a lesson gets. A few more are made up, because some of them turn out not to work. */
+/** How many exercises a lesson gets. A few more are made up, because some of them turn out not to work. */
 export const WANTED = 20;
 const SPARE = 14;
 
-/** What it takes to play a drill. */
-export type Played = Pick<Drill, "lessonId" | "doc" | "cursor" | "keys" | "setup" | "top"> & Pick<Draft, "watch">;
+/** What it takes to play an exercise. */
+export type Played = Pick<Exercise, "lessonId" | "doc" | "cursor" | "keys" | "setup" | "top"> & Pick<Draft, "watch">;
 type Drafted = Played & Pick<Draft, "prompt" | "spots">;
 
 export const usesLazyVim = ({ lessonId }: { lessonId: string }) => lessonById.get(lessonId)!.course === "lazyvim";
@@ -32,7 +32,7 @@ function tryFamily(family: Lesson["families"][number], rng: Rng) {
 function draftsFor(lesson: Lesson, rng: Rng): Drafted[] {
   const drafts = new Map<string, Drafted>();
   for (let tries = 0; drafts.size < WANTED + SPARE && tries < 20_000; tries++) {
-    // Take the families in turn so every kind of drill in a lesson gets practised.
+    // Take the families in turn so every kind of exercise in a lesson gets practised.
     const made = tryFamily(lesson.families[tries % lesson.families.length]!, rng);
     if (!made) continue;
     const { setup, ...draft } = made;
@@ -43,4 +43,4 @@ function draftsFor(lesson: Lesson, rng: Rng): Drafted[] {
   return [...drafts.values()];
 }
 
-export const draftDrills = () => lessons.flatMap((lesson, i) => draftsFor(lesson, seeded(1000 + i)));
+export const draftExercises = () => lessons.flatMap((lesson, i) => draftsFor(lesson, seeded(1000 + i)));

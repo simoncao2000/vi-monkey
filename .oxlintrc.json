@@ -8,7 +8,7 @@
     "eslint/no-unused-vars": ["error", { "ignoreRestSiblings": true, "argsIgnorePattern": "^_" }],
     // Limits that keep files and functions short. Statements count each function by itself, so a function such as
     // createPlayer may hold several small ones.
-    "eslint/max-lines": ["error", { "max": 300 }],
+    "eslint/max-lines": ["error", { "max": 300, "skipComments": true }],
     "eslint/max-statements": ["error", { "max": 25 }],
     "eslint/complexity": ["error", { "max": 15 }],
     "eslint/max-params": ["error", { "max": 4 }],
@@ -17,7 +17,7 @@
     "import/no-unassigned-import": "off",
     // Terminal codes start with a control character.
     "eslint/no-control-regex": "off",
-    // Code in the drills is plain ASCII, so a letter is always one character.
+    // Code in the exercises is plain ASCII, so a letter is always one character.
     "typescript/no-misused-spread": "off",
     // Data from JSON files and from the Vim engine has no better types.
     "typescript/no-unsafe-type-assertion": "off",

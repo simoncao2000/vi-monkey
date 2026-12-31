@@ -1,4 +1,6 @@
 import { el } from "./dom.ts";
+import { chapters } from "./lessons/chapters.ts";
+import { exam } from "./views/exam.ts";
 import { courses, lessons } from "./lessons/index.ts";
 import type { Lesson } from "./lessons/types.ts";
 import { titles } from "./titles.ts";
@@ -186,6 +188,17 @@ export const pages = new Map<string, Page>([
     },
   ],
   ...lessons.map(lessonPage),
+  ...chapters.map((chapter): [string, Page] => [
+    `/exam/${chapter.id}/`,
+    {
+      title: `${chapter.section} exam`,
+      description: `Practise what you have learned through ${chapter.section}.`,
+      section: chapter.course === "vim" ? "/" : `/${chapter.course}/`,
+      personal: true,
+      chapters: true,
+      show: (root, signal) => exam(root, signal, chapter),
+    },
+  ]),
 ]);
 
 export const missing: Page = {

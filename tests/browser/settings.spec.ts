@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import { press } from "../../generators/drills/press-keys.ts";
-import { drillOn, expect, openLesson, test } from "./app.ts";
+import { press } from "../../generators/exercises/press-keys.ts";
+import { exerciseOn, expect, openLesson, test } from "./app.ts";
 
 const colour = (page: Page, name: string) =>
   page.evaluate((v) => getComputedStyle(document.documentElement).getPropertyValue(v), `--${name}`);
@@ -97,7 +97,7 @@ test("a theme of your own starts from another one and is saved", async ({ page }
   expect(await colour(page, "text")).toBe(text);
 });
 
-test("a Vim keymap from the settings works in the drills and counts as the key it stands for", async ({ page }) => {
+test("a Vim keymap from the settings works in the exercises and counts as the key it stands for", async ({ page }) => {
   await page.goto("/settings/");
   await page.getByRole("button", { name: "nord", exact: true }).click();
   const nord = await colour(page, "bg");
@@ -112,7 +112,7 @@ test("a Vim keymap from the settings works in the drills and counts as the key i
   await expect(option("Y", "off")).toHaveAttribute("aria-pressed", "true");
   expect(await colour(page, "bg")).toBe(nord);
   await openLesson(page, "change-words");
-  const { keys, par } = await drillOn(page);
+  const { keys, par } = await exerciseOn(page);
   expect(keys).toMatch(/<Esc>$/);
   await press(page, keys.replace("<Esc>", "j"));
   // Longer than the 200 ms that the engine waits by itself.

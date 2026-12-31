@@ -1,7 +1,7 @@
-import { press } from "../../generators/drills/press-keys.ts";
+import { press } from "../../generators/exercises/press-keys.ts";
 import { answer, expect, openLesson, test } from "./app.ts";
 
-test("the tmux course drills its keys, with either prefix, and shows examples", async ({ page }) => {
+test("the tmux course exercises its keys, with either prefix, and shows examples", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "tmux", exact: true }).click();
   await page.getByRole("link", { name: "start: leave and come back" }).click();

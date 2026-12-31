@@ -1,6 +1,7 @@
--- Looks for solutions with fewer keys than the lesson's own. Run by generators/drills/make-drills.ts, which checks every find.
+-- Looks for solutions with fewer keys than the lesson's own. Run by generators/exercises/make-exercises.ts, which
+-- checks every find.
 -- It combines the commands the lessons teach: any number of motions, then at most one edit or selection.
-local drills = vim.json.decode(table.concat(vim.fn.readfile(vim.env.DRILLS_IN), "\n"))
+local exercises = vim.json.decode(table.concat(vim.fn.readfile(vim.env.EXERCISES_IN), "\n"))
 local part, parts = tonumber(vim.env.BEST_PART), tonumber(vim.env.BEST_PARTS)
 local KEEP = 6
 -- With showmode on, Neovim waits 4 seconds after each failed command.
@@ -130,9 +131,9 @@ end
 local row = function(pos) return (select(2, doc:sub(1, pos):gsub("\n", ""))) end
 local finders = {}
 
-finders.cursor = function(drill, limit, offer)
-  local goal = drill.goal.pos
-  reach(drill.cursor, limit, goal, offer)
+finders.cursor = function(exercise, limit, offer)
+  local goal = exercise.goal.pos
+  reach(exercise.cursor, limit, goal, offer)
   local word = doc:sub(goal + 1):match("^%w+") or ""
   for n = 1, math.min(#word, limit - 2) do
     for _, slash in ipairs({ "/", "?" }) do
@@ -141,8 +142,8 @@ finders.cursor = function(drill, limit, offer)
   end
 end
 
-finders.text = function(drill, limit, offer)
-  local goal = drill.goal.doc
+finders.text = function(exercise, limit, offer)
+  local goal = exercise.goal.doc
   local same, most = 0, math.min(#doc, #goal)
   while same < most and doc:byte(same + 1) == goal:byte(same + 1) do same = same + 1 end
   local tail = 0
@@ -193,7 +194,7 @@ finders.text = function(drill, limit, offer)
     for n = 3, 9 do table.insert(special, n .. "J") end
   end
   reuses = reuses or #special > 0
-  for pos, from in pairs(reach(drill.cursor, reuses and limit - 1 or limit - typed - 2)) do
+  for pos, from in pairs(reach(exercise.cursor, reuses and limit - 1 or limit - typed - 2)) do
     local left = row(pos) >= top and row(pos) <= bottom and limit - from.cost or 0
     for _, keys in ipairs(special) do if #keys <= left then try(from, keys) end end
     if reuses then for _, keys in ipairs({ "x", "X", "D", "J", "dd", "ddp", "ddP", "yyp", "yyP", "xp", ">>", "<<", "ddkP" }) do
@@ -209,7 +210,7 @@ finders.text = function(drill, limit, offer)
       if typed == 1 and left >= 2 then try(from, "r" .. goal:sub(same + 1, same + 1)) end
       local room = left - typed - 1
       if room >= 1 then
-        for _, command in ipairs(drill.lazyvim and { "i", "a", "I", "A", "o", "O", "C" } or { "i", "a", "I", "A", "o", "O", "C", "s", "S" }) do write(from, command, left - 2) end
+        for _, command in ipairs(exercise.lazyvim and { "i", "a", "I", "A", "o", "O", "C" } or { "i", "a", "I", "A", "o", "O", "C", "s", "S" }) do write(from, command, left - 2) end
       end
       if room >= 2 then
         write(from, "cc", left - 3)
@@ -220,15 +221,15 @@ finders.text = function(drill, limit, offer)
   end
 end
 
-finders.mark = function(drill, limit, offer)
-  local set = "m" .. drill.goal.name
-  reach(drill.cursor, limit - #set, drill.goal.pos, function(on) offer(extend(on, set)) end)
+finders.mark = function(exercise, limit, offer)
+  local set = "m" .. exercise.goal.name
+  reach(exercise.cursor, limit - #set, exercise.goal.pos, function(on) offer(extend(on, set)) end)
 end
 
-finders.select = function(drill, limit, offer)
-  local goal = drill.goal
+finders.select = function(exercise, limit, offer)
+  local goal = exercise.goal
   local first, last = goal.from, goal.to
-  for pos, from in pairs(reach(drill.cursor, limit - 1)) do
+  for pos, from in pairs(reach(exercise.cursor, limit - 1)) do
     local left = limit - from.cost - 1
     if goal.mode == "visual" then
       if left >= 2 then for _, o in ipairs(OBJECTS) do offer(extend(from, "v" .. o), true) end end
@@ -248,27 +249,27 @@ end
 
 local out = {}
 local run = function()
-  -- Drills on the same code share what is known about its motions, so one part takes them all, one after another.
+  -- Exercises on the same code share what is known about its motions, so one part takes them all, one after another.
   local groups, order = {}, {}
-  for i, drill in ipairs(drills) do
-    if not groups[drill.doc] then
-      groups[drill.doc] = {}
-      table.insert(order, drill.doc)
+  for i, exercise in ipairs(exercises) do
+    if not groups[exercise.doc] then
+      groups[exercise.doc] = {}
+      table.insert(order, exercise.doc)
     end
-    table.insert(groups[drill.doc], i)
+    table.insert(groups[exercise.doc], i)
   end
   for n = part + 1, #order, parts do
     open(order[n])
     for _, i in ipairs(groups[order[n]]) do
-      local drill = drills[i]
+      local exercise = exercises[i]
       local list = {}
-      local limit = drill.par - 1
+      local limit = exercise.par - 1
       -- `unsure` finds are guesses that only the later check can settle.
       local offer = function(found, unsure)
         local total = cost(found.keys)
         if total <= limit then table.insert(list, { keys = shown(found.keys), cost = total, effort = found.effort, unsure = unsure or false }) end
       end
-      if limit >= 1 then finders[drill.goal.kind](drill, limit, offer) end
+      if limit >= 1 then finders[exercise.goal.kind](exercise, limit, offer) end
       table.sort(list, function(a, b)
         if a.cost ~= b.cost then return a.cost < b.cost end
         if a.unsure ~= b.unsure then return b.unsure end
@@ -284,5 +285,5 @@ if not ok then
   io.stderr:write("\n" .. tostring(problem) .. "\n")
   vim.cmd("cquit 1")
 end
-vim.fn.writefile({ vim.json.encode(out) }, vim.env.DRILLS_OUT)
+vim.fn.writefile({ vim.json.encode(out) }, vim.env.EXERCISES_OUT)
 vim.cmd("qa!")
