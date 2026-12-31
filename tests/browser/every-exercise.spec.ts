@@ -1,19 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
-import drills from "../../src/data/drills.json" with { type: "json" };
+import exercises from "../../src/data/exercises.json" with { type: "json" };
 import { lessonById, lessons } from "../../src/lessons/index.ts";
-import type { Drill } from "../../src/lessons/types.ts";
+import type { Exercise } from "../../src/lessons/types.ts";
 import { tokens } from "../../src/keys.ts";
 import keymap from "../../src/data/lazyvim.json" with { type: "json" };
 import { recordingId, screenAfter, type Picture } from "../../src/terminal/recording.ts";
 import { MENUS_FROM, screenId, type Screens } from "../../src/terminal/screens.ts";
 import screens from "../../src/data/screens.json" with { type: "json" };
-import { play, press } from "../../generators/drills/press-keys.ts";
+import { play, press } from "../../generators/exercises/press-keys.ts";
 
 const PARTS = 6;
-const all = drills as Drill[];
+const all = exercises as Exercise[];
 const shortest = all.flatMap((d) => (d.best ? [{ ...d, keys: d.best, par: tokens(d.best).length }] : []));
 
-test("every lesson has 20 drills, or one for each of its commands", () => {
+test("every lesson has 20 exercises, or one for each of its commands", () => {
   const counts = Map.groupBy(all, (d) => d.lessonId);
   expect(counts.size).toBe(128);
   for (const [id, list] of counts) {
@@ -33,11 +33,11 @@ test("a command has one name everywhere, and comes once in a lesson", () => {
   expect([...names].filter(([, list]) => new Set(list.map((d) => d.prompt)).size > 1).map(([id]) => id)).toEqual([]);
 });
 
-test("every LazyVim command has a drill", () => {
-  const drilled = new Set(
+test("every LazyVim command has an exercise", () => {
+  const practiced = new Set(
     all.flatMap((d) => (d.lessonId.startsWith("lazyvim-") && d.goal.kind === "command" ? [d.goal.name] : [])),
   );
-  expect(Object.values(keymap.keys).filter((name) => !drilled.has(name))).toEqual([]);
+  expect(Object.values(keymap.keys).filter((name) => !practiced.has(name))).toEqual([]);
 });
 
 test("every LazyVim and tmux command has a recording from before it and after each of its keys", () => {
@@ -55,7 +55,7 @@ test("every LazyVim and tmux command has a recording from before it and after ea
 
 const textOf = ({ rows }: Picture) => rows.map((runs) => runs.filter((_, i) => i % 2 === 0).join("")).join("\n");
 
-test("LazyVim's menu shows the next key of every drill", () => {
+test("LazyVim's menu shows the next key of every exercise", () => {
   /** How the menu writes these. */
   const icons: Record<string, string> = { " ": "\u{f1050}", "<Tab>": "\u{f0312}" };
   let looked = 0;
@@ -92,7 +92,7 @@ test("shortest solutions include ones that type text", () => {
   for (const d of slow) expect(d.best, d.id).toMatch(/<Esc>$/);
 });
 
-test("no drill starts at its goal", async ({ page }) => {
+test("no exercise starts at its goal", async ({ page }) => {
   await page.goto("/tests/harness/index.html");
   await page.waitForFunction(() => "load" in window, null, { timeout: 5_000 });
   const done = await page.evaluate(
@@ -109,13 +109,13 @@ test("no drill starts at its goal", async ({ page }) => {
 });
 
 for (let part = 0; part < PARTS; part++) {
-  test(`lesson and shortest solutions solve every drill at par, part ${part + 1}`, async ({ page }) => {
+  test(`lesson and shortest solutions solve every exercise at par, part ${part + 1}`, async ({ page }) => {
     await page.goto("/tests/harness/index.html");
     await page.waitForFunction(() => "load" in window, null, { timeout: 5_000 });
     const problems: string[] = [];
-    for (const drill of [...all, ...shortest].filter((_, i) => i % PARTS === part)) {
-      const problem = await play(page, drill);
-      if (problem) problems.push(`${drill.id}: ${problem}`);
+    for (const exercise of [...all, ...shortest].filter((_, i) => i % PARTS === part)) {
+      const problem = await play(page, exercise);
+      if (problem) problems.push(`${exercise.id}: ${problem}`);
     }
     expect(problems).toEqual([]);
   });
@@ -131,12 +131,12 @@ const remapped = [...all, ...shortest]
   .filter((d) => !lessonById.get(d.lessonId)!.course && /<Esc>|[HLY;]/.test(d.keys))
   .map((d) => ({ ...d, keys: d.keys.replaceAll("<Esc>", "jk") }));
 for (let part = 0; part < 2; part++) {
-  test(`every Vim drill can be solved with all keymaps on, part ${part + 1}`, async ({ page }) => {
+  test(`every Vim exercise can be solved with all keymaps on, part ${part + 1}`, async ({ page }) => {
     await withKeymaps(page);
     const problems: string[] = [];
-    for (const drill of remapped.filter((_, i) => i % 2 === part)) {
-      const problem = await play(page, { ...drill, par: tokens(drill.keys).length });
-      if (problem) problems.push(`${drill.id}: ${problem}`);
+    for (const exercise of remapped.filter((_, i) => i % 2 === part)) {
+      const problem = await play(page, { ...exercise, par: tokens(exercise.keys).length });
+      if (problem) problems.push(`${exercise.id}: ${problem}`);
     }
     expect(remapped.length).toBeGreaterThan(400);
     expect(problems).toEqual([]);
@@ -188,11 +188,11 @@ test("every example reaches its goal without a keyboard", async ({ page }) => {
   expect(without.filter((id) => !/^lazyvim|review$/.test(id) && id !== "save-quit")).toEqual([]);
 });
 
-test("a drill Vim would solve differently is reported", async ({ page }) => {
+test("an exercise Vim would solve differently is reported", async ({ page }) => {
   await page.goto("/tests/harness/index.html");
   await page.waitForFunction(() => "load" in window, null, { timeout: 5_000 });
   // Neovim keeps the closing brace on its own line here. The in-page engine does not.
-  const drill: Drill = {
+  const exercise: Exercise = {
     id: "planted",
     lessonId: "square-curly",
     prompt: "",
@@ -202,12 +202,12 @@ test("a drill Vim would solve differently is reported", async ({ page }) => {
     par: 3,
     goal: { kind: "text", doc: "if (x) {\n}" },
   };
-  expect(await play(page, drill)).toContain("di{ ended at");
+  expect(await play(page, exercise)).toContain("di{ ended at");
 });
 
 // The engine shows "1 lines yanked" for 1.5 seconds and "No match found" for 15.
 for (const first of ["yyp", "/zzz<CR>"]) {
-  test(`the notice after ${first} does not close the next drill's search prompt`, async ({ page }) => {
+  test(`the notice after ${first} does not close the next exercise's search prompt`, async ({ page }) => {
     await page.clock.install();
     await page.goto("/tests/harness/index.html");
     await page.waitForFunction(() => "load" in window, null, { timeout: 5_000 });

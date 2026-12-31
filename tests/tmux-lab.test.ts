@@ -7,7 +7,7 @@ import { bindingOf } from "../src/lab/tmux/keys.ts";
 import { tasks } from "../src/lab/tmux/tasks.ts";
 import type { Tmux } from "../src/lab/tmux/tmux.ts";
 import { lessons } from "../src/lessons/index.ts";
-import drills from "../src/data/drills.json" with { type: "json" };
+import exercises from "../src/data/exercises.json" with { type: "json" };
 
 /** A lab after these keys. */
 function after(...steps: string[]) {
@@ -32,7 +32,7 @@ const bottom = (tmux: Tmux) => rowsOf(tmux).at(-1);
 // ---- The lab against the lessons
 
 test("every tmux key of the lessons works in the lab", () => {
-  const taught = drills
+  const taught = exercises
     .filter(({ lessonId }) => lessons.find(({ id }) => id === lessonId)?.panel === "tmux")
     .map(({ keys }) => tokens(keys))
     .filter(([first]) => first === "<C-b>");

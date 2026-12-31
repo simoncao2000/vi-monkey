@@ -1,7 +1,7 @@
-import { press } from "../../generators/drills/press-keys.ts";
+import { press } from "../../generators/exercises/press-keys.ts";
 import { answer, expect, openLesson, test } from "./app.ts";
 
-test("an example plays its keys by itself, one at a time, until the drills start", async ({ page }) => {
+test("an example plays its keys by itself, one at a time, until the exercises start", async ({ page }) => {
   await page.goto("/lesson/till-char/");
   await page.getByRole("button", { name: "show example: t", exact: true }).click();
   const slots = page.locator(".example:visible .slots li");
@@ -100,7 +100,7 @@ test("an example opens and closes over a moment, also when you change your mind"
   expect(await box.evaluate((e: HTMLElement) => e.offsetHeight)).toBe(full);
 });
 
-test("an example during the drills starts the drill again when you come back to it", async ({ page }) => {
+test("an example during the exercises starts the exercise again when you come back to it", async ({ page }) => {
   await openLesson(page, "change-words");
   const keys = await answer(page);
   await press(page, keys[0]!);
@@ -110,7 +110,7 @@ test("an example during the drills starts the drill again when you come back to 
     .first()
     .click();
   await expect(page.locator(".example:visible .slots .hit").first()).toBeVisible();
-  await page.locator(".drill .stage").click();
+  await page.locator(".exercise .stage").click();
   await expect(page.locator(".example:visible")).toHaveCount(0);
   await expect(page.locator(".count")).toContainText(/^0 \//);
   // Also one that you closed yourself, because its text is still in the registers.
@@ -120,7 +120,7 @@ test("an example during the drills starts the drill again when you come back to 
   await expect(page.locator(".example:visible .slots .hit").first()).toBeVisible();
   await button.click();
   await expect(page.locator(".example:visible")).toHaveCount(0);
-  await page.locator(".drill .stage").click();
+  await page.locator(".exercise .stage").click();
   await expect(page.locator(".count")).toContainText(/^0 \//);
   await press(page, keys);
   await expect(page.locator(".message")).toHaveText("Clean");

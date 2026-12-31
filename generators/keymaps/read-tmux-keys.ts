@@ -70,7 +70,7 @@ const SHELL = {
   "tmux attach -t blog<CR>": 'Go back into the session named "blog"',
 };
 
-/** The key as the lessons write it, or undefined for arrow keys and others that the drills do not use. */
+/** The key as the lessons write it, or undefined for arrow keys and others that the exercises do not use. */
 const keyOf = (name: string) => {
   const key = name.replace(/^\\(?=.$)/, "");
   if (key.length === 1) return key;

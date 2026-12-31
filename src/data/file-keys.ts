@@ -1,4 +1,7 @@
-/** Keys that act on the file instead of the text. generators/drills/file-keys.lua checks in Neovim that each one does this. */
+/**
+ * Keys that act on the file instead of the text. generators/exercises/check-file-keys.lua checks in Neovim that each
+ * one does this.
+ */
 export const FILE_KEYS = {
   ":w<CR>": "Save",
   ":q<CR>": "Quit",

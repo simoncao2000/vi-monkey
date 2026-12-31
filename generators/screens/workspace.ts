@@ -109,7 +109,7 @@ function addSettings(base: string) {
   write(join(base, "config/nvim"), settings);
   copyFileSync(`${FILES}/init.lua`, join(base, "config/nvim/lua/config/lazy.lua"));
   copyFileSync("src/lab/lazyvim/nvim/lua/config/look.lua", join(base, "config/nvim/lua/config/look.lua"));
-  copyFileSync("generators/drills/private-clipboard.lua", join(base, "config/clipboard.lua"));
+  copyFileSync("generators/exercises/private-clipboard.lua", join(base, "config/clipboard.lua"));
   copyFileSync(`${FILES}/lazygit.yml`, join(base, "config/lazygit/config.yml"));
   // What the learner's settings file has, and what keeps the screen the same on every computer.
   writeFileSync(

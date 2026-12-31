@@ -1,7 +1,7 @@
 // Writes src/data/lazyvim.json: LazyVim's default keys, read from the installed LazyVim.
 import { writeFileSync } from "node:fs";
 import { tokens } from "../../src/keys.ts";
-import { neovim } from "../drills/run-in-neovim.ts";
+import { neovim } from "../exercises/run-in-neovim.ts";
 
 /** Keys that open or do something. Moves, edits and window sizes are left to Vim or to src/vim/lazyvim.ts. */
 const COMMAND = /^( |[HLKS]$|\[[bBdehHqtw[]$|\][bBdehHqtw\]]$|g([drIyDKx]|a[io])$|<C-[hjkls]>$)/;
@@ -74,7 +74,10 @@ const ACTIONS: Record<string, string> = {
   scroll_documentation_up: "Scroll the docs up",
   show_signature: "Signature Help",
 };
-/** Keys the drills cannot use: Tab moves the focus, arrow keys are off, and these start something else in a browser or on a Mac. */
+/**
+ * Keys the exercises cannot use: Tab moves the focus, arrow keys are off, and these start something else in a browser
+ * or on a Mac.
+ */
 const UNUSED = /Tab>|Up>|Down>|Mouse>|<S-|^<C-r>|^<C-w>|<C-Space>/i;
 
 const clean = (lhs: string) =>

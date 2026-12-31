@@ -10,7 +10,7 @@ const symbols = (doc: string) => {
   return names(doc).filter((n) => !WORDS.has(n.text) && !strings.some((s) => n.start > s.start && n.end < s.end));
 };
 /**
- * A command drill. LazyVim's own keymap decides what the keys do. The learner sees the recording made by
+ * A command exercise. LazyVim's own keymap decides what the keys do. The learner sees the recording made by
  * generators/screens/record-screens.ts, where `name` is under the cursor. The prompt is the one name for what the keys do, in every lesson.
  */
 export const commandOn =

@@ -1,7 +1,7 @@
-// Plays drills in Chrome, with the editor of the site.
+// Plays exercises in Chrome, with the editor of the site.
 import { chromium } from "@playwright/test";
 import { createServer } from "vite";
-import type { Drill } from "../../src/lessons/types.ts";
+import type { Exercise } from "../../src/lessons/types.ts";
 import { play } from "./press-keys.ts";
 
 const PAGES = 6;
@@ -14,8 +14,8 @@ export async function openChrome() {
   const url = `${server.resolvedUrls!.local[0]}tests/harness/index.html`;
   const browser = await chromium.launch({ channel: "chrome" });
   return {
-    /** Returns what went wrong with each drill, or null. */
-    async playAll(all: Drill[]) {
+    /** Returns what went wrong with each exercise, or null. */
+    async playAll(all: Exercise[]) {
       const problems: (string | null)[] = [];
       let next = 0;
       await Promise.all(

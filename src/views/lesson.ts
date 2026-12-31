@@ -22,7 +22,7 @@ const text = ({ title, intro, source, course }: Lesson, table: HTMLElement) =>
 const linkTo = ({ id, title }: Lesson, name: string) =>
   el("a", { class: "text-link", href: `/lesson/${id}/` }, `${name}: ${title.toLowerCase()}`);
 
-/** A lesson's text, and its drills below it. */
+/** A lesson's text, and its exercises below it. */
 export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
   const found = lessonById.get(id)!;
   const name = found.course ?? "vim";

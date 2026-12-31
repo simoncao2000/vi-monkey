@@ -43,7 +43,7 @@ export const quoted = (doc: string) => spans(doc, /"[^"\n]+"/g);
 
 export const MARKED = "Delete the marked text";
 
-/** A drill family over the shared snippets. */
+/** An exercise family over the shared snippets. */
 export const on =
   (build: (rng: Rng, doc: string) => (Omit<Draft, "doc"> & { doc?: string }) | null): Family =>
   (rng) => {

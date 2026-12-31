@@ -27,7 +27,7 @@ document.querySelector(".skip")!.addEventListener("click", (e) => {
   e.preventDefault();
   document.querySelector<HTMLElement>("#main")!.focus();
 });
-// Safari does not focus a clicked button, and then the next key would go to the drills. The button's own click comes
+// Safari does not focus a clicked button, and then the next key would go to the exercises. The button's own click comes
 // after this one, so it can still move the focus on.
 document.addEventListener(
   "click",
@@ -50,7 +50,7 @@ document.addEventListener("click", (e) => {
   )
     return;
   e.preventDefault();
-  // The open page's own link shows it again, so a lesson's row leads out of its drills.
+  // The open page's own link shows it again, so a lesson's row leads out of its exercises.
   if (link.pathname !== location.pathname) history.pushState(null, "", link.pathname);
   open();
 });

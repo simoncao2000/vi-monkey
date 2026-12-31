@@ -1,5 +1,5 @@
 -- Checks src/data/file-keys.ts against Neovim: presses the keys in a file window and looks at what happened to the file.
-local expected = vim.json.decode(table.concat(vim.fn.readfile(vim.env.DRILLS_IN), "\n"))
+local expected = vim.json.decode(table.concat(vim.fn.readfile(vim.env.EXERCISES_IN), "\n"))
 vim.o.swapfile = false
 vim.o.hidden = false -- a split then refuses to close with changes, as the last window always does
 local path = vim.fn.tempname()
@@ -23,5 +23,5 @@ for keys, name in pairs(expected) do
   if got ~= wants[name] then table.insert(wrong, keys .. ": " .. got) end
   if name == "Quit" and effect(keys, false) ~= "unsaved closed" then table.insert(wrong, keys .. " leaves an unchanged file open") end
 end
-vim.fn.writefile({ #wrong == 0 and "[]" or vim.json.encode(wrong) }, vim.env.DRILLS_OUT)
+vim.fn.writefile({ #wrong == 0 and "[]" or vim.json.encode(wrong) }, vim.env.EXERCISES_OUT)
 vim.cmd("qa!")

@@ -62,13 +62,13 @@ test("the logo stands still for those who asked for less motion", async ({ page 
   expect(await logoMoves(page)).toEqual([]);
 });
 
-test("the header stays in view, and the drills start below it", async ({ page }) => {
+test("the header stays in view, and the exercises start below it", async ({ page }) => {
   await page.goto("/lesson/till-char/");
   await page.getByRole("button", { name: "start the exercises" }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
   const header = (await page.locator(".top").boundingBox())!;
   expect(header.y).toBe(0);
-  await expect.poll(async () => (await page.locator(".drill-top").boundingBox())!.y).toBeGreaterThan(header.height);
+  await expect.poll(async () => (await page.locator(".exercise-top").boundingBox())!.y).toBeGreaterThan(header.height);
 });
 
 test("on a phone the links stay in view and the row with the name does not", async ({ page }) => {

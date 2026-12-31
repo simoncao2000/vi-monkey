@@ -1,4 +1,4 @@
-import { press } from "../../generators/drills/press-keys.ts";
+import { press } from "../../generators/exercises/press-keys.ts";
 import { expect, shownKeys, test } from "./app.ts";
 
 test("a timed run has one set for each course and part of Vim", async ({ page }) => {
@@ -17,10 +17,10 @@ test("a timed run has one set for each course and part of Vim", async ({ page })
   ]);
   await sets.filter({ hasText: "lazyvim" }).click();
   await expect(sets.filter({ hasText: "lazyvim" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".drill .prompt")).not.toBeEmpty();
+  await expect(page.locator(".exercise .prompt")).not.toBeEmpty();
 });
 
-test("the reset icon in a timed run resets the drill, not the run", async ({ page }) => {
+test("the reset icon in a timed run resets the exercise, not the run", async ({ page }) => {
   await page.clock.install();
   await page.goto("/run/");
   const clock = page.locator(".status strong");

@@ -1,12 +1,12 @@
-import { press } from "../../generators/drills/press-keys.ts";
+import { press } from "../../generators/exercises/press-keys.ts";
 import { answer, expect, openLesson, shownKeys, test } from "./app.ts";
 
-test("Enter starts the drills without typing into the first one", async ({ page }) => {
+test("Enter starts the exercises without typing into the first one", async ({ page }) => {
   await openLesson(page, "change-words");
   await expect(page.locator(".count")).toContainText(/^0 \//);
 });
 
-test("solving at par is clean and brings the next drill", async ({ page }) => {
+test("solving at par is clean and brings the next exercise", async ({ page }) => {
   await openLesson(page, "change-words");
   await press(page, await answer(page));
   await expect(page.locator(".message")).toHaveText("Clean");
@@ -14,7 +14,7 @@ test("solving at par is clean and brings the next drill", async ({ page }) => {
   await expect(page.locator(".count")).toContainText(/^0 \//);
 });
 
-test("extra keys still solve the drill and say how far over par", async ({ page }) => {
+test("extra keys still solve the exercise and say how far over par", async ({ page }) => {
   await openLesson(page, "change-words");
   const keys = await answer(page);
   await press(page, "lh" + keys);
@@ -28,7 +28,7 @@ test("a mistake can be undone with u", async ({ page }) => {
   await expect(page.locator(".message")).toHaveText("Solved, 2 over par");
 });
 
-test("showing the keys or starting over means the drill is not clean", async ({ page }) => {
+test("showing the keys or starting over means the exercise is not clean", async ({ page }) => {
   await openLesson(page, "change-words");
   let keys = await answer(page);
   await page.keyboard.press("Control+/");
@@ -45,7 +45,7 @@ test("showing the keys or starting over means the drill is not clean", async ({ 
   await expect(page.locator(".message")).toHaveText("Solved on another try");
 });
 
-test("the reset icon starts the drill again, also right after it is solved", async ({ page }) => {
+test("the reset icon starts the exercise again, also right after it is solved", async ({ page }) => {
   await openLesson(page, "lazyvim-files");
   const reset = page.getByRole("button", { name: "reset this exercise" });
   const keys = await shownKeys(page);
@@ -58,7 +58,7 @@ test("the reset icon starts the drill again, also right after it is solved", asy
   await reset.click();
   await expect(page.locator(".message")).toHaveText("");
   await expect(page.locator(".count")).toContainText(/^0 \//);
-  // Longer than a solved drill stays, so the old one can no longer bring the next.
+  // Longer than a solved exercise stays, so the old one can no longer bring the next.
   await page.waitForTimeout(2300);
   await expect(page.locator(".status")).toContainText(/^1\//);
   await press(page, keys.join(""));
@@ -130,7 +130,7 @@ test("the search prompt shows only the search", async ({ page }) => {
   await expect(page.getByText("JavaScript regexp")).toBeHidden();
 });
 
-test("a letter key also resumes the drill from a focused button", async ({ page }) => {
+test("a letter key also resumes the exercise from a focused button", async ({ page }) => {
   await openLesson(page, "change-words");
   await page.getByRole("button", { name: "start over" }).focus();
   await expect(page.locator(".resume")).toBeVisible();
@@ -216,7 +216,7 @@ test("a file command says what a wrong one is for, and ZZ counts as :wq", async 
   await expect(page.locator(".message")).toContainText("Save and quit");
 });
 
-test("scrolling with zz solves a drill on its own", async ({ page }) => {
+test("scrolling with zz solves an exercise on its own", async ({ page }) => {
   await openLesson(page, "scroll-line");
   const keys = await shownKeys(page);
   await press(page, "l");

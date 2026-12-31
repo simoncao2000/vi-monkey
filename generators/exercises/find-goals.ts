@@ -1,11 +1,13 @@
-// Finds what each drill has to reach.
-import type { Drill, Goal } from "../../src/lessons/types.ts";
-import { usesLazyVim, type Played } from "./draft-drills.ts";
+// Finds what each exercise has to reach.
+import type { Exercise, Goal } from "../../src/lessons/types.ts";
+import { usesLazyVim, type Played } from "./draft-exercises.ts";
 import { neovim } from "./run-in-neovim.ts";
 
 const HALF_PAGE = 7; // half of ROWS in src/vim/editor.ts
 
-/** What Neovim answers. `start` is where the drill begins, after its setup, or -1 when the setup changed the text. */
+/**
+ * What Neovim answers. `start` is where the exercise begins, after its setup, or -1 when the setup changed the text.
+ */
 type Result = {
   doc: string;
   cursor: number;
@@ -18,9 +20,9 @@ type Result = {
 };
 /** The commands that a lesson can use, by their keys. */
 export type CommandsFor = (lessonId: string) => Record<string, string>;
-export type Found = Pick<Drill, "goal" | "cursor"> | null;
+export type Found = Pick<Exercise, "goal" | "cursor"> | null;
 
-/** For drills that change neither the text nor the cursor: where the screen is, a mark, or a register. */
+/** For exercises that change neither the text nor the cursor: where the screen is, a mark, or a register. */
 function watchedGoal(name: string, { top, mark, register }: Result): Goal | null {
   if (top !== undefined) return { kind: "view", top };
   if (mark !== undefined) return { kind: "mark", name, pos: mark };
@@ -55,17 +57,17 @@ export async function findGoals(all: Played[], commandsFor: CommandsFor): Promis
     return name ? { goal: { kind: "command", name }, cursor: d.cursor } : null;
   });
   const left = all.map((d, i) => ({ d, i })).filter((_, i) => !out[i]);
-  // LazyVim takes about 60 ms per drill, so it gets three Neovims.
+  // LazyVim takes about 60 ms per exercise, so it gets three Neovims.
   await Promise.all(
     [false, true, true, true].map(async (forLazyVim, part) => {
       const mine = left
         .filter(({ d }) => usesLazyVim(d) === forLazyVim)
         .filter((_, n) => !forLazyVim || n % 3 === part - 1);
       if (mine.length === 0) return;
-      const results = await neovim<Result[]>("generators/drills/play-drafts.lua", {
+      const results = await neovim<Result[]>("generators/exercises/play-drafts.lua", {
         input: mine.map(({ d }) => d),
         lazyvim: forLazyVim,
-        env: { DRILLS_SCROLL: String(HALF_PAGE) },
+        env: { EXERCISES_SCROLL: String(HALF_PAGE) },
         timeout: 60_000,
       });
       mine.forEach(({ d, i }, n) => {

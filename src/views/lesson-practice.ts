@@ -1,8 +1,8 @@
 import { el } from "../dom.ts";
 import type { Lesson } from "../lessons/types.ts";
 import { createPlayer } from "../practice/player.ts";
-import { DRILLS_PER_LESSON, finishLesson, progressOf, shuffle, type Result } from "../practice/progress.ts";
-import { drills, getData, setData } from "../practice/store.ts";
+import { EXERCISES_PER_LESSON, finishLesson, progressOf, shuffle, type Result } from "../practice/progress.ts";
+import { exercises, getData, setData } from "../practice/store.ts";
 import { drawTheme } from "../settings.ts";
 import { lessonSummary } from "./lesson-summary.ts";
 
@@ -21,20 +21,20 @@ export function createPractice({ lesson, after, stopExample, onFinished, signal 
   const root = el("section", { class: "practice", "aria-label": "Exercises" });
   const toView = () => root.scrollIntoView({ block: "start" });
 
-  /** Ten new drills, or all of them where the lesson has fewer. The first one waits behind a button. */
+  /** Ten new exercises, or all of them where the lesson has fewer. The first one waits behind a button. */
   function setUp() {
-    const queue = shuffle(drills.filter((d) => d.lessonId === lesson.id)).slice(0, DRILLS_PER_LESSON);
+    const queue = shuffle(exercises.filter((d) => d.lessonId === lesson.id)).slice(0, EXERCISES_PER_LESSON);
     const results: Result[] = [];
     const count = () =>
       player.status.replaceChildren(el("strong", {}, `${results.length + 1}/${queue.length}`), ` ${lesson.title}`);
     const next = () => {
-      const drill = queue[results.length];
-      if (!drill) {
+      const exercise = queue[results.length];
+      if (!exercise) {
         player.stop();
         return finish(results);
       }
       count();
-      player.play(drill);
+      player.play(exercise);
     };
     const start = () => {
       next();

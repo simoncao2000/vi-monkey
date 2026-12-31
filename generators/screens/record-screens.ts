@@ -1,11 +1,12 @@
-// Writes src/data/screens.json: real LazyVim and tmux screens, before each command in the drills and after each of its keys.
+// Writes src/data/screens.json: real LazyVim and tmux screens, before each command in the exercises and after each of
+// its keys.
 // Each command gets a new LazyVim in its own copy of a sample project, inside tmux. Your own setup is only read.
 // It also makes src/terminal/icons.woff2, the characters in those screens that the page's font lacks.
 // Run it with keys to record only those again: node generators/screens/record-screens.ts " e" "tree a"
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir, hostname, userInfo } from "node:os";
 import { lessonById } from "../../src/lessons/index.ts";
-import type { Drill } from "../../src/lessons/types.ts";
+import type { Exercise } from "../../src/lessons/types.ts";
 import { tokens } from "../../src/keys.ts";
 import keymap from "../../src/data/lazyvim.json" with { type: "json" };
 import { startsOf } from "../../src/vim/commands.ts";
@@ -20,10 +21,10 @@ const AT_ONCE = 6;
 
 // ---- What to record
 
-const drills = JSON.parse(readFileSync("src/data/drills.json", "utf8")) as Drill[];
+const exercises = JSON.parse(readFileSync("src/data/exercises.json", "utf8")) as Exercise[];
 const all = [
   ...new Set(
-    drills.flatMap((d) => {
+    exercises.flatMap((d) => {
       const { panel, course } = lessonById.get(d.lessonId)!;
       return course && d.goal.kind === "command" ? [screenId(panel, d.keys)] : [];
     }),
@@ -33,7 +34,7 @@ const only = process.argv.slice(2);
 const unknown = [...only, ...Object.keys(scenes)].filter(
   (id) => !all.includes(id) && !["tree", "picker", "menu", "tmux", "copy"].includes(id),
 );
-if (unknown.length) throw new Error(`No drill uses ${unknown.map((id) => `"${id}"`).join(", ")}`);
+if (unknown.length) throw new Error(`No exercise uses ${unknown.map((id) => `"${id}"`).join(", ")}`);
 const wanted = only.length ? only : all;
 
 /** What opens that menu here. The other windows take their text in Insert mode, and tmux has none. */

@@ -7,12 +7,12 @@ const cleanIn = (results: Result[]) => results.filter((r) => r.clean).length;
 
 /** How each lesson went, the weakest first. */
 const byLesson = (results: Result[]) =>
-  [...Map.groupBy(results, (r) => r.drill.lessonId)]
+  [...Map.groupBy(results, (r) => r.exercise.lessonId)]
     .map(([id, own]) => ({ title: lessonById.get(id)!.title, solved: own.length, clean: cleanIn(own) }))
     .toSorted((a, b) => a.clean / a.solved - b.clean / b.solved);
 
 function figures(results: Result[], seconds: number) {
-  const extra = results.reduce((sum, r) => sum + Math.max(0, r.typed.length - r.drill.par), 0);
+  const extra = results.reduce((sum, r) => sum + Math.max(0, r.typed.length - r.exercise.par), 0);
   const all = {
     "exercises per minute": Math.round((results.length * 60) / seconds),
     clean: `${Math.round((100 * cleanIn(results)) / results.length)}%`,

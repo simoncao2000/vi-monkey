@@ -17,7 +17,7 @@
     "import/no-unassigned-import": "off",
     // Terminal codes start with a control character.
     "eslint/no-control-regex": "off",
-    // Code in the drills is plain ASCII, so a letter is always one character.
+    // Code in the exercises is plain ASCII, so a letter is always one character.
     "typescript/no-misused-spread": "off",
     // Data from JSON files and from the Vim engine has no better types.
     "typescript/no-unsafe-type-assertion": "off",

@@ -1,8 +1,8 @@
 import { el } from "../dom.ts";
 import { lessonById } from "../lessons/index.ts";
 import { createPlayer } from "../practice/player.ts";
-import { dueLessons, finishReview, reviewDrills, type Result } from "../practice/progress.ts";
-import { drills, getData, setData } from "../practice/store.ts";
+import { dueLessons, finishReview, reviewExercises, type Result } from "../practice/progress.ts";
+import { exercises, getData, setData } from "../practice/store.ts";
 import { drawTheme } from "../settings.ts";
 import { solutions } from "./results.ts";
 
@@ -60,17 +60,17 @@ export function review(root: HTMLElement, signal: AbortSignal) {
     return;
   }
 
-  const queue = reviewDrills(due, drills);
+  const queue = reviewExercises(due, exercises);
   const results: Result[] = [];
   const next = () => {
-    const drill = queue[results.length];
-    if (!drill) {
+    const exercise = queue[results.length];
+    if (!exercise) {
       player.stop();
       drawTheme();
       return finish();
     }
     player.status.replaceChildren(el("strong", {}, `${results.length + 1}/${queue.length}`), " Review");
-    player.play(drill);
+    player.play(exercise);
   };
   const player = createPlayer({ pause: 450, look: 1000, signal, onSolved: (r) => (results.push(r), next()) });
 

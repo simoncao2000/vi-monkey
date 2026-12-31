@@ -33,7 +33,7 @@ test("back and next walk through the chapters, and the list marks and shows the 
   await expect(page.locator("h1")).toHaveText("Record a macro");
 });
 
-test("the open lesson's own row leads out of its drills", async ({ page }) => {
+test("the open lesson's own row leads out of its exercises", async ({ page }) => {
   await openLesson(page, "change-words");
   await page.locator(".chapters [aria-current]").click();
   await expect(page.locator("h1")).toHaveText("Change words");
@@ -46,12 +46,12 @@ test("the chapters list closes, and stays closed", async ({ page }) => {
   const toggle = page.getByRole("button", { name: "chapters" });
   const list = page.locator(".chapters");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  const width = async () => (await page.locator(".drill").boundingBox())!.width;
+  const width = async () => (await page.locator(".exercise").boundingBox())!.width;
   const before = await width();
   await toggle.click();
   await expect(list).toBeHidden();
   expect(await width()).toBeGreaterThan(before);
-  // The lesson is in the middle then, and its text, its drill and the footer have the same edges.
+  // The lesson is in the middle then, and its text, its exercise and the footer have the same edges.
   await page.setViewportSize({ width: 1700, height: 900 });
   const edges = (part: string) =>
     page.locator(part).evaluate((e) => [e.getBoundingClientRect().left, innerWidth - e.getBoundingClientRect().right]);
@@ -116,12 +116,12 @@ test("the link to every key stays at the bottom of the chapters", async ({ page 
   expect(last.y + last.height).toBeLessThan((await link.boundingBox())!.y);
 });
 
-test("the chapters list finds a lesson by its key or its name, also during a drill", async ({ page }) => {
+test("the chapters list finds a lesson by its key or its name, also during an exercise", async ({ page }) => {
   await openLesson(page, "words");
   const search = page.getByRole("searchbox", { name: "find a key or a lesson" });
   const rows = page.locator(".chapters li:visible");
   await search.click();
-  // Typed key by key: the drill must not take them.
+  // Typed key by key: the exercise must not take them.
   await page.keyboard.type("ctrl+v");
   await expect(search).toHaveValue("ctrl+v");
   await expect(rows).toHaveCount(2);

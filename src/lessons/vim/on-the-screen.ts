@@ -5,7 +5,7 @@ import type { Draft, Family } from "../types.ts";
 const HEIGHT = 14;
 
 // ROWS in src/vim/editor.ts
-/** Starts with the cursor well away from `target`, so no drill begins at its goal. */
+/** Starts with the cursor well away from `target`, so no exercise begins at its goal. */
 const screens =
   (target: number, draft: Omit<Draft, "doc" | "cursor" | "top">): Family =>
   (rng) => {

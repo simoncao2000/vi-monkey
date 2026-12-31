@@ -16,7 +16,7 @@ export type Session = Awaited<ReturnType<typeof start>>;
 
 /** Ends every program that runs from this folder, before the folder goes. */
 const stop = (folder: string) => {
-  // The tmux of a drill runs on its own, so it has to be told.
+  // The tmux of an exercise runs on its own, so it has to be told.
   for (const name of existsSync(folder) ? readdirSync(folder).filter((n) => n.startsWith("tmux-")) : [])
     spawnSync("tmux", ["-S", join(folder, name, "default"), "kill-server"], { stdio: "ignore" });
   // Neovim is not asked. If its folder goes while it quits, it shows an error and waits for a key forever.

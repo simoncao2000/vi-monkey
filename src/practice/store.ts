@@ -1,8 +1,8 @@
-import drillsJson from "../data/drills.json" with { type: "json" };
-import type { Drill } from "../lessons/types.ts";
+import exercisesJson from "../data/exercises.json" with { type: "json" };
+import type { Exercise } from "../lessons/types.ts";
 import { load, save, type Data } from "./progress.ts";
 
-export const drills = drillsJson as Drill[];
+export const exercises = exercisesJson as Exercise[];
 
 let data = load(localStorage);
 export const getData = () => data;
