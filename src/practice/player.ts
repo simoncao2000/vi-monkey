@@ -18,25 +18,36 @@ import { addShortcuts } from "./shortcuts.ts";
 type Options = {
   /** How long the solved state stays before the next exercise. Keys pressed meanwhile are ignored. */
   pause: number;
-  /** How long to show what a LazyVim or tmux command did. Any key moves on sooner. */
+  /**
+   * How long to show what a LazyVim or tmux command did. Any key moves on sooner. Left out, the next exercise follows at
+   * once.
+   */
   look?: number;
+  /** A question of an exam: a limit on the keys, and no hints or second try. */
   exam?: boolean;
   onFirstKey?: () => void;
   onSolved: (result: Result) => void;
+  /** Replaces "restart this exercise", for example to restart a timed run. */
   onRestart?: () => void;
   restartLabel?: string;
+  /** The prompt is the page's heading, unless the page has one of its own. */
   heading?: "h1" | "h2";
+  /** Covers the exercise that `preview` shows, until `play`. */
   door?: HTMLElement;
+  /** The learner has come to the exercise, for the first time or again. */
   onEnter?: () => void;
   signal: AbortSignal;
 };
 
+/** One go at an exercise. A reset begins another one. */
 type Attempt = {
   exercise: Exercise;
   phase: "waiting" | "typing" | "solved";
   pressed: string[];
+  /** The keys in the slots: all of them, except wrong ones in an exercise on a command. */
   kept: string[];
   inserting: boolean;
+  /** The way through the exercise, when a program runs it. */
   way?: ReturnType<typeof createWay>;
 };
 
@@ -81,7 +92,9 @@ export function createPlayer(options: Options) {
   const { root, message, box, stage } = view;
 
   let now: Attempt;
+  /** What counts over all attempts at an exercise. */
   let turn = { helped: false, retried: false, startedAt: 0 };
+  /** Says that the right keys did nothing. */
   let elsewhere = 0;
 
   const live = createLive(
@@ -91,6 +104,7 @@ export function createPlayer(options: Options) {
         if (message.textContent === STARTING) message.textContent = "";
       },
       ran,
+      // Without the program, the exercise starts again, with recorded screens if it has to.
       ended: () => now.phase !== "solved" && reset(),
     },
     signal,
@@ -121,6 +135,7 @@ export function createPlayer(options: Options) {
     view.showExercise(exercise);
     if (!way)
       live.warmUp(id, () => {
+        // The recorded screen looks the same, so between two commands the program can take its place.
         const count = exam ? now.pressed.length : now.kept.length;
         if (
           enter &&
@@ -131,6 +146,7 @@ export function createPlayer(options: Options) {
         )
           reset();
       });
+    // A program that runs already shows its next screen at once.
     if (!way || !live.ready()) view.showAfter(exercise, "");
     if (way) live.start(id!);
     else live.stop();
@@ -170,6 +186,7 @@ export function createPlayer(options: Options) {
         soFar !== "" && !exercise.keys.startsWith("tmux")
           ? "Not that key. Go on from here, or press esc to begin again."
           : "Not that key. This is a recording, so only the right keys work.";
+    // A wrong key shows what it opens too. Without a picture of that, the screen stays with the right keys.
     view.showAfter(exercise, ...(right ? [] : [tried]), soFar, "");
     kept.length = tokens(soFar).length;
     drawSlots();
@@ -181,7 +198,9 @@ export function createPlayer(options: Options) {
     const { right, done } = now.way!.press(token);
     now.kept = right;
     clearTimeout(elsewhere);
+    // Such as in insert mode, or in a window that another key opened.
     if (done) elsewhere = window.setTimeout(() => live.ready() && (message.textContent = ELSEWHERE), 1000);
+    // Most of the time a program waits already.
     window.setTimeout(() => {
       if (now.way && now.phase === "typing" && !live.ready() && !message.textContent) message.textContent = STARTING;
     }, 500);
@@ -226,6 +245,7 @@ export function createPlayer(options: Options) {
     root.dataset.result = clean ? "clean" : "solved";
     message.textContent = text;
     const look = recordingId(exercise) ? options.look : undefined;
+    // The command may have other keys than the recorded ones.
     if (look && !way) view.showAfter(exercise, exercise.keys);
     pause.start(look ?? options.pause, () => options.onSolved(result), look !== undefined);
   }
@@ -240,6 +260,7 @@ export function createPlayer(options: Options) {
   /** Also takes back an exercise that was just solved, before the next one comes. */
   function reset() {
     pause.stop();
+    // Seeing the exercise again is a second try, so it can no longer be clean.
     if (now.pressed.length > 0) turn.retried = true;
     start(now.exercise);
   }
@@ -247,12 +268,15 @@ export function createPlayer(options: Options) {
   function showHint() {
     if (exam || now.phase === "solved") return;
     turn.helped = true;
+    // Keys that lead elsewhere would leave no room for the right ones.
     if (!now.exercise.keys.startsWith(now.kept.join(""))) start(now.exercise);
     drawSlots();
     editor.focus();
   }
 
   // A solved exercise must not react to keys that were already on their way. This runs before the editor's own listener.
+  // A solved exercise must not react to keys that were already on their way. This runs before the editor's own
+  // listener.
   stage.addEventListener(
     "keydown",
     (e) => {
@@ -274,12 +298,14 @@ export function createPlayer(options: Options) {
   return {
     root,
     status: view.status,
+    /** Shows an exercise behind the door. */
     preview(first: Exercise) {
       root.classList.add("shut", "away");
       box.inert = true;
       stage.append(options.door!);
       start(first, false);
     },
+    /** The same exercise from its start, and not as another try. */
     reload: () => start(now.exercise),
     play(next: Exercise) {
       turn = { helped: false, retried: false, startedAt: performance.now() };
