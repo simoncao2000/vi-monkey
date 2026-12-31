@@ -27,6 +27,7 @@ type Options = {
   restartLabel?: string;
   onRestart: () => void;
   onReset: () => void;
+  onSkip?: () => void;
   onHint: () => void;
 };
 
@@ -34,7 +35,7 @@ type Options = {
 export function createPlayerView({ heading = "h1", restartLabel = "start over", ...on }: Options) {
   const status = el("p", { class: "status" });
   const prompt = el(heading, { class: "prompt" });
-  const slots = createSlots();
+  const slots = createSlots(!!on.onSkip);
   const mode = el("p", { class: "mode" });
   const message = el("p", { class: "message", role: "status" });
   const box = el("div", { class: "editor" });
@@ -56,7 +57,7 @@ export function createPlayerView({ heading = "h1", restartLabel = "start over", 
   const root = el(
     "section",
     { class: "exercise" },
-    el("div", { class: "exercise-top" }, status, resetButton),
+    el("div", { class: "exercise-top" }, status, !on.onSkip && resetButton),
     prompt,
     stage,
     el("div", { class: "typed" }, ...slots.parts, mode),
@@ -64,8 +65,10 @@ export function createPlayerView({ heading = "h1", restartLabel = "start over", 
     el(
       "div",
       { class: "controls" },
-      control(restartLabel, "ctrl+enter", () => on.onRestart()),
-      control("hints", "ctrl+/", () => on.onHint()),
+      on.onSkip
+        ? el("button", { type: "button", class: "quiet", onclick: on.onSkip }, "skip question")
+        : control(restartLabel, "ctrl+enter", () => on.onRestart()),
+      !on.onSkip && control("hints", "ctrl+/", () => on.onHint()),
     ),
   );
 

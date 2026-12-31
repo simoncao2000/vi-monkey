@@ -21,6 +21,8 @@ export type Data = {
   lessons: Record<string, LessonProgress>;
   runs: Run[];
   /** How many tasks of each lab are done. Older saves do not have it. */
+  /** Best number right in each chapter exam. */
+  exams?: Record<string, number>;
   labs?: Record<string, number>;
 };
 /** `typed` is every key pressed on the exercise, in order. `ms` counts from when the exercise appears. */

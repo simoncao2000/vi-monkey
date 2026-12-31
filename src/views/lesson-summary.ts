@@ -1,4 +1,5 @@
 import { el, seconds } from "../dom.ts";
+import { nextFrom } from "../lessons/chapters.ts";
 import type { Lesson } from "../lessons/types.ts";
 import { cleanToPass, timeOf, type LessonProgress, type Result } from "../practice/progress.ts";
 import { solutions } from "./results.ts";
@@ -36,15 +37,6 @@ function times({ results, passed, before: { fastestMs: record } }: Round) {
   );
 }
 
-const onwardTo = (after: Lesson | undefined) =>
-  after
-    ? el(
-        "a",
-        { class: "button", href: `/lesson/${after.id}/`, "data-primary": true },
-        `next: ${after.title.toLowerCase()}`,
-      )
-    : el("a", { class: "button", href: "/run/", "data-primary": true }, "start a run");
-
 /** How a round of a lesson went. `primary` is the button to go on with. */
 export function lessonSummary(round: Round) {
   const { lesson, after, results, passed, onAgain } = round;
@@ -53,7 +45,8 @@ export function lessonSummary(round: Round) {
     { type: "button", class: passed ? "button second" : "button", "data-primary": !passed, onclick: onAgain },
     passed ? "practise again" : "try again",
   );
-  const onward = passed && onwardTo(after);
+  const next = nextFrom(lesson, after);
+  const onward = passed && el("a", { class: "button", href: next.href, "data-primary": true }, `next: ${next.title}`);
   const root = el(
     "div",
     { class: "summary" },

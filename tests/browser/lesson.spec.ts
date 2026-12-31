@@ -88,10 +88,10 @@ test("each course has its own chapters and progress", async ({ page }) => {
   await page.goto("/");
   const list = page.getByRole("navigation", { name: "Chapters" });
   await expect(page.locator("h1")).toHaveText("Learn Vim by pressing the keys");
-  await expect(list.locator("li")).toHaveCount(69);
+  await expect(list.locator("li")).toHaveCount(89);
   await expect(list.locator("h2").nth(1)).toHaveText("2. Into insert mode");
   await page.getByRole("navigation", { name: "Courses" }).getByRole("link", { name: "lazyvim" }).click();
   await expect(page.locator("h1")).toHaveText("Learn LazyVim's keymaps");
-  await expect(list.locator("li")).toHaveCount(47); // 46 lessons and the lab
+  await expect(list.locator("li")).toHaveCount(62); // 46 lessons, 15 exams and the lab
   await expect(list.getByRole("link", { name: /^passed / })).toHaveCount(1);
 });

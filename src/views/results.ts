@@ -1,4 +1,5 @@
 import { el } from "../dom.ts";
+import { lessonById } from "../lessons/index.ts";
 import { marksFor } from "../vim/goals.ts";
 import { label, tokens } from "../keys.ts";
 import type { Exercise } from "../lessons/types.ts";
@@ -63,36 +64,52 @@ const keysRow = (name: string, keys: string[], kind = "") => [
 ];
 
 /** Every exercise just played, with the keys you used next to the shortest solution. Most wasted keys first. */
-export function solutions(results: Result[]) {
+export function solutions(results: Result[], exam = false) {
   if (results.length === 0) return null;
   const wasted = (r: Result) => r.typed.length - tokens(bestOf(r.exercise)).length;
   return el(
     "section",
     { class: "solutions" },
-    el("h2", {}, "Shortest solutions"),
+    el("h2", {}, exam ? "Your answers" : "Shortest solutions"),
     el(
       "ol",
       {},
-      ...results
-        .toSorted((a, b) => wasted(b) - wasted(a))
-        .map(({ exercise, typed }) => {
-          const best = tokens(bestOf(exercise));
-          const matched = typed.length <= best.length;
-          return el(
-            "li",
+      ...(exam ? results : results.toSorted((a, b) => wasted(b) - wasted(a))).map(({ exercise, typed, clean }) => {
+        const best = tokens(bestOf(exercise));
+        const matched = typed.length <= best.length;
+        return el(
+          "li",
+          {},
+          el("p", {}, exam && el("strong", {}, clean ? "Right. " : "Missed. "), exercise.prompt),
+          exercise.goal.kind !== "command" && exercise.goal.kind !== "view" && peek(exercise),
+          el(
+            "dl",
             {},
-            el("p", {}, exercise.prompt),
-            exercise.goal.kind !== "command" && exercise.goal.kind !== "view" && peek(exercise),
+            ...keysRow("you", typed),
+            ...(exam
+              ? keysRow("answer", tokens(exercise.keys), "best")
+              : matched
+                ? []
+                : keysRow("shortest", best, "best")),
+            ...(!exam && exercise.best && typed.join("") !== exercise.keys
+              ? keysRow("lesson", tokens(exercise.keys))
+              : []),
+          ),
+          exam &&
+            !clean &&
             el(
-              "dl",
-              {},
-              ...keysRow("you", typed),
-              ...(matched ? [] : keysRow("shortest", best, "best")),
-              ...(exercise.best && typed.join("") !== exercise.keys ? keysRow("lesson", tokens(exercise.keys)) : []),
+              "p",
+              { class: "note" },
+              "Lesson: ",
+              el(
+                "a",
+                { class: "text-link", href: `/lesson/${exercise.lessonId}/` },
+                lessonById.get(exercise.lessonId)!.title,
+              ),
             ),
-            matched && el("p", { class: "note" }, "No shorter solution is known."),
-          );
-        }),
+          !exam && matched && el("p", { class: "note" }, "No shorter solution is known."),
+        );
+      }),
     ),
   );
 }

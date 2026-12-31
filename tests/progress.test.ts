@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { finishExam } from "../src/practice/exam.ts";
 import { reached } from "../src/vim/goals.ts";
 import { label, tokens } from "../src/keys.ts";
 import type { Exercise } from "../src/lessons/types.ts";
@@ -148,4 +149,15 @@ test("a scroll goal allows half a line, not a whole one", () => {
   const at = { doc: "x", cursor: 0, from: 0, to: 0, mode: "normal", command: null } as const;
   expect(reached({ kind: "view", top: 9 }, { ...at, watched: 9.5 })).toBe(true);
   expect(reached({ kind: "view", top: 9 }, { ...at, watched: 10 })).toBe(false);
+});
+
+test("an old save gains only its best exam score, even after a failed retry", () => {
+  const old = { ...none, lessons: { words: progressOf(none, "words") }, labs: { tmux: 2 } };
+  const store = storage({ "vimmonkey.v1": JSON.stringify(old) });
+  const first = finishExam(load(store), "vim-first-steps", results("words", 8, 2));
+  expect(first.right).toBe(8);
+  save(store, first.data);
+  const retry = finishExam(load(store), "vim-first-steps", results("words", 3, 7));
+  expect(retry.right).toBe(3);
+  expect(retry.data).toEqual({ ...old, exams: { "vim-first-steps": 8 } });
 });

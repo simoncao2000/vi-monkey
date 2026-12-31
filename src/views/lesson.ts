@@ -1,4 +1,5 @@
 import { el, withKeys } from "../dom.ts";
+import { nextFrom } from "../lessons/chapters.ts";
 import { courses, lessonById } from "../lessons/index.ts";
 import type { Lesson } from "../lessons/types.ts";
 import { withChapters } from "./chapters.ts";
@@ -30,6 +31,7 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
   const before = course[course.indexOf(found) - 1];
   const after = course[course.indexOf(found) + 1];
 
+  const next = nextFrom(found, after);
   const table = keyTable(found, signal);
   const practice = createPractice({
     lesson: found,
@@ -44,7 +46,12 @@ export function lesson(root: HTMLElement, signal: AbortSignal, id: string) {
     found,
     text(found, table.root),
     practice.root,
-    el("div", { class: "steps" }, before ? linkTo(before, "back") : el("span"), after ? linkTo(after, "next") : null),
+    el(
+      "div",
+      { class: "steps" },
+      before ? linkTo(before, "back") : el("span"),
+      el("a", { class: "text-link", href: next.href }, `next: ${next.title}`),
+    ),
   );
 
   root.focus({ preventScroll: true });

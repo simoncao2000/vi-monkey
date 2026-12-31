@@ -32,8 +32,9 @@ test("the sitemap lists every lesson and leaves out the reader's own pages", () 
     expect.arrayContaining(["/", "/lazyvim/", "/tmux/", "/vim-keys/", ...lessons.map((l) => `/lesson/${l.id}/`)]),
   );
   expect(listed().filter((path) => /review\/$|stats/.test(path) && !path.startsWith("/lesson/"))).toEqual([]);
+  expect(listed().filter((path) => path.startsWith("/exam/"))).toEqual([]);
   expect(read("robots.txt")).toContain("Sitemap: https://example.com/sitemap.xml");
-  for (const file of ["review/index.html", "stats/index.html", "404.html"])
+  for (const file of ["exam/vim-first-steps/index.html", "review/index.html", "stats/index.html", "404.html"])
     expect(read(file)).toContain('name="robots" content="noindex"');
 });
 

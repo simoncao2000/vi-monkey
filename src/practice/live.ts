@@ -37,12 +37,13 @@ export function createLive(events: Required<Events>, signal: AbortSignal) {
   let turn = 0;
   /** The exercise that is about to start, and the keys that came before it did. */
   let next: string | undefined;
+  let starting: Promise<void> | undefined;
   let early: string[] = [];
 
   function stop() {
     turn++;
     program?.stop();
-    program = next = undefined;
+    program = next = starting = undefined;
     early = [];
   }
   signal.addEventListener("abort", stop);
@@ -82,7 +83,12 @@ export function createLive(events: Required<Events>, signal: AbortSignal) {
       if (next === id) return void (early = []);
       stop();
       next = id;
-      void start(id, programOf(id)!);
+      starting = start(id, programOf(id)!);
+    },
+    /** Waits until the program has started and processed pending keys. */
+    async flush() {
+      await starting;
+      await program?.flush?.();
     },
     /** Whether a program is there to take keys. */
     ready: () => program !== undefined,

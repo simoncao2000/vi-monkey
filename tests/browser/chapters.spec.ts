@@ -27,6 +27,8 @@ test("back and next walk through the chapters, and the list marks and shows the 
   await page.getByRole("link", { name: "next: record a macro" }).click();
   await expect(current).toContainText("Record a macro");
   await page.getByRole("link", { name: "next: " }).click();
+  await expect(current).toHaveText("Exam");
+  await page.getByRole("link", { name: "next: tags" }).click();
   await expect(current).toContainText("Tags");
   await expect(current).toBeInViewport({ ratio: 1 });
   await page.getByRole("link", { name: "back: record a macro" }).click();
@@ -131,7 +133,11 @@ test("the chapters list finds a lesson by its key or its name, also during an ex
   await expect(rows).toHaveCount(0);
   await expect(page.locator(".chapters")).toContainText("No lesson has that key or name.");
   await search.fill("");
-  await expect(rows).toHaveCount(69);
+  await expect(rows).toHaveCount(89);
+  await search.fill("e");
+  await expect(rows.filter({ hasText: "Exam" })).toHaveCount(0);
+  await search.fill("exam");
+  await expect(rows).toHaveCount(20);
   await search.fill("whole lines");
   await rows.first().click();
   await expect(page.locator("h1")).toHaveText("Whole lines");

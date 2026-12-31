@@ -110,7 +110,16 @@ test("each page has its own address and title, and the back button and old links
 
 test("every kind of page fits a small phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 600 });
-  for (const path of ["/tmux/", "/lesson/words/", "/vim-keys/", "/run/", "/stats/", "/settings/", "/feedback/"]) {
+  for (const path of [
+    "/tmux/",
+    "/lesson/words/",
+    "/exam/vim-first-steps/",
+    "/vim-keys/",
+    "/run/",
+    "/stats/",
+    "/settings/",
+    "/feedback/",
+  ]) {
     await page.goto(path);
     await expect(page.locator("h1").first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);

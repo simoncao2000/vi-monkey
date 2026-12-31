@@ -71,6 +71,7 @@ export function startNeovim() {
     ready: Promise.all([call("nvim_ui_attach", COLUMNS, ROWS, { rgb: true, ext_linegrid: true }), loaded]),
     heard,
     press: (key: string) => send({ call: [2, "nvim_input", [key === "<" ? "<lt>" : key]] }),
+    flush: () => call("nvim_eval", "1"),
     lua: (code: string, ...values: unknown[]) => call("nvim_exec_lua", code, values),
     /** Waits until nothing on the screen has moved for `quiet` milliseconds. */
     async still(quiet: number, most: number) {

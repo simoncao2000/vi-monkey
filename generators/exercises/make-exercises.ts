@@ -11,6 +11,7 @@ import { exportTmuxKeys } from "../keymaps/read-tmux-keys.ts";
 import { draftExercises, usesLazyVim, WANTED } from "./draft-exercises.ts";
 import { findGoals, type CommandsFor } from "./find-goals.ts";
 import { addShorterKeys } from "./find-shorter-keys.ts";
+import { makeExams } from "./make-exams.ts";
 import { openChrome } from "./play-in-chrome.ts";
 import { neovim } from "./run-in-neovim.ts";
 
@@ -59,7 +60,11 @@ const kept = lessons.flatMap(choose);
 if (process.exitCode) process.exit();
 
 await addShorterKeys(kept, commandsFor, chrome);
-await chrome.close();
+try {
+  await makeExams(commandsFor, chrome);
+} finally {
+  await chrome.close();
+}
 
 writeFileSync("src/data/exercises.json", `[\n${kept.map((d) => JSON.stringify(d)).join(",\n")}\n]\n`);
 console.log(

@@ -1,8 +1,9 @@
 import { el, keyList } from "../dom.ts";
+import { examId } from "../lessons/chapters.ts";
 import { courses } from "../lessons/index.ts";
 import type { Lesson } from "../lessons/types.ts";
-import { progressOf } from "../practice/progress.ts";
-import { getData } from "../practice/store.ts";
+import { cleanToPass, progressOf } from "../practice/progress.ts";
+import { exams, getData } from "../practice/store.ts";
 import { getSettings, setSettings } from "../settings.ts";
 import { tmuxSettings } from "./keys.ts";
 
@@ -34,7 +35,7 @@ const finds = (typed: string, { keys, title, section }: Lesson) =>
   (typed.length > 1 && `${title} ${section}`.toLowerCase().includes(typed.toLowerCase()));
 
 /** What is next to the list. */
-type Current = Lesson | "lab" | null;
+type Current = Lesson | string | null;
 
 /** Where the reader left the list, so it does not jump when another lesson opens. */
 let scrolled = 0;
@@ -52,10 +53,15 @@ function chapterSections(name: keyof typeof courses) {
   const chapters = [...new Set(lessons.map((l) => l.section))].map((section, i) => {
     const own = lessons.filter((l) => l.section === section);
     const rows = own.map(row);
-    const chapter = el("section", {}, el("h2", {}, `${i + 1}. ${section}`), el("ul", {}, ...rows));
+    const id = examId(name, section);
+    const link = el("a", { href: `/exam/${id}/` }, el("span", { class: "title" }, "Exam"));
+    links.set(id, link);
+    const examRow = el("li", {}, link);
+    const chapter = el("section", {}, el("h2", {}, `${i + 1}. ${section}`), el("ul", {}, ...rows, examRow));
     const filter = (typed: string) => {
       rows.forEach((r, n) => (r.hidden = !finds(typed, own[n]!)));
-      chapter.hidden = rows.every((r) => r.hidden);
+      examRow.hidden = !!typed && !(typed.length > 1 && `exam ${section}`.toLowerCase().includes(typed.toLowerCase()));
+      chapter.hidden = examRow.hidden && rows.every((r) => r.hidden);
     };
     return { chapter, filter };
   });
@@ -112,7 +118,11 @@ function chapterList(name: keyof typeof courses) {
     for (const [of, link] of links) {
       if (of === current) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
-      if (typeof of !== "object" || !of || !progressOf(data, of.id).passed || link.classList.contains("done")) continue;
+      const questions = typeof of === "string" ? exams[of] : undefined;
+      const passed = questions
+        ? (data.exams?.[of as string] ?? 0) >= cleanToPass(questions.length)
+        : typeof of === "object" && !!of && progressOf(data, of.id).passed;
+      if (!passed || link.classList.contains("done")) continue;
       link.classList.add("done");
       link.prepend(tick());
     }

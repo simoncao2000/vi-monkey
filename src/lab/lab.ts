@@ -14,6 +14,8 @@ export type Events = {
 export type Program = {
   /** Takes one key press, written as in the exercises: "a", "<Esc>", "<C-h>". */
   press(key: string): void;
+  /** Resolves after the program has processed the pending input. */
+  flush?(): Promise<unknown>;
   stop(): void;
 };
 
